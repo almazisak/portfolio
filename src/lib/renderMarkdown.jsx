@@ -1,4 +1,6 @@
 
+import PhotoRow from '../components/PhotoRow/PhotoRow'
+
 // Minimal Markdown renderer for notes: headings, paragraphs, lists, quotes, fenced code,
 // rules, images, and inline bold / italic / code / links. Builds React elements only
 // (no raw HTML), so note text can never inject markup.
@@ -115,9 +117,10 @@ export default function renderMarkdown(source, base, topLevel = 2) {
         blocks.push(<img key={`${key}-i${blocks.length}`} src={resolveAsset(src, base)} alt={alt} loading="lazy" />)
       } else if (pics.length > 1) {
         blocks.push(
-          <div key={`${key}-g${blocks.length}`} className="notes-page__gallery" role="region" aria-label="Photos" tabIndex={0}>
-            {pics.map(([alt, src], n) => <img key={n} src={resolveAsset(src, base)} alt={alt} loading="lazy" />)}
-          </div>,
+          <PhotoRow
+            key={`${key}-g${blocks.length}`}
+            images={pics.map(([alt, src]) => ({ src: resolveAsset(src, base), alt }))}
+          />,
         )
       }
       pics = []

@@ -121,19 +121,31 @@
 
 .notes-page__gallery::-webkit-scrollbar { display: none; }
 
-.notes-page__gallery:focus-visible {
+/* Each photo is a button that opens the viewer (src/components/Lightbox) */
+.notes-page__gallery-item {
+  flex: 0 0 auto;
+  width: 352px;
+  aspect-ratio: 352 / 235;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-sand);
+  scroll-snap-align: start;
+  cursor: zoom-in;
+}
+
+.notes-page__gallery-item:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
 }
 
-.notes-page__prose .notes-page__gallery img {
-  flex: 0 0 auto;
-  width: 352px;
+.notes-page__prose .notes-page__gallery-item img {
+  width: 100%;
   max-width: none;
-  aspect-ratio: 352 / 235;
+  height: 100%;
   object-fit: cover;
-  scroll-snap-align: start;
-  background: var(--color-sand);
+  border-radius: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -142,7 +154,7 @@
 
 @media (max-width: 480px) {
   /* Narrower than the screen so the next photo peeks in from the edge */
-  .notes-page__prose .notes-page__gallery img { width: min(352px, 100cqw - 72px); }
+  .notes-page__gallery-item { width: min(352px, 100cqw - 72px); }
 }
 
 .notes-page__prose blockquote {
