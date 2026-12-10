@@ -1,13 +1,73 @@
 /* ── Page wrapper ───────────────────────────────────────── */
-.home-page {
-  min-height: 100dvh;
+/* Dotted paper lives on body (home only): a body background is painted on the
+   whole canvas, so it covers cards that overflow the grid and Safari's
+   overscroll area too, not just the first screen. */
+body:has(.home-page) {
   background-color: #F4EFEA; /* token: --color-bg-warm */
   background-image: radial-gradient(circle at center, #CCC0AF 1px, transparent 1.5px);
   background-size: 44px 44px;
+}
+
+.home-page {
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
+}
+
+/* ── Card grid ──────────────────────────────────────────────
+   Three columns with the intro card fixed in the middle one, so it stays
+   centered as cards are added on either side. Columns stack below 1240px. */
+.home-grid {
+  display: grid;
+  grid-template-columns: 1fr 420px 1fr;
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+}
+
+.home-grid > .intro-card {
+  grid-column: 2;
+}
+
+.home-grid__right {
+  grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+@media (max-width: 1239px) {
+  /* The grid is one screen tall (minus page padding): an empty row, the intro
+     card, then the other cards. The empty row and the last row share the free
+     space equally, so the intro card opens vertically centered while the next
+     card follows it at the normal gap and overflows the last row (the page
+     scrolls). svh: sized with browser toolbars shown, so nothing jumps on scroll. */
+  .home-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    height: calc(100vh - 48px);
+    height: calc(100svh - 48px);
+    justify-items: center;
+  }
+
+  .home-grid > .intro-card,
+  .home-grid__right {
+    grid-column: 1;
+  }
+
+  .home-grid > .intro-card {
+    grid-row: 2;
+  }
+
+  .home-grid__right {
+    grid-row: 3;
+    align-items: center;
+    width: 100%;
+    padding-bottom: 24px; /* page padding is lost on overflow, keep it here */
+  }
 }
 
 /* ── Intro card ─────────────────────────────────────────── */
