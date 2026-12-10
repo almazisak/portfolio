@@ -58,6 +58,40 @@ body:has(.home-page) {
   grid-row: 2;
 }
 
+/* Desktop: the intro card opens vertically centered in the viewport and the
+   other cards are placed from it. The grid is one screen tall (minus page
+   padding): an empty row, the intro card, then a row for the cards below.
+   The empty row and the last row share the free space equally, so the intro
+   card sits in the middle while the cards below follow at the normal gap and
+   overflow the last row (the page scrolls). The right column starts level
+   with the intro card. svh: sized with browser toolbars shown. */
+@media (min-width: 1240px) {
+  .home-grid {
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    height: calc(100vh - 48px);
+    height: calc(100svh - 48px);
+  }
+
+  .home-grid > .intro-card {
+    grid-row: 2;
+  }
+
+  /* Page padding is lost on overflow, so the bottom space after the last
+     card lives on the columns */
+  .home-grid__right,
+  .home-grid__center {
+    padding-bottom: 48px;
+  }
+
+  .home-grid__right {
+    grid-row: 2 / span 2;
+  }
+
+  .home-grid__center {
+    grid-row: 3;
+  }
+}
+
 @media (max-width: 1239px) {
   /* The grid is one screen tall (minus page padding): an empty row, the intro
      card, then the other cards. The empty row and the last row share the free
