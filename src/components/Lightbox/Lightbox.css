@@ -1,0 +1,220 @@
+/* Photo viewer. Figma: Portfolio, "Lightbox_v1_desktop" and "Lightbox_v1_mobile".
+   Full white screen, one photo in focus, thumbnails below.
+   Close and arrows match the contact dialog: dark circle (--color-ink-soft), light icon. */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100lvh; /* mobile browsers: also the strip under a floating toolbar, so no page shows through */
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  overflow: hidden;
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 24px;
+  padding: 96px 24px 40px;
+  animation: lightbox-in 0.2s ease;
+}
+
+/* The browser's default tinted backdrop would show as a gray strip wherever the dialog ends */
+.lightbox::backdrop { background: var(--color-surface); }
+
+@keyframes lightbox-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox[open] { animation: none; }
+}
+
+/* Content stays above a floating browser toolbar: lvh - dvh is the height the toolbars cover */
+@supports (height: 100lvh) {
+  .lightbox[open] { padding-bottom: calc(40px + 100lvh - 100dvh); }
+}
+
+/* The dialog itself takes focus on open; the buttons keep their own focus rings */
+.lightbox:focus { outline: none; }
+
+/* The page behind stays put while the viewer is open */
+body:has(.lightbox[open]) { overflow: hidden; }
+
+.lightbox__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Buttons (close, arrows) ─────────────────────────────── */
+.lightbox__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-ink-soft);
+  color: var(--color-surface);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.lightbox__btn:hover { opacity: 0.8; }
+.lightbox__btn:active { opacity: 0.64; }
+
+.lightbox__btn:focus-visible,
+.lightbox__thumb:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.lightbox__close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 1;
+}
+
+/* ── Stage: a strip of photos that slides ────────────────── */
+.lightbox__stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: pan-y; /* vertical gestures stay native, horizontal ones are the swipe */
+}
+
+.lightbox__track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  transform: translateX(calc(var(--pos) * -100% + var(--drag, 0px)));
+  transition: transform 0.35s cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+
+/* While a finger is down the strip follows it without easing; also used to snap from a copy to the real photo */
+.lightbox__track--instant { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox__track { transition: none; }
+}
+
+.lightbox__slide {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+}
+
+.lightbox__photo {
+  display: block;
+  max-width: min(960px, 100%);
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Desktop: smaller buttons (mobile keeps the 44px tap target) */
+@media (min-width: 601px) {
+  .lightbox__btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Arrows sit 24px beside a 960px photo, and never touch the screen edge */
+.lightbox__nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 1;
+}
+
+.lightbox__nav--prev { left: max(0px, calc(50% - 480px - 60px)); }
+.lightbox__nav--next { right: max(0px, calc(50% - 480px - 60px)); }
+.lightbox__nav--next svg { transform: scaleX(-1); }
+
+/* ── Thumbnails ──────────────────────────────────────────── */
+.lightbox__thumbs {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 2px; /* room for the active outline */
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lightbox__thumbs::-webkit-scrollbar { display: none; }
+
+.lightbox__thumb {
+  display: block;
+  width: 72px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-sand);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+}
+
+.lightbox__thumb:hover { opacity: 0.8; }
+
+.lightbox__thumb[aria-current='true'] {
+  opacity: 1;
+  outline: 2px solid var(--color-ink);
+  outline-offset: 0;
+}
+
+.lightbox__thumb[aria-current='true']:focus-visible { outline-color: var(--color-primary); }
+
+.lightbox__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Mobile: full-bleed photo, swipe instead of arrows ───── */
+@media (max-width: 600px) {
+  .lightbox[open] {
+    gap: 16px;
+    padding: 112px 0 40px;
+  }
+
+  @supports (height: 100lvh) {
+    .lightbox[open] { padding-bottom: calc(40px + 100lvh - 100dvh); }
+  }
+
+  .lightbox__close { top: 56px; right: 16px; }
+  .lightbox__nav { display: none; }
+
+  .lightbox__photo {
+    max-width: 100%;
+    border-radius: 0;
+  }
+
+  /* 44px tall: the minimum tap target (the Figma mock has 40) */
+  .lightbox__thumb { width: 56px; height: 44px; }
+  .lightbox__thumbs { padding-inline: 16px; }
+}
