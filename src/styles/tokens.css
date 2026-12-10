@@ -21,6 +21,7 @@
   /* Accent and primary */
   --color-accent: #FF8811;
   --color-accent-subtle: #FAEAD8;
+  --color-accent-alt: #FE864A; /* Qaryz card: wip tag, wavy line */
   --color-primary: #2092E9;
   --color-primary-hover: #1D85E0;
   --color-primary-alt: #5D9BFF;

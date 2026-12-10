@@ -42,6 +42,7 @@ Retired: `#080708` and `#383737` (still used in Balaty), `#706E69` (no longer us
 | `--color-accent-subtle` | `#FAEAD8` | CV button bg, back-button hover | 2: HeroBar | — | — |
 | `--color-accent-subtle-hover` | `#FAE5CF` | CV button hover | 1: HeroBar | — | — |
 | `--color-accent-subtle-pressed` | `#FAE1C6` | CV button pressed | 1: HeroBar | — | — |
+| `--color-accent-alt` | `#FE864A` | Softer orange: "work in progress" tag and the wavy line in the Qaryz home card. Close to `--color-accent`, could merge | 2: QaryzCard | — | Raw hex in Figma, not a variable yet |
 
 ### Primary (blue)
 Two different blues are used for the same role. Both are listed as found.
@@ -66,7 +67,7 @@ Two different blues are used for the same role. Both are listed as found.
 |---|---|---|---|---|---|
 | `--color-dot` | `#CCC0AF` | Dots of the dotted-paper background | HomePage (hardcoded), Deck | — | — |
 | `--color-divider` | `#F4EFEA` | Dividers on Notes pages: between posts, `hr`, blockquote rule, footer. Same value as `--color-bg-warm` | NotesPage | — | — |
-| `--color-border` | `#DCD3C7` | Row dividers in contact dialog; typing lines in the Qaryz home card | ContactDialog (hardcoded), QaryzCard | — | — |
+| `--color-border` | `#DCD3C7` | Row dividers in contact dialog | ContactDialog (hardcoded) | — | — |
 | `--color-overlay` | `rgb(8 7 8 / 42%)` | Dialog backdrop | 1: ContactDialog | — | — |
 | `--color-shadow-dialog` | `rgb(8 7 8 / 28%)` | Dialog drop shadow | 1: ContactDialog | — | — |
 | `--color-shadow-bar` | `rgb(26 25 24 / 4%)` | Hero bar shadow when scrolled | 1: HeroBar (note: different base color than the other shadow) | — | — |
