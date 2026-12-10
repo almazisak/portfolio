@@ -1,0 +1,363 @@
+/* ── Qaryz case card (home grid) ──────────────────────────
+   Positions follow Figma (card 420×315, 1px dashed border); offsets below are
+   from the padding box, i.e. Figma value minus the 1px border. */
+.qaryz-card {
+  position: relative;
+  display: block;
+  width: 420px;
+  max-width: 100%;
+  height: 315px;
+  overflow: hidden;
+  border: 1px dashed var(--color-ink);
+  border-radius: 20px;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.qaryz-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.qaryz-card__title {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.qaryz-card__tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 8px;
+  border-radius: 24px;
+  background: var(--color-status);
+  font-size: 12px;
+  line-height: 1.16;
+  letter-spacing: 0.12px;
+  white-space: nowrap;
+}
+
+.qaryz-card__text {
+  position: absolute;
+  top: 78px;
+  left: 18px;
+  right: 18px;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+/* ── Work-in-progress animation ─────────────────────────────
+   "Typing" lines: each line is typed in at the bottom slot, then the whole
+   column scrolls up to make room for the next one. 9 lines per 5.81s loop.
+   Values are the Figma motion tracks (times converted to percent); each
+   line's top is its position at the end of the Figma loop.
+
+   Endless loop: after the last line the column scrolls once more, and a
+   typed copy of the 9 lines (--prev) sits 251px (one loop of scrolling)
+   above them. So the last frame equals the first one and the restart is
+   invisible.
+
+   The wrapper is static and carries the mask, so lines fade out before they
+   reach the description; the inner column does the scrolling. Sits under the
+   text and the CTA (first in the DOM). */
+.qaryz-card__wip {
+  position: absolute;
+  inset: 0;
+  /* black = opaque in a mask, not a color */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 120px, black 160px);
+  mask-image: linear-gradient(to bottom, transparent 120px, black 160px);
+}
+
+.qaryz-card__wip-scroll,
+.qaryz-card__lines {
+  position: absolute;
+  inset: 0;
+}
+
+.qaryz-card__wip-scroll {
+  animation: qaryz-scroll 5.81s linear infinite;
+}
+
+.qaryz-card__lines--prev {
+  transform: translateY(-251px);
+}
+
+.qaryz-card__line {
+  position: absolute;
+  left: 22px;
+  width: 0;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.qaryz-card__line:nth-child(1) { --width: 296px; top: 48px; --static-top: 136px; animation: qaryz-line-1 5.81s linear infinite; }
+.qaryz-card__line:nth-child(2) { --width: 361px; top: 75px; --static-top: 152px; animation: qaryz-line-2 5.81s linear infinite; }
+.qaryz-card__line:nth-child(3) { --width: 354px; top: 102px; --static-top: 168px; animation: qaryz-line-3 5.81s linear infinite; }
+.qaryz-card__line:nth-child(4) { --width: 337px; top: 129px; --static-top: 184px; animation: qaryz-line-4 5.81s linear infinite; }
+.qaryz-card__line:nth-child(5) { --width: 112px; top: 164px; --static-top: 208px; animation: qaryz-line-5 5.81s linear infinite; }
+.qaryz-card__line:nth-child(6) { --width: 342px; top: 191px; --static-top: 224px; animation: qaryz-line-6 5.81s linear infinite; }
+.qaryz-card__line:nth-child(7) { --width: 329px; top: 218px; --static-top: 240px; animation: qaryz-line-7 5.81s linear infinite; }
+.qaryz-card__line:nth-child(8) { --width: 314px; top: 245px; --static-top: 256px; animation: qaryz-line-8 5.81s linear infinite; }
+.qaryz-card__line:nth-child(9) { --width: 319px; top: 272px; --static-top: 272px; animation: qaryz-line-9 5.81s linear infinite; }
+
+/* The copy is already typed */
+.qaryz-card__lines--prev .qaryz-card__line {
+  width: var(--width);
+  animation: none;
+}
+
+@keyframes qaryz-line-1 {
+  0% { width: 0px; }
+  0.74% { width: 29.6px; }
+  1.64% { width: 74px; }
+  2.51% { width: 74px; }
+  3.18% { width: 127.28px; }
+  4.15% { width: 156.88px; }
+  4.89% { width: 156.88px; }
+  5.7% { width: 213.12px; }
+  6.59% { width: 260.48px; }
+  7.4% { width: 296px; }
+  100% { width: 296px; }
+}
+
+@keyframes qaryz-line-2 {
+  0% { width: 0px; }
+  10.67% { width: 0px; }
+  11.53% { width: 28.88px; }
+  12.56% { width: 72.2px; }
+  13.6% { width: 115.52px; }
+  14.37% { width: 115.52px; }
+  15.49% { width: 198.55px; }
+  16.35% { width: 238.26px; }
+  17.3% { width: 238.26px; }
+  18.33% { width: 314.07px; }
+  19.28% { width: 361px; }
+  100% { width: 361px; }
+}
+
+@keyframes qaryz-line-3 {
+  0% { width: 0px; }
+  22.2% { width: 0px; }
+  22.98% { width: 42.48px; }
+  23.91% { width: 81.42px; }
+  24.84% { width: 81.42px; }
+  25.54% { width: 148.68px; }
+  26.54% { width: 205.32px; }
+  27.31% { width: 244.26px; }
+  28.18% { width: 244.26px; }
+  29.1% { width: 311.52px; }
+  29.95% { width: 354px; }
+  100% { width: 354px; }
+}
+
+@keyframes qaryz-line-4 {
+  0% { width: 0px; }
+  33.05% { width: 0px; }
+  33.87% { width: 33.7px; }
+  34.87% { width: 84.25px; }
+  35.85% { width: 84.25px; }
+  36.59% { width: 144.91px; }
+  37.68% { width: 178.61px; }
+  38.5% { width: 178.61px; }
+  39.41% { width: 242.64px; }
+  40.4% { width: 296.56px; }
+  41.31% { width: 337px; }
+  100% { width: 337px; }
+}
+
+@keyframes qaryz-line-5 {
+  0% { width: 0px; }
+  45.61% { width: 0px; }
+  45.97% { width: 15.68px; }
+  46.4% { width: 31.36px; }
+  46.83% { width: 44.8px; }
+  47.16% { width: 44.8px; }
+  47.64% { width: 63.84px; }
+  48% { width: 76.16px; }
+  48.4% { width: 86.24px; }
+  48.83% { width: 100.8px; }
+  49.23% { width: 112px; }
+  100% { width: 112px; }
+}
+
+@keyframes qaryz-line-6 {
+  0% { width: 0px; }
+  52.15% { width: 0px; }
+  52.96% { width: 41.04px; }
+  53.92% { width: 78.66px; }
+  54.91% { width: 78.66px; }
+  55.63% { width: 143.64px; }
+  56.68% { width: 198.36px; }
+  57.49% { width: 235.98px; }
+  58.38% { width: 235.98px; }
+  59.35% { width: 300.96px; }
+  60.24% { width: 342px; }
+  100% { width: 342px; }
+}
+
+@keyframes qaryz-line-7 {
+  0% { width: 0px; }
+  63.68% { width: 0px; }
+  64.48% { width: 32.9px; }
+  65.42% { width: 82.25px; }
+  66.37% { width: 82.25px; }
+  67.09% { width: 141.47px; }
+  68.12% { width: 174.37px; }
+  68.92% { width: 174.37px; }
+  69.78% { width: 236.88px; }
+  70.72% { width: 289.52px; }
+  71.6% { width: 329px; }
+  100% { width: 329px; }
+}
+
+@keyframes qaryz-line-8 {
+  0% { width: 0px; }
+  74.53% { width: 0px; }
+  75.32% { width: 25.12px; }
+  76.27% { width: 62.8px; }
+  77.21% { width: 100.48px; }
+  77.93% { width: 100.48px; }
+  78.97% { width: 172.7px; }
+  79.76% { width: 207.24px; }
+  80.62% { width: 207.24px; }
+  81.57% { width: 273.18px; }
+  82.44% { width: 314px; }
+  100% { width: 314px; }
+}
+
+@keyframes qaryz-line-9 {
+  0% { width: 0px; }
+  85.71% { width: 0px; }
+  86.49% { width: 38.28px; }
+  87.42% { width: 73.37px; }
+  88.35% { width: 73.37px; }
+  89.05% { width: 133.98px; }
+  90.05% { width: 185.02px; }
+  90.83% { width: 220.11px; }
+  91.69% { width: 220.11px; }
+  92.62% { width: 280.72px; }
+  93.46% { width: 319px; }
+  100% { width: 319px; }
+}
+
+@keyframes qaryz-scroll {
+  0% { transform: translateY(224px); }
+  7.78% { transform: translateY(224px); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  10.15% { transform: translateY(197px); }
+  19.66% { transform: translateY(197px); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  21.69% { transform: translateY(170px); }
+  30.33% { transform: translateY(170px); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  32.53% { transform: translateY(143px); }
+  41.69% { transform: translateY(143px); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  45.09% { transform: translateY(108px); }
+  49.6% { transform: translateY(108px); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  51.64% { transform: translateY(81px); }
+  60.62% { transform: translateY(81px); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  63.17% { transform: translateY(54px); }
+  71.98% { transform: translateY(54px); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  74.01% { transform: translateY(27px); }
+  82.82% { transform: translateY(27px); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  85.2% { transform: translateY(0px); }
+  /* Not in Figma: one more scroll after the last line (same 0.38% delay and
+     2.37% length as the others) so the loop closes on the first frame */
+  93.84% { transform: translateY(0px); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  96.21% { transform: translateY(-27px); }
+  100% { transform: translateY(-27px); }
+}
+
+
+/* ── Call to action ─────────────────────────────────────────
+   Hidden at rest; on hover or keyboard focus it fades in, rising from below.
+   Touch screens have no hover, so there it is always shown. */
+.qaryz-card__cta {
+  position: absolute;
+  top: 241px;
+  left: 22px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 24px;
+  background: var(--color-surface);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.25s ease-out, transform 0.25s ease-out;
+}
+
+.qaryz-card__cta-icon {
+  flex-shrink: 0;
+}
+
+.qaryz-card:hover .qaryz-card__cta,
+.qaryz-card:focus-visible .qaryz-card__cta {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: none) {
+  .qaryz-card__cta {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Reduced motion: no typing or scrolling, the static Figma frame instead
+   (all lines typed, laid out at 16px steps); the CTA only fades */
+@media (prefers-reduced-motion: reduce) {
+  /* The static frame stays below the description, no fade needed */
+  .qaryz-card__wip {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .qaryz-card__wip-scroll {
+    animation: none;
+  }
+
+  .qaryz-card__lines--prev {
+    display: none;
+  }
+
+  .qaryz-card__wip .qaryz-card__line {
+    top: var(--static-top);
+    width: var(--width);
+    animation: none;
+  }
+
+  .qaryz-card__cta {
+    transform: none;
+  }
+}
+
+/* Match the intro card width when the grid stacks on phones;
+   the text wraps by width there, so the desktop line break goes */
+@media (max-width: 600px) {
+  .qaryz-card {
+    width: 352px;
+  }
+
+  .qaryz-card__br {
+    display: none;
+  }
+
+  /* Lines are drawn for the 418px desktop card; squeeze them to the
+     350px padding box horizontally so they keep their right margin */
+  .qaryz-card__wip {
+    scale: calc(350 / 418) 1;
+    transform-origin: 0 0;
+  }
+}
