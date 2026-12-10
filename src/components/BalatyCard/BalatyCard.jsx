@@ -15,7 +15,7 @@ export default function BalatyCard() {
         aria-hidden="true"
       />
       <p className="balaty-card__caption">
-        Award-winning <span className="balaty-card__serif">charity</span> sticker pack
+        A sticker pack that helped kids <span className="balaty-card__serif">grow</span>
       </p>
     </a>
   )

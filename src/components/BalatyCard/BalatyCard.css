@@ -48,8 +48,9 @@
 
 .balaty-card__caption {
   position: absolute;
-  left: 20px;
-  right: 20px;
+  /* 16px sides give a 328px text box, enough for the caption on one line at 20px */
+  left: 16px;
+  right: 16px;
   bottom: 20px;
   font-size: 20px;
   font-weight: 300;
