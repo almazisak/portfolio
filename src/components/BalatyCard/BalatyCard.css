@@ -1,0 +1,76 @@
+/* ── Balaty case card (home grid) ───────────────────────── */
+.balaty-card {
+  position: relative;
+  display: block;
+  width: 360px;
+  max-width: 100%;
+  height: 360px;
+  overflow: hidden;
+  background: var(--color-surface);
+  border-radius: 20px;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.balaty-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* The animation stage is 480×940; at 228px wide the phone is ~203px, as in Figma.
+   The top of the phone is cropped by the card on purpose; its bottom edge sits
+   at ~283px, leaving room for a two-line caption on narrow screens. */
+.balaty-card__visual {
+  position: absolute;
+  top: -151px;
+  left: 50%;
+  width: 228px;
+  height: 447px;
+  margin-left: -114px;
+  border: 0;
+  background: transparent;
+  pointer-events: none; /* clicks go to the card link */
+
+  /* The phone's shadow is longer than the ~12px margin around the device
+     inside the animation, so the iframe edge cut it with a visible line.
+     Fade the sides and bottom to transparent over that margin instead.
+     (black = opaque in a mask, not a color.) */
+  --fade: 12px;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent),
+    linear-gradient(to bottom, black calc(100% - var(--fade)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent),
+    linear-gradient(to bottom, black calc(100% - var(--fade)), transparent);
+  mask-composite: intersect;
+}
+
+.balaty-card__caption {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.balaty-card__serif {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-style: italic;
+}
+
+/* Match the intro card width when the grid stacks on phones;
+   smaller caption keeps it on one line down to ~360px screens */
+@media (max-width: 600px) {
+  .balaty-card {
+    width: 352px;
+  }
+
+  .balaty-card__caption {
+    font-size: 18px;
+  }
+}
