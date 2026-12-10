@@ -66,7 +66,7 @@ Two different blues are used for the same role. Both are listed as found.
 |---|---|---|---|---|---|
 | `--color-dot` | `#CCC0AF` | Dots of the dotted-paper background | HomePage (hardcoded), Deck | — | — |
 | `--color-divider` | `#F4EFEA` | Dividers on Notes pages: between posts, `hr`, blockquote rule, footer. Same value as `--color-bg-warm` | NotesPage | — | — |
-| `--color-border` | `#DCD3C7` | Row dividers in contact dialog | 1 | — | — |
+| `--color-border` | `#DCD3C7` | Row dividers in contact dialog; typing lines in the Qaryz home card | ContactDialog (hardcoded), QaryzCard | — | — |
 | `--color-overlay` | `rgb(8 7 8 / 42%)` | Dialog backdrop | 1: ContactDialog | — | — |
 | `--color-shadow-dialog` | `rgb(8 7 8 / 28%)` | Dialog drop shadow | 1: ContactDialog | — | — |
 | `--color-shadow-bar` | `rgb(26 25 24 / 4%)` | Hero bar shadow when scrolled | 1: HeroBar (note: different base color than the other shadow) | — | — |

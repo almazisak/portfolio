@@ -18,7 +18,10 @@ body:has(.home-page) {
 
 /* ── Card grid ──────────────────────────────────────────────
    Three columns with the intro card fixed in the middle one, so it stays
-   centered as cards are added on either side. Columns stack below 1240px. */
+   centered as cards are added on either side. Columns stack below 1240px.
+   Every card except the intro sits in .home-grid__rest: on desktop it is
+   display: contents (its columns are grid items), when stacked it is the
+   single row under the intro card. */
 .home-grid {
   display: grid;
   grid-template-columns: 1fr 420px 1fr;
@@ -31,12 +34,28 @@ body:has(.home-page) {
   grid-column: 2;
 }
 
-.home-grid__right {
-  grid-column: 3;
+.home-grid__rest {
+  display: contents;
+}
+
+.home-grid__right,
+.home-grid__center {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 20px;
+}
+
+/* Spans both rows so a taller card here does not push the center column down */
+.home-grid__right {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+/* Cards under the intro card */
+.home-grid__center {
+  grid-column: 2;
+  grid-row: 2;
 }
 
 @media (max-width: 1239px) {
@@ -53,20 +72,26 @@ body:has(.home-page) {
     justify-items: center;
   }
 
-  .home-grid > .intro-card,
-  .home-grid__right {
-    grid-column: 1;
-  }
-
   .home-grid > .intro-card {
+    grid-column: 1;
     grid-row: 2;
   }
 
-  .home-grid__right {
+  /* One stack of cards: ready cases (right column) first, then the rest */
+  .home-grid__rest {
+    grid-column: 1;
     grid-row: 3;
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    gap: 20px;
     width: 100%;
     padding-bottom: 24px; /* page padding is lost on overflow, keep it here */
+  }
+
+  .home-grid__right,
+  .home-grid__center {
+    display: contents;
   }
 }
 
