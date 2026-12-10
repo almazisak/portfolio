@@ -1,4 +1,6 @@
 
+import PhotoRow from '../components/PhotoRow/PhotoRow'
+
 // Minimal Markdown renderer for notes: headings, paragraphs, lists, quotes, fenced code,
 // rules, images, and inline bold / italic / code / links. Builds React elements only
 // (no raw HTML), so note text can never inject markup.
@@ -97,13 +99,15 @@ export default function renderMarkdown(source, base, topLevel = 2) {
 
     const para = []
     while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s|```|>|(\s*)([-*]|\d+\.)\s)/.test(lines[i])) para.push(lines[i++])
-    // Two or more images with nothing else in the paragraph render as a row (Figma: Notes, image row)
-    const images = para.map((l) => l.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/))
-    if (images.length > 1 && images.every(Boolean)) {
+    // Two or more images at the end of a paragraph render as a row (Figma: Notes, image row).
+    // They may sit on separate lines or on one line; any text before them stays a paragraph.
+    const tail = para.join('\n').match(/^([\s\S]*?)\s*((?:!\[[^\]]*\]\([^)]+\)\s*){2,})$/)
+    if (tail) {
+      const images = [...tail[2].matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)]
+      const text = tail[1].replace(/\s*\n\s*/g, ' ').trim()
+      if (text) blocks.push(<p key={`${key}-text`}>{renderInline(text, base)}</p>)
       blocks.push(
-        <div key={key} className="notes-page__gallery" role="region" aria-label="Photos" tabIndex={0}>
-          {images.map(([, alt, src], n) => <img key={n} src={resolveAsset(src, base)} alt={alt} loading="lazy" />)}
-        </div>,
+        <PhotoRow key={key} images={images.map(([, alt, src]) => ({ src: resolveAsset(src, base), alt }))} />,
       )
       continue
     }
