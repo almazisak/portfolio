@@ -28,7 +28,8 @@ const PARAGRAPHS = [
   <>Balaty means "small fir tree" in Kyrgyz – a name chosen for children who, like young trees, need support to grow tall and strong, but don't all get an equal chance to. I conceived the project at Mozgami studio: a set of Kyrgyz characters, a boy and a girl in national dress, designed to carry warmth, humor, and cultural identity into everyday digital conversation – and to raise support for children from vulnerable backgrounds.</>,
   <>Each character was tied to a familiar emotion – laughing, dancing, daydreaming, in love – so the right sticker would surface the moment someone typed that feeling.</>,
   <>Illustrations by <ExtLink href="https://www.instagram.com/asyatalip/">Asya Talip</ExtLink>, whose linework gave the characters their warmth and made them instantly lovable.</>,
-  <>The set launched as free Telegram stickers and extended into a small line of physical goods, with a share of proceeds supporting children from vulnerable backgrounds. Balaty won 🏆 Gold in Craft: Illustration & 3D at the <ExtLink href="https://jolbors.com/en/">Jolbors International Festival of Creativity</ExtLink>.</>,
+  <>The set launched as free Telegram stickers and extended into a small line of physical goods, with a share of proceeds supporting children from vulnerable backgrounds.</>,
+  <>🏆 Balaty won Gold in Craft: Illustration & 3D at the <ExtLink href="https://jolbors.com/en/">Jolbors International Festival of Creativity</ExtLink>.</>,
 ]
 
 export default function BalatyPage() {
