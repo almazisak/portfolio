@@ -1,6 +1,7 @@
 /* ── Folder cover, variant D "Blueprint" (home grid) ─────────
    Positions follow Figma (node 1038:4615) minus the frame's 20px canvas
-   padding: the folder is 320×226, the front flap 320×194 at top 32px.
+   padding: the folder art is 320×226, the front flap 320×194 at top 32px,
+   then scaled to the intro card width.
    White lines and labels use --color-surface with Figma's opacities. */
 .folder-cover {
   /* PROPOSED token: Figma variable N800, the base of the back shade (22%)
@@ -8,10 +9,26 @@
      Local until confirmed, see docs/color-tokens.md. */
   --color-shade: #080708;
 
-  position: relative;
+  /* Same width as the intro card (420px, 352px on phones, never wider than
+     the screen); the height keeps Figma's 320:226 proportion. */
+  width: 420px;
+  max-width: 100%;
+  aspect-ratio: 320 / 226;
   flex-shrink: 0;
+  container-type: inline-size;
+}
+
+/* The art is laid out at Figma's 320×226 and scaled to the box width as a
+   whole, so text, strokes and the shadow keep their proportions.
+   tan(atan2(a, b)) is a / b as a plain number (CSS can't divide lengths yet);
+   the first transform is the fallback for browsers without it. */
+.folder-cover__art {
+  position: relative;
   width: 320px;
   height: 226px;
+  transform-origin: 0 0;
+  transform: scale(1.3125);
+  transform: scale(tan(atan2(100cqw, 320px)));
 }
 
 .folder-cover__back {
@@ -126,4 +143,15 @@
   line-height: 1;
   white-space: nowrap;
   color: var(--color-surface);
+}
+
+@media (max-width: 600px) {
+  .folder-cover {
+    width: 352px;
+  }
+
+  .folder-cover__art {
+    transform: scale(1.1);
+    transform: scale(tan(atan2(100cqw, 320px)));
+  }
 }
