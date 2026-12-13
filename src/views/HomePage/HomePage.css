@@ -18,7 +18,8 @@ body:has(.home-page) {
 
 /* ── Card grid ──────────────────────────────────────────────
    Three columns with the intro card fixed in the middle one, so it stays
-   centered as cards are added on either side. Columns stack below 1240px.
+   centered as cards are added on either side (folder cover on the left,
+   Balaty on the right). Columns stack below 1240px.
    Every card except the intro sits in .home-grid__rest: on desktop it is
    display: contents (its columns are grid items), when stacked it is the
    single row under the intro card. */
@@ -38,12 +39,20 @@ body:has(.home-page) {
   display: contents;
 }
 
+.home-grid__left,
 .home-grid__right,
 .home-grid__center {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 20px;
+}
+
+/* Left column hugs the intro card: its cards align to the right edge */
+.home-grid__left {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-items: flex-end;
 }
 
 /* Spans both rows so a taller card here does not push the center column down */
@@ -78,11 +87,14 @@ body:has(.home-page) {
 
   /* Page padding is lost on overflow, so the bottom space after the last
      card lives on the columns */
+  .home-grid__left,
   .home-grid__right,
   .home-grid__center {
     padding-bottom: 48px;
   }
 
+  /* Side columns start level with the intro card */
+  .home-grid__left,
   .home-grid__right {
     grid-row: 2 / span 2;
   }
@@ -111,7 +123,8 @@ body:has(.home-page) {
     grid-row: 2;
   }
 
-  /* One stack of cards: ready cases (right column) first, then the rest */
+  /* One stack of cards: the folder cover (left column) right under the
+     intro card, then ready cases (right column), then the rest */
   .home-grid__rest {
     grid-column: 1;
     grid-row: 3;
@@ -123,6 +136,7 @@ body:has(.home-page) {
     padding-bottom: 24px; /* page padding is lost on overflow, keep it here */
   }
 
+  .home-grid__left,
   .home-grid__right,
   .home-grid__center {
     display: contents;

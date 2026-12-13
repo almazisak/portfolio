@@ -1,0 +1,129 @@
+/* ── Folder cover, variant D "Blueprint" (home grid) ─────────
+   Positions follow Figma (node 1038:4615) minus the frame's 20px canvas
+   padding: the folder is 320×226, the front flap 320×194 at top 32px.
+   White lines and labels use --color-surface with Figma's opacities. */
+.folder-cover {
+  /* PROPOSED token: Figma variable N800, the base of the back shade (22%)
+     and the front flap shadow (12%). Same base as --color-overlay.
+     Local until confirmed, see docs/color-tokens.md. */
+  --color-shade: #080708;
+
+  position: relative;
+  flex-shrink: 0;
+  width: 320px;
+  height: 226px;
+}
+
+.folder-cover__back {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.folder-cover__back-fill {
+  fill: var(--color-primary-alt);
+}
+
+.folder-cover__back-shade {
+  fill: var(--color-shade);
+  opacity: 0.22;
+}
+
+/* Tab label: Geist Medium 10px, +12% tracking */
+.folder-cover__edition {
+  position: absolute;
+  top: 7px;
+  left: 18px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 13px;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
+  color: var(--color-surface);
+  opacity: 0.9;
+}
+
+.folder-cover__front {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  width: 320px;
+  height: 194px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--color-primary-alt);
+  box-shadow: 0 -2px 12px color-mix(in srgb, var(--color-shade) 12%, transparent);
+}
+
+.folder-cover__blueprint {
+  position: absolute;
+  inset: 0;
+  display: block;
+  fill: none;
+}
+
+.folder-cover__grid {
+  stroke: var(--color-surface);
+  stroke-width: 1;
+  stroke-opacity: 0.07;
+}
+
+.folder-cover__grid--major {
+  stroke-opacity: 0.18;
+}
+
+.folder-cover__compass {
+  stroke: var(--color-surface);
+  stroke-width: 1;
+}
+
+.folder-cover__compass-ring {
+  stroke-opacity: 0.6;
+  stroke-dasharray: 3 3;
+}
+
+.folder-cover__compass-inner {
+  stroke-opacity: 0.45;
+}
+
+.folder-cover__compass-axis {
+  stroke-opacity: 0.6;
+}
+
+.folder-cover__compass-hand {
+  stroke-width: 1.5;
+  stroke-opacity: 0.9;
+}
+
+.folder-cover__compass-pin {
+  fill: var(--color-surface);
+  stroke: none;
+}
+
+.folder-cover__mark {
+  position: absolute;
+  top: 48px;
+  left: 282px;
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 10px;
+  white-space: nowrap;
+  color: var(--color-surface);
+  opacity: 0.8;
+}
+
+/* Playfair Display SemiBold Italic 28/28 */
+.folder-cover__title {
+  position: absolute;
+  top: 118px;
+  left: 20px;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-surface);
+}

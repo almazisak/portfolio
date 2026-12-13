@@ -80,6 +80,15 @@ Used only by `src/views/Deck/deck.css`, defined there locally until confirmed. C
 | `--color-success` | `#2C9E5A` | Positive values and "yes" marks in deck visuals | Deck | — | — |
 | `--color-shadow-warm` | `#7B4421` | Warm shadow under sticky notes and flying cards (mixed to 30–55%) | Deck | — | — |
 
+### Proposed (home folder cover)
+Used only by `src/components/FolderCover/FolderCover.css`, defined there locally until confirmed.
+
+| Token | Value | Role | Uses / where | Today's name | Figma |
+|---|---|---|---|---|---|
+| `--color-shade` | `#080708` | Base for shades and shadows: folder back shade (22%), front flap shadow (12%). Same base as `--color-overlay` and `--color-shadow-dialog` | FolderCover | — | `N800` (Colors) |
+
+The folder's white lines and labels are `--color-surface` with opacity, and its blue is `--color-primary-alt`, so they add no new values.
+
 Derived in the deck without new hex values: `--color-accent-border` = `--color-accent` at 30%, `--color-on-primary` = `--color-bg`.
 
 ## 3. Overlaps and conflicts found (decide in Figma)

@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro'
 import ContactButton from '../components/ContactButton/ContactButton.jsx'
 import BalatyCard from '../components/BalatyCard/BalatyCard.jsx'
 import QaryzCard from '../components/QaryzCard/QaryzCard.jsx'
+import FolderCover from '../components/FolderCover/FolderCover.jsx'
 import IconArrowCircleDown from '../assets/icons/ic-arrow-circle-down.svg?react'
 import avatarCard from '../assets/avatar-card.jpg'
 import '../views/HomePage/HomePage.css'
@@ -60,6 +61,9 @@ const personJsonLd = {
       </div>
 
       <div class="home-grid__rest">
+        <div class="home-grid__left">
+          <FolderCover />
+        </div>
         <div class="home-grid__right">
           <BalatyCard />
         </div>
