@@ -45,7 +45,38 @@ const imageUrl = image ? new URL(image, SITE_URL).href : undefined
     <slot />
     <script>
       import { inject } from '@vercel/analytics'
-      inject()
+
+      // Owner opt-out: open any page with ?va-disable=1 to stop counting visits
+      // from this browser, ?va-disable=0 to count them again. Stored in localStorage.
+      const VA_FLAG = 'va-disable'
+
+      try {
+        const url = new URL(window.location.href)
+        const value = url.searchParams.get(VA_FLAG)
+        if (value === '1' || value === '0') {
+          if (value === '1') localStorage.setItem(VA_FLAG, '1')
+          else localStorage.removeItem(VA_FLAG)
+          url.searchParams.delete(VA_FLAG)
+          window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+          window.alert(
+            value === '1'
+              ? 'Analytics: visits from this browser are no longer counted.'
+              : 'Analytics: visits from this browser are counted again.',
+          )
+        }
+      } catch {
+        // localStorage can be unavailable (e.g. blocked storage); analytics then runs as usual.
+      }
+
+      const isOptedOut = () => {
+        try {
+          return localStorage.getItem(VA_FLAG) !== null
+        } catch {
+          return false
+        }
+      }
+
+      inject({ beforeSend: (event) => (isOptedOut() ? null : event) })
     </script>
   </body>
 </html>
