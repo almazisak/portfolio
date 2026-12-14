@@ -22,10 +22,13 @@ body:has(.home-page) {
    Balaty on the right). Columns stack below 1240px.
    Every card except the intro sits in .home-grid__rest: on desktop it is
    display: contents (its columns are grid items), when stacked it is the
-   single row under the intro card. */
+   single row under the intro card.
+   The left column may shrink below its content: the folder cover scales
+   down with it instead of pushing the intro card off center and the page
+   wider than the window just above 1240px. */
 .home-grid {
   display: grid;
-  grid-template-columns: 1fr 420px 1fr;
+  grid-template-columns: minmax(0, 1fr) 420px 1fr;
   align-items: start;
   gap: 20px;
   width: 100%;
