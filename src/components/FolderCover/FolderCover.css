@@ -18,23 +18,31 @@
   container-type: inline-size;
 }
 
-/* The art is laid out at Figma's 320×226 and scaled to the box width as a
-   whole, so text, strokes and the shadow keep their proportions.
-   tan(atan2(a, b)) is a / b as a plain number (CSS can't divide lengths yet);
-   the first transform is the fallback for browsers without it. */
+/* The art keeps Figma's 320×226 layout. Every size is a multiple of --u,
+   one Figma pixel at the current box width, so text, strokes and the shadow
+   keep their proportions. The fixed --u values are the fallback for browsers
+   without container units. (An earlier transform: scale(tan(atan2(…)))
+   rendered the art flipped in WebKit browsers, so no CSS trig here.) */
 .folder-cover__art {
+  --u: 1.3125px;
+
   position: relative;
-  width: 320px;
-  height: 226px;
-  transform-origin: 0 0;
-  transform: scale(1.3125);
-  transform: scale(tan(atan2(100cqw, 320px)));
+  width: calc(320 * var(--u));
+  height: calc(226 * var(--u));
+}
+
+@supports (width: 1cqw) {
+  .folder-cover__art {
+    --u: calc(100cqw / 320);
+  }
 }
 
 .folder-cover__back {
   position: absolute;
   inset: 0;
   display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .folder-cover__back-fill {
@@ -49,13 +57,13 @@
 /* Tab label: Geist Medium 10px, +12% tracking */
 .folder-cover__edition {
   position: absolute;
-  top: 7px;
-  left: 18px;
+  top: calc(7 * var(--u));
+  left: calc(18 * var(--u));
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: calc(10 * var(--u));
   font-weight: 500;
-  line-height: 13px;
-  letter-spacing: 1.2px;
+  line-height: calc(13 * var(--u));
+  letter-spacing: calc(1.2 * var(--u));
   white-space: nowrap;
   color: var(--color-surface);
   opacity: 0.9;
@@ -63,20 +71,22 @@
 
 .folder-cover__front {
   position: absolute;
-  top: 32px;
+  top: calc(32 * var(--u));
   left: 0;
-  width: 320px;
-  height: 194px;
+  width: calc(320 * var(--u));
+  height: calc(194 * var(--u));
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: calc(18 * var(--u));
   background: var(--color-primary-alt);
-  box-shadow: 0 -2px 12px color-mix(in srgb, var(--color-shade) 12%, transparent);
+  box-shadow: 0 calc(-2 * var(--u)) calc(12 * var(--u)) color-mix(in srgb, var(--color-shade) 12%, transparent);
 }
 
 .folder-cover__blueprint {
   position: absolute;
   inset: 0;
   display: block;
+  width: 100%;
+  height: 100%;
   fill: none;
 }
 
@@ -120,12 +130,12 @@
 
 .folder-cover__mark {
   position: absolute;
-  top: 48px;
-  left: 282px;
+  top: calc(48 * var(--u));
+  left: calc(282 * var(--u));
   font-family: var(--font-sans);
-  font-size: 8px;
+  font-size: calc(8 * var(--u));
   font-weight: 500;
-  line-height: 10px;
+  line-height: calc(10 * var(--u));
   white-space: nowrap;
   color: var(--color-surface);
   opacity: 0.8;
@@ -134,10 +144,10 @@
 /* Playfair Display SemiBold Italic 28/28 */
 .folder-cover__title {
   position: absolute;
-  top: 118px;
-  left: 20px;
+  top: calc(118 * var(--u));
+  left: calc(20 * var(--u));
   font-family: var(--font-serif);
-  font-size: 28px;
+  font-size: calc(28 * var(--u));
   font-weight: 600;
   font-style: italic;
   line-height: 1;
@@ -151,7 +161,12 @@
   }
 
   .folder-cover__art {
-    transform: scale(1.1);
-    transform: scale(tan(atan2(100cqw, 320px)));
+    --u: 1.1px;
+  }
+
+  @supports (width: 1cqw) {
+    .folder-cover__art {
+      --u: calc(100cqw / 320);
+    }
   }
 }
