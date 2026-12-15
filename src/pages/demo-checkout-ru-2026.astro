@@ -1,0 +1,20 @@
+---
+// Case deck, Russian, Checkout case only: intro → checkout → thank you.
+// Unlisted: shared by direct link only. Russian copy of /demo-checkout-en-2026; same styles, script and images.
+import Base from '../layouts/Base.astro'
+import markup from '../views/Deck/checkout-ru.html?raw'
+import '../views/Deck/deck.css'
+import '../views/Deck/MobileStub.css'
+---
+
+<Base
+  title="Алмаз Исаков – кейс Checkout 2026"
+  description="Lead Product Designer. Редизайн чекаута Halyk Market в виде короткой презентации."
+  lang="ru"
+  noindex
+>
+  <Fragment set:html={markup} />
+  <script>
+    import '../views/Deck/deck.js'
+  </script>
+</Base>
