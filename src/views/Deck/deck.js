@@ -55,7 +55,7 @@
           const at = +c.dataset.at, v = clamp((k - at + 1) * 2, 0, 1);
           if (c.hasAttribute('data-from-fixed')) continue;
           const val = +c.dataset.from + (+c.dataset.to - +c.dataset.from) * v;
-          c.textContent = val.toFixed(+c.dataset.dec) + (c.dataset.suffix || '');
+          c.textContent = val.toFixed(+c.dataset.dec).replace('.', c.dataset.sep || '.') + (c.dataset.suffix || '');
         }
       }
       if (vis > bestVis) { bestVis = vis; best = s.idx; }
@@ -70,7 +70,7 @@
     slides.forEach((el, j) => { const on = j === i; el.inert = !on; el.setAttribute('aria-hidden', on ? 'false' : 'true'); });
     navBtns.forEach(b => b.setAttribute('aria-current', b.dataset.go === s.dataset.ch ? 'true' : 'false'));
     countEl.textContent = `${i + 1} / ${slides.length}`;
-    live.textContent = `Slide ${i + 1} of ${slides.length}: ${s.getAttribute('aria-label')}`;
+    live.textContent = `${live.dataset.slide || 'Slide'} ${i + 1} ${live.dataset.of || 'of'} ${slides.length}: ${s.getAttribute('aria-label')}`;
     const h = '#' + s.dataset.ch;
     if (location.hash !== h) { try { history.replaceState(null, '', h); } catch { /* ignore */ } }
   }
@@ -103,7 +103,7 @@
       if (!anim) return;
       const s = segs[i];
       const p = Math.min(1, (now - t0) / s.dur);
-      const pos = from + (s.to - from) * ease(p);
+      const pos = from + (s.to - from) * (s.linear ? p : ease(p));
       window.scrollTo({top: pos * vh, behavior: 'instant'});
       readScroll(); disp = target; render();
       if (now - t0 >= s.dur + (s.hold || 0)) {
@@ -114,10 +114,16 @@
     };
     anim.raf = requestAnimationFrame(step);
   }
+  // A slide can set data-step-ms: steps inside it play at that pace, linearly (scrubbed timelines like taps)
+  function stepMs(from, to) {
+    const s = slides.find(x => Math.min(from, to) >= x.start - 1e-6 && Math.max(from, to) <= x.end + 1e-6);
+    return s ? +s.dataset.stepMs || 0 : 0;
+  }
   function animateTo(pos) {
-    const dist = Math.abs(pos - scrollY / vh);
+    const from = scrollY / vh, dist = Math.abs(pos - from);
     if (dist < 0.002) return;
-    animateSeq([{to: pos, dur: 360 + Math.min(dist, 1.5) * 260}], pos);
+    const ms = stepMs(from, pos);
+    animateSeq([ms ? {to: pos, dur: ms * Math.min(dist, 1.5), linear: true} : {to: pos, dur: 360 + Math.min(dist, 1.5) * 260}], pos);
   }
   function jumpTo(pos) {
     window.scrollTo({top: clamp(pos, 0, N - 1) * vh, behavior: 'instant'});
@@ -141,7 +147,8 @@
     } else {
       if (s.start > 0) jumpTo(s.start - 0.55);
       const segs = [{to: s.start, dur: 480, hold: s.steps > 1 ? 220 : 0}];
-      for (let k = 1; k < s.steps; k++) segs.push({to: s.start + k, dur: 650, hold: k < s.steps - 1 ? 180 : 0});
+      const ms = +s.dataset.stepMs || 0;
+      for (let k = 1; k < s.steps; k++) segs.push({to: s.start + k, dur: ms || 650, linear: !!ms, hold: k < s.steps - 1 ? 180 : 0});
       animateSeq(segs, s.end);
     }
     if (anim) anim.slide = i;
@@ -161,7 +168,7 @@
   // Settle: after scrolling stops, finish the move to the nearest step in the direction of travel
   let lastY = scrollY, dir = 0, settleT = 0, pointerDown = false;
   function settle() {
-    if (pointerDown) return;
+    if (pointerDown || anim) return; // never fight a running animation (e.g. one started by a click)
     const base = Math.floor(target + 1e-6), frac = target - base;
     if (frac < 0.002 || frac > 0.998) return;
     const dest = dir > 0 ? (frac > 0.12 ? base + 1 : base) : dir < 0 ? (frac < 0.88 ? base : base + 1) : Math.round(target);
@@ -178,8 +185,25 @@
   }, {passive: true});
   addEventListener('resize', () => { const keep = Math.round(target); layout(); goTo(keep); });
 
+  // Keys-only decks (data-nav="keys"): no scroll navigation; a first-visit dialog explains the arrows
+  const keysOnly = document.getElementById('viewport')?.dataset.nav === 'keys';
+  if (keysOnly) document.documentElement.classList.add('nav-keys');
+  const intro = document.getElementById('navIntro');
+  const closeIntro = () => { if (intro && intro.open) intro.close(); };
+  if (intro) {
+    intro.addEventListener('close', () => { try { localStorage.setItem('deck-nav-intro', '1'); } catch { /* ignore */ } });
+    document.getElementById('navIntroOk').addEventListener('click', closeIntro);
+    let seen = false; try { seen = !!localStorage.getItem('deck-nav-intro'); } catch { /* ignore */ }
+    // Focus the dialog itself, not its button, so no focus ring shows on open (same as ContactDialog)
+    if (!seen && matchMedia('(min-width: 768px)').matches) { intro.showModal(); intro.focus(); }
+  }
+
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (intro && intro.open) { // arrows dismiss the dialog; Enter/Space/Esc act on it natively
+      if (/^Arrow/.test(e.key) || (e.target === intro && (e.key === 'Enter' || e.key === ' '))) { e.preventDefault(); closeIntro(); }
+      return;
+    }
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea') return;
     const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'];
@@ -189,7 +213,7 @@
     else if (prev.includes(e.key) || (e.key === ' ' && e.shiftKey)) { e.preventDefault(); playSlide(currentSlide() - 1, true); }
     else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
     else if (e.key === 'End') { e.preventDefault(); goTo(N - 1); }
-    else if (/^[1-5]$/.test(e.key)) { goChapter(['intro', 'checkout', 'pim', 'system', 'outro'][+e.key - 1]); }
+    else if (/^[1-9]$/.test(e.key) && navBtns[+e.key - 1]) { goChapter(navBtns[+e.key - 1].dataset.go); }
     else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('clean');
     else if (e.key === 'r' || e.key === 'R') stage.classList.toggle('rec');
     else if (e.key === 't' || e.key === 'T') { const t = document.getElementById('tune'); t.hidden = !t.hidden; }
@@ -200,13 +224,16 @@
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-go]');
-    if (b) { e.preventDefault(); goChapter(b.dataset.go); }
+    if (b) { e.preventDefault(); goChapter(b.dataset.go); return; }
+    const st = e.target.closest('[data-step]'); // on-screen ← → buttons
+    if (st) { const d = +st.dataset.step; playSlide(currentSlide() + d, d < 0); }
   });
 
   const copy = document.getElementById('copy');
-  copy.addEventListener('click', () => {
+  const copyLabel = copy ? copy.textContent : ''; // localized copies set their own labels in the markup
+  if (copy) copy.addEventListener('click', () => {
     const t = document.getElementById('email').textContent;
-    const done = () => { copy.textContent = 'Copied'; setTimeout(() => copy.textContent = 'Copy', 1600); };
+    const done = () => { copy.textContent = copy.dataset.copied || 'Copied'; setTimeout(() => copy.textContent = copyLabel, 1600); };
     const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById('email')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
     try { navigator.clipboard.writeText(t).then(done, fallback); } catch { fallback(); }
   });
@@ -214,11 +241,12 @@
   // Hide the hint after first interaction
   const hint = document.getElementById('hint');
   const hideHint = () => { hint.style.opacity = '0'; removeEventListener('scroll', hideHint); };
-  setTimeout(() => addEventListener('scroll', hideHint, {passive: true}), 600);
+  if (hint) setTimeout(() => addEventListener('scroll', hideHint, {passive: true}), 600); // some decks keep their hint in the chrome
 
   // ---------- Design controls (key T) ----------
   const flow = document.querySelector('.flow5'), root = document.documentElement;
   function placeArrows() { // arrows span tag to tag, 6px short of each
+    if (!flow) return; // decks without the five-screen problem slide
     const cols = [...flow.querySelectorAll('.fs')];
     flow.querySelectorAll('.arr .seam').forEach((a, i) => {
       const A = cols[i], B = cols[i + 1]; if (!A || !B) return;
@@ -281,7 +309,7 @@
   placeArrows(); if (document.fonts) document.fonts.ready.then(placeArrows); addEventListener('load', placeArrows);
   // Re-place whenever the geometry changes (rec toggle, image load, tune sliders)
   const ro = new ResizeObserver(placeArrows);
-  [flow, ...flow.querySelectorAll('.fs')].forEach(el => ro.observe(el));
+  if (flow) [flow, ...flow.querySelectorAll('.fs')].forEach(el => ro.observe(el));
 
   const params = new URLSearchParams(location.search);
   if (params.has('record')) { stage.classList.add('rec'); document.body.classList.add('clean'); }

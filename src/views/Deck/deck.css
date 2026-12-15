@@ -13,6 +13,7 @@
   /* PROPOSED tokens, not in docs/color-tokens.md yet: confirm in Figma, then move to tokens.css */
   --color-success:#2C9E5A;     /* positive values, "yes" marks */
   --color-shadow-warm:#7B4421; /* warm shadow under sticky notes and flying cards */
+  --color-success-bright:#48F08B; /* "fastest" tag, same as ContactDialog (listed in docs/color-tokens.md) */
   --line:color-mix(in srgb,var(--color-ink-light) 22%,transparent);
   --bar:color-mix(in srgb,var(--color-ink-light) 16%,transparent);
   --ease-travel:cubic-bezier(.45,0,.1,1); --ease-arrive:cubic-bezier(.25,.8,.25,1);
@@ -49,6 +50,35 @@ body{background:var(--color-bg-warm);color:var(--color-ink-soft);font-family:var
 .chrome nav button[aria-current="true"]{background:var(--color-ink);color:var(--color-bg)}
 .chrome nav button:hover:not([aria-current="true"]){background:var(--color-accent-subtle)}
 .chrome .count{font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+.chrome-hint{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-ink-light)} /* pagination ← n / N →, decks without chapter nav */
+.chrome-hint .count{min-width:44px;text-align:center}
+/* Keys-only decks: the page itself never scrolls by wheel or touch; the deck moves it programmatically */
+html.nav-keys,html.nav-keys body{overflow:hidden;overscroll-behavior:none}
+.key-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;
+  box-sizing:border-box;width:28px;height:28px;padding:0; /* same square key as the dialog, scaled down */background:var(--color-surface);color:var(--color-ink-soft)}
+.key-btn::after{content:"";position:absolute;inset:-8px} /* 44px tap target around a small key */
+.key-btn:hover{background:var(--color-accent-subtle)}
+.key-btn:active{border-bottom-width:1px;transform:translateY(1px)}
+/* First-visit dialog */
+.nav-intro{position:fixed;inset:0;margin:auto;height:fit-content;width:min(432px,calc(100vw - 48px));box-sizing:border-box;padding:24px 24px 20px; /* 432: the description (~377px) fits on one line; top = sides so the corner keys sit square */border:0;border-radius:20px;background:var(--color-surface);
+  color:var(--color-ink-soft);text-align:center;box-shadow:0 24px 64px color-mix(in srgb,var(--color-ink) 28%,transparent)}
+.nav-intro[open]{display:flex;flex-direction:column;align-items:center;gap:10px;animation:nav-intro-in .2s ease}
+.nav-intro:focus{outline:none}
+.ar{display:block;width:16px;height:16px}
+.ar--left{transform:scaleX(-1)}
+.key-btn .ar{width:20px;height:20px}
+.nav-intro__key .ar{width:28px;height:28px}
+.nav-intro::backdrop{background:var(--color-overlay)}
+@keyframes nav-intro-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.nav-intro__head{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:12px} /* ← title →, keys pinned to the edges */
+.nav-intro__key{color:var(--color-ink-soft);min-width:36px;height:36px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:10px;border-bottom-width:3px}
+.nav-intro__title{margin:0;font-family:var(--font-serif);font-style:italic;font-size:26px;font-weight:600;letter-spacing:-.01em;color:var(--color-ink-soft)}
+.nav-intro__text{margin:0 0 8px;font-size:15px;line-height:1.48;text-wrap:balance}
+.nav-intro__btn{width:100%;min-height:48px;border:0;border-radius:24px;cursor:pointer;font:inherit;font-size:16px;font-weight:500;
+  background:var(--color-primary-alt);color:var(--color-surface);transition:background .15s ease}
+.nav-intro__btn:hover{background:var(--color-primary-alt-hover)}
+.nav-intro__btn:active{background:var(--color-primary-alt-pressed)}
+@media (prefers-reduced-motion:reduce){.nav-intro[open]{animation:none}.key-btn:active{transform:none}}
 button:focus-visible,a:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
 .progress{position:fixed;left:0;bottom:0;height:3px;background:var(--color-accent);z-index:5;width:0;
   margin-bottom:env(safe-area-inset-bottom,0px)}
@@ -188,6 +218,89 @@ h2{font-size:var(--fs-h2);line-height:var(--lh-h2)}
 .seam::after{content:"";position:absolute;right:1.5px;top:50%;width:10px;height:10px;margin-top:-6px;border-top:2px solid var(--color-accent);border-right:2px solid var(--color-accent);border-radius:2px;transform:rotate(45deg)}
 .exit{position:absolute;top:100%;left:var(--inset);white-space:nowrap;margin-top:var(--note-gap);text-align:left;line-height:1.35;font-size:var(--fs-note);color:var(--color-ink-light);font-weight:500}
 .exit b{font-weight:700}
+
+/* ---------- checkout: problem as one phone walking the old flow (RU deck) ----------
+   Step k shows screen k+1 on the phone; bullet k lands on the left as that screen is passed. */
+.s-pflow .vis{justify-content:center}
+/* CSS iPhone: the frame never moves, screens push inside it like a screen recording.
+   Screens are 390x844 exports from Paper (status bar included). */
+.pf-phone{position:relative;height:760px;max-height:100%;aspect-ratio:365/760;box-sizing:border-box;padding:8px; /* 5px orange band + 8px black bezel around a 390:844 screen */
+  --pf-band-dark:color-mix(in srgb,var(--color-accent) 78%,var(--color-ink));
+  --pf-band-light:color-mix(in srgb,var(--color-accent) 72%,var(--color-surface));
+  border:5px solid transparent;border-radius:64px; /* orange titanium band like the Craft slide phone */
+  background:linear-gradient(var(--color-ink),var(--color-ink)) padding-box,
+    linear-gradient(135deg,var(--pf-band-dark),var(--color-accent) 22%,var(--pf-band-light) 48%,var(--color-accent) 74%,var(--pf-band-dark)) border-box;
+  box-shadow:0 48px 90px -48px color-mix(in srgb,var(--color-ink) 55%,transparent)}
+.pf-phone::before,.pf-phone::after{content:"";position:absolute;width:4px;border-radius:2px;background:var(--pf-band-dark)}
+.pf-phone::before{left:-9px;top:20%;height:8%;box-shadow:0 calc(760px * .11) 0 var(--pf-band-dark)} /* volume up / down */
+.pf-phone::after{right:-9px;top:27%;height:12%} /* side button */
+.pf-screen{position:relative;width:100%;height:100%;border-radius:52px;overflow:hidden;background:var(--color-surface)}
+.pf-island{position:absolute;z-index:2;left:50%;top:1.3%;width:32%;aspect-ratio:126/37;transform:translateX(-50%);
+  border-radius:999px;background:var(--color-ink)}
+/* Each tap is scrubbed by scroll. Local time --t runs 0..1 between steps --t0 and --t0+1:
+   finger arrives (.05-.35), presses the button (.35-.5), the page reloads to blank with a spinner (.5-.7),
+   the next screen fades in (.7-.85). The status bar stays, like the real app. */
+.pf-scr{position:absolute;inset:0;width:100%;height:100%;display:block;
+  opacity:clamp(0,calc((var(--k) - var(--at) + .3) / .15),1)}
+.pf-scr[style*="--at:0"]{opacity:1}
+.pf-tap{position:absolute;inset:0;pointer-events:none;--t:calc(var(--k) - var(--t0));
+  --a:clamp(0,calc((var(--t) - .05) / .3),1);
+  --p:calc(clamp(0,calc((var(--t) - .35) / .08),1) * (1 - clamp(0,calc((var(--t) - .47) / .06),1)))}
+.pf-press{position:absolute;left:var(--bx);top:var(--by);width:var(--bw);height:var(--bh);border-radius:var(--br);
+  background:color-mix(in srgb,var(--color-ink) 24%,transparent);opacity:var(--p)}
+.pf-blank{position:absolute;left:0;right:0;top:var(--sb,7.35%);bottom:0;background:var(--color-surface);
+  opacity:clamp(0,calc((var(--t) - .5) / .05),1);display:flex;align-items:center;justify-content:center}
+.pf-spin{width:28px;height:28px;box-sizing:border-box;border-radius:50%;
+  border:3px solid color-mix(in srgb,var(--color-ink-light) 25%,transparent);border-top-color:var(--color-ink-light);
+  animation:pf-spin .8s linear infinite;opacity:clamp(0,calc((var(--t) - .55) / .05),1)}
+@keyframes pf-spin{to{transform:rotate(1turn)}}
+.pf-finger{position:absolute;z-index:3;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+  left:calc(var(--bx) + var(--bw) * .62);top:calc(var(--by) + var(--bh) * .5);
+  background:color-mix(in srgb,var(--color-ink) 26%,transparent);border:2px solid color-mix(in srgb,var(--color-surface) 85%,transparent);
+  box-shadow:0 6px 16px -6px color-mix(in srgb,var(--color-ink) 40%,transparent);
+  opacity:calc(clamp(0,calc((var(--t) - .05) / .12),1) * (1 - clamp(0,calc((var(--t) - .5) / .05),1)));
+  transform:translate(calc((1 - var(--a)) * 70px),calc((1 - var(--a)) * 110px)) scale(calc(1 - var(--p) * .22))}
+/* Cover hook: the new one-page checkout scrolls (k 0..1) under its fixed nav bar and action panel,
+   then the tap + reload from .pf-tap lands on the success screen (k 1..2). Bars are crops of the same image. */
+.s-hook .vis{justify-content:center}
+.hk-page{position:absolute;left:0;top:0;width:100%;height:auto;display:block;
+  --q:clamp(0,var(--k),1);--f:calc(var(--q) * var(--q) * (3 - 2 * var(--q)));
+  transform:translateY(calc(var(--f) * -24.33%))} /* 24.33% = (1124/393 - 844/390) / (1124/393): scroll to the bottom */
+.hk-bar{position:absolute;left:0;width:100%;background:url(/deck/img/hook-ru-checkout.webp) no-repeat;background-size:100% auto}
+.hk-top{top:0;aspect-ratio:393/92;background-position:top}
+.hk-top::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none; /* header shadow once the page scrolls under it */
+  background:linear-gradient(color-mix(in srgb,var(--color-ink) 9%,transparent),transparent);opacity:clamp(0,calc(var(--k) * 4),1)}
+/* After the tap the success page opens in its loading state (spinner where the check icon lands),
+   then its content fades in on the same page: the final screen arrives at k 1.85..2 (--at:2.15). */
+.hk-tap .pf-blank{display:block;background:url(/deck/img/hook-ru-success-loading.webp) no-repeat top/100% auto}
+.hk-tap .pf-spin{position:absolute;left:50%;top:33.6%;margin:-14px 0 0 -14px;
+  opacity:calc(clamp(0,calc((var(--t) - .55) / .05),1) * (1 - clamp(0,calc((var(--t) - .8) / .05),1)))} /* gone before the content fades in */
+.hk-bottom{bottom:0;aspect-ratio:393/128;background-position:bottom}
+/* Decision, k 0..3: tap "В рассрочку" -> backdrop + sheet up (k .5-.85); tap "Продолжить" -> page swaps to the
+   installment state under the backdrop (k 1.5), sheet down and backdrop out (k 1.5-1.8); tap "Оформить рассрочку"
+   -> reload into the bank (.pf-tap / .pf-scr). Sheet top is 468/852 of the Figma frame. */
+.s-decide .vis{justify-content:center}
+.dc-swap{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:clamp(0,calc((var(--k) - 1.5) / .02),1)}
+.dc-dim{position:absolute;inset:0;width:100%;height:100%;display:block;
+  opacity:calc(clamp(0,calc((var(--k) - .5) / .15),1) * (1 - clamp(0,calc((var(--k) - 1.55) / .2),1)))}
+.dc-dim.dc-swap{opacity:calc(clamp(0,calc((var(--k) - 1.5) / .02),1) * (1 - clamp(0,calc((var(--k) - 1.55) / .2),1)))}
+.dc-sheet{position:absolute;left:0;top:54.93%;width:100%;height:45.07%;display:block;
+  --up:clamp(0,calc((var(--k) - .5) / .35),1);--down:clamp(0,calc((var(--k) - 1.5) / .3),1);
+  transform:translateY(calc(((1 - var(--up)) * (1 - var(--up)) + var(--down) * var(--down)) * 100%))} /* ease-out up, ease-in down */
+.pf-lead{margin:0;font-size:var(--fs-ctx);line-height:1.4;color:var(--color-ink-soft);max-width:30ch;text-wrap:pretty}
+.dsc-sub{max-width:none}
+.dc-out-h{margin-bottom:-12px}
+.dc-out{margin:0;padding:0 0 0 1.1em;display:flex;flex-direction:column;gap:14px;font-size:var(--fs-ctx);line-height:1.4;color:var(--color-ink-light);max-width:30ch}
+.dc-out li::marker{color:var(--color-accent)}
+@media (prefers-reduced-motion:reduce){.dc-sheet{transform:none;opacity:calc(var(--up) * (1 - var(--down)))}}
+.pf-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.pf-steps li{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pf-n{font-family:var(--font-mono);font-size:var(--fs-eyebrow);letter-spacing:.06em;text-transform:uppercase;color:var(--color-accent);font-weight:600;min-width:96px}
+.pf-t{font-size:var(--fs-sub);color:var(--color-ink);font-weight:500;letter-spacing:-.01em}
+.pf-steps .owner{align-self:center;margin-left:auto}
+.pf-note{margin:0;font-size:var(--fs-note);line-height:1.35;color:var(--color-ink-light);font-weight:500;text-wrap:pretty}
+.pf-note b{font-weight:700;color:var(--color-ink-soft)}
+@media (prefers-reduced-motion:reduce){.pf-spin{animation:none}.pf-finger{transform:none}}
 
 /* ---------- checkout: insight ---------- */
 .frags{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:28px;width:100%;height:62%}
@@ -494,6 +607,33 @@ h2{font-size:var(--fs-h2);line-height:var(--lh-h2)}
 .contacts span{font-size:20px;color:var(--color-ink-light)}
 .contacts a,.contacts .addr{font-size:34px;color:var(--color-ink);text-decoration:none;letter-spacing:-.02em;user-select:all}
 .contacts a:hover{color:var(--color-accent)}
+/* RU outro: the site's ContactDialog scaled up for the stage (dialog 340px -> card 600px, type ~1.6x) */
+.slide.s-outro{grid-template-columns:1fr;align-content:center;justify-items:center}
+.ct-card{box-sizing:border-box;width:600px;padding:36px 36px 32px;border-radius:32px;background:var(--color-surface);
+  box-shadow:0 32px 80px -32px color-mix(in srgb,var(--color-ink) 28%,transparent);display:flex;flex-direction:column;gap:32px;color:var(--color-ink-soft)}
+.ct-title{margin:0;font-family:var(--font-serif);font-size:52px;font-weight:600;font-style:italic;line-height:1.1;letter-spacing:-.02em;color:var(--color-ink-soft)}
+.ct-list{list-style:none;margin:0;padding:0 4px;display:flex;flex-direction:column;gap:12px}
+.ct-item{position:relative;border-bottom:1px solid var(--color-border)}
+.ct-item::after{content:"";position:absolute;left:0;bottom:-1px;width:0;height:1px;background:var(--color-ink-soft);transition:width .3s ease}
+.ct-item:has(.ct-link:hover)::after,.ct-item:has(.ct-link:active)::after{width:100%}
+.ct-link{display:flex;align-items:center;gap:12px;padding:10px 0;min-height:44px;color:inherit;text-decoration:none}
+.ct-link:focus-visible{outline:2px solid var(--color-primary);outline-offset:4px;border-radius:6px}
+.ct-ic{flex:none;width:32px;height:32px}
+.ct-label{flex:1 0 0;min-width:0;font-size:26px;font-weight:500;letter-spacing:.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-tag{flex:none;padding:3px 12px;border-radius:999px;background:var(--color-success-bright);font-size:17px;line-height:1.16;color:var(--color-ink);white-space:nowrap}
+/* Home intro-card buttons (HomePage.css .intro-card__btn) at 1.25x, both the same width */
+.ct-actions{display:flex;align-items:center;gap:14px}
+.ct-btn{flex:1 1 0;min-width:0;height:60px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 20px;border-radius:30px;
+  font-size:20px;font-weight:500;line-height:1.4;letter-spacing:.1px;text-decoration:none;white-space:nowrap;transition:background .15s ease,color .15s ease}
+.ct-btn:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+.ct-btn-ic{flex:none;width:30px;height:30px}
+.ct-btn--secondary{background:var(--color-secondary);color:var(--color-ink)}
+.ct-btn--secondary:hover{background:var(--color-ink-soft);color:var(--color-surface)}
+.ct-btn--secondary:active{background:var(--color-ink);color:var(--color-surface)}
+.ct-btn--primary{background:var(--color-primary-alt);color:var(--color-surface)}
+.ct-btn--primary:hover{background:var(--color-primary-alt-hover)}
+.ct-btn--primary:active{background:var(--color-primary-alt-pressed)}
+@media (prefers-reduced-motion:reduce){.ct-btn,.ct-item::after{transition:none}}
 .btn-ghost,.btn-primary{font:inherit;font-size:18px;font-weight:500;border-radius:12px;padding:12px 20px;cursor:pointer;min-height:48px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 .btn-ghost{background:var(--color-accent-subtle);color:var(--color-accent);border:0}
 .btn-primary{background:var(--color-primary);color:var(--color-on-primary);border:0}

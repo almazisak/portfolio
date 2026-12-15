@@ -19,7 +19,7 @@ export default defineConfig({
       cssVariable: '--font-geist',
       weights: ['100 900'],
       styles: ['normal'],
-      subsets: ['latin'],
+      subsets: ['latin', 'cyrillic'],
       fallbacks: ['sans-serif'],
     },
     {
@@ -28,7 +28,7 @@ export default defineConfig({
       cssVariable: '--font-geist-mono',
       weights: ['100 900'],
       styles: ['normal'],
-      subsets: ['latin'],
+      subsets: ['latin', 'cyrillic'],
       fallbacks: ['ui-monospace', 'monospace'],
     },
     {
@@ -37,7 +37,7 @@ export default defineConfig({
       cssVariable: '--font-playfair',
       weights: ['400 900'],
       styles: ['normal', 'italic'],
-      subsets: ['latin'],
+      subsets: ['latin', 'cyrillic'],
       fallbacks: ['serif'],
     },
   ],
