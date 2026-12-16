@@ -5,7 +5,7 @@
 import Base from '../layouts/Base.astro'
 import markup from '../views/Deck/en.html?raw'
 import '../views/Deck/deck.css'
-import '../views/Deck/MobileStub.css'
+import CaseMobileStub from '../components/CaseMobileStub/CaseMobileStub.astro'
 ---
 
 <Base
@@ -13,6 +13,7 @@ import '../views/Deck/MobileStub.css'
   description="Lead Product Designer. Selected cases as a short presentation."
   noindex
 >
+  <CaseMobileStub />
   <Fragment set:html={markup} />
   <script>
     import '../views/Deck/deck.js'

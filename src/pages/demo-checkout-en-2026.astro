@@ -4,7 +4,7 @@
 import Base from '../layouts/Base.astro'
 import markup from '../views/Deck/checkout-en.html?raw'
 import '../views/Deck/deck.css'
-import '../views/Deck/MobileStub.css'
+import CaseMobileStub from '../components/CaseMobileStub/CaseMobileStub.astro'
 ---
 
 <Base
@@ -12,6 +12,7 @@ import '../views/Deck/MobileStub.css'
   description="Lead Product Designer. Checkout redesign for Halyk Market as a short presentation."
   noindex
 >
+  <CaseMobileStub />
   <Fragment set:html={markup} />
   <script>
     import '../views/Deck/deck.js'
