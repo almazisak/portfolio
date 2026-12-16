@@ -73,12 +73,13 @@ Two different blues are used for the same role. Both are listed as found.
 | `--color-shadow-bar` | `rgb(26 25 24 / 4%)` | Hero bar shadow when scrolled | 1: HeroBar (note: different base color than the other shadow) | — | — |
 
 ### Proposed (case deck, not in Figma yet)
-Used only by `src/views/Deck/deck.css`, defined there locally until confirmed. Confirm the values in Figma, then move them to `tokens.css`.
+Used only by the case deck (`src/views/Deck/deck.css`, `checkout-ru.css`), defined there locally until confirmed. Confirm the values in Figma, then move them to `tokens.css`.
 
 | Token | Value | Role | Uses / where | Today's name | Figma |
 |---|---|---|---|---|---|
 | `--color-success` | `#2C9E5A` | Positive values and "yes" marks in deck visuals | Deck | — | — |
 | `--color-shadow-warm` | `#7B4421` | Warm shadow under sticky notes and flying cards (mixed to 30–55%) | Deck | — | — |
+| `--color-danger` | `#D64541` | "No" marks in deck visuals (red cross, out-of-scope items) | Deck (`src/views/Deck/checkout-ru.css`) | — | — |
 
 Derived in the deck without new hex values: `--color-accent-border` = `--color-accent` at 30%, `--color-on-primary` = `--color-bg`.
 
