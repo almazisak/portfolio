@@ -6,13 +6,27 @@
 @media (max-width: 767px) {
   .case-stub {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
     min-height: 100svh;
     padding: 48px 24px;
     box-sizing: border-box;
     background: var(--color-bg-warm);
     font-family: var(--font-sans);
+  }
+
+  /* Content sits below the middle, as in Figma (396px above, ~234px below on an 874px frame) */
+  .case-stub::before,
+  .case-stub::after {
+    content: '';
+  }
+
+  .case-stub::before {
+    flex: 17 1 0;
+  }
+
+  .case-stub::after {
+    flex: 10 1 0;
   }
 
   /* The case itself is hidden on phones */
@@ -31,7 +45,7 @@
   .case-stub__copy {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 12px;
     text-align: center;
   }
 
@@ -61,7 +75,7 @@
   .case-stub__actions {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
 
   .case-stub__btn {
@@ -69,10 +83,10 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    height: 60px;
+    height: 52px;
     padding: 0 20px;
     border-radius: 30px;
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 500;
     line-height: 28px;
     letter-spacing: 0.1px;
@@ -87,6 +101,11 @@
 
   .case-stub__btn-icon {
     flex-shrink: 0;
+  }
+
+  /* Figma draws this icon with a thinner stroke than the shared SVG */
+  .case-stub__btn-icon path {
+    stroke-width: 1.5;
   }
 
   .case-stub__btn--primary {
