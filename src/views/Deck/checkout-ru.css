@@ -38,7 +38,7 @@
 .deck-v2 .dc-ic{position:absolute;left:-30px;top:calc((var(--lh) * 1em - 24px) / 2);width:24px;height:24px}
 .deck-v2 .dc-ic--yes{color:var(--color-success)}
 .deck-v2 .dc-ic--no{color:var(--color-danger)}
-.deck-v2 .dc-out-h{margin:0;padding-bottom:9px;font-size:24px;line-height:1.32;color:var(--color-ink-light)} /* 41px box in Figma */
+.deck-v2 .dc-out-h{margin:0 0 calc(14px - var(--gap-txt));font-size:24px;line-height:1.32;color:var(--color-ink-light)} /* lead-in sits as close to its list as the items to each other (14px) */
 .deck-v2 .dc-list.dc-out{--lh:1.32;font-size:24px;max-width:567px;color:var(--color-ink-light)}
 
 /* Craft: subtitle on one line */
