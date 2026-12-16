@@ -43,6 +43,11 @@
 
 /* Craft: subtitle on one line */
 .deck-v2 .s-craft .sub{max-width:none}
+/* Craft start (Figma 06 · Детали — старт): deck centred under the text at x 378, 62px below the subtitle.
+   The heading renders 12px taller here than in Figma (236 vs 224), so the Figma y (card centre 681, label 889)
+   moves down by 12 to keep the gap. Back cards keep the deck.css offset (30px) and scale step (.08). */
+.deck-v2 .ccard{--x0:378px;--y0:693px}
+.deck-v2 .clabel{left:378px;top:901px}
 
 /* Outro */
 .deck-v2 .ct-title{line-height:1.12}
