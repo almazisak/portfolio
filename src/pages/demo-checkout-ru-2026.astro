@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro'
 import markup from '../views/Deck/checkout-ru.html?raw'
 import '../views/Deck/deck.css'
 import '../views/Deck/checkout-ru.css'
-import '../views/Deck/MobileStub.css'
+import CaseMobileStub from '../components/CaseMobileStub/CaseMobileStub.astro'
 ---
 
 <Base
@@ -14,6 +14,7 @@ import '../views/Deck/MobileStub.css'
   lang="ru"
   noindex
 >
+  <CaseMobileStub lang="ru" />
   <Fragment set:html={markup} />
   <script>
     import '../views/Deck/deck.js'
