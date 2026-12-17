@@ -195,7 +195,13 @@
     document.getElementById('navIntroOk').addEventListener('click', closeIntro);
     let seen = false; try { seen = !!localStorage.getItem('deck-nav-intro'); } catch { /* ignore */ }
     // Focus the dialog itself, not its button, so no focus ring shows on open (same as ContactDialog)
-    if (!seen && matchMedia('(min-width: 768px)').matches) { intro.showModal(); intro.focus(); }
+    // With the site loading skeleton (PageLoader) on the page, open it only once the skeleton is gone
+    const openIntro = () => { intro.showModal(); intro.focus(); };
+    if (!seen && matchMedia('(min-width: 768px)').matches) {
+      if (document.getElementById('pageLoader') && !('pageReady' in document.documentElement.dataset)) {
+        document.addEventListener('page-loader:done', openIntro, { once: true });
+      } else openIntro();
+    }
   }
 
   addEventListener('keydown', e => {

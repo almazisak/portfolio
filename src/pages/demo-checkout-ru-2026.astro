@@ -6,6 +6,7 @@ import markup from '../views/Deck/checkout-ru.html?raw'
 import '../views/Deck/deck.css'
 import '../views/Deck/checkout-ru.css'
 import CaseMobileStub from '../components/CaseMobileStub/CaseMobileStub.astro'
+import PageLoader from '../components/PageLoader/PageLoader.astro'
 ---
 
 <Base
@@ -15,6 +16,7 @@ import CaseMobileStub from '../components/CaseMobileStub/CaseMobileStub.astro'
   noindex
 >
   <CaseMobileStub lang="ru" />
+  <PageLoader lang="ru" />
   <Fragment set:html={markup} />
   <script>
     import '../views/Deck/deck.js'
