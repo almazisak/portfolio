@@ -77,3 +77,45 @@
 /* Points fade up over .3 of a step from k = at - 1: delivery k .2, cards k 1.45 (phone mid-rise),
    out of scope with the bank screen k 4.7 */
 .deck-v2 .s-decide .rv{--v:clamp(0,calc((var(--k) - var(--at) + 1) / .3),1)}
+
+/* Result (Figma 07 · Результат · V4): three equal 500px cards, 90px apart across the 1680px row,
+   picture on top, number 88/96, grey label 22/30, mono detail in ink-soft. Rollout line 48px under the cards.
+   Card positions: picture slot is 238px tall (each picture keeps its Figma top), number starts at y 238. */
+.deck-v2 .res3{display:grid;grid-template-columns:repeat(3,minmax(0,500px));grid-template-rows:auto auto;
+  justify-content:space-between;align-content:start;row-gap:48px;width:100%}
+.deck-v2 .rc{box-sizing:border-box;aspect-ratio:1;background:var(--color-surface);border-radius:52px;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;padding:0 40px 40px;text-align:center}
+.deck-v2 .rc-ic{flex:none;display:block}
+.deck-v2 .rc-ic--up{margin:55px 0 23px}
+.deck-v2 .rc-ic--clock{margin:40px 0 28px}
+.deck-v2 .rc-ic--dots{margin:63px 0 51px}
+.deck-v2 .rc-num{font-weight:600;font-size:88px;line-height:96px;letter-spacing:-2.6px;color:var(--color-ink);white-space:nowrap}
+.deck-v2 .rc-label{margin:12px 0 0;font-size:22px;line-height:30px;color:var(--color-ink-light);max-width:420px}
+.deck-v2 .rc-meta{margin:auto 0 0;font-family:var(--font-mono);font-size:20px;line-height:26px;letter-spacing:.6px;color:var(--color-ink-soft);white-space:nowrap}
+.deck-v2 .rc-rollout{grid-column:1 / -1;margin:0;font-size:24px;line-height:1.25;color:var(--color-ink-light)}
+.deck-v2 .rc-ic .f-blue{fill:var(--color-primary-alt)}
+.deck-v2 .rc-ic .s-white{stroke:var(--color-surface)}
+.deck-v2 .rc-ic .f-warm{fill:var(--color-bg-warm)}
+.deck-v2 .rc-ic .f-sand{fill:var(--color-secondary)}
+.deck-v2 .rc-ic .f-light{fill:var(--color-ink-light)}
+.deck-v2 .rc-ic .f-soft{fill:var(--color-ink-soft)}
+.deck-v2 .rc-ic .f-ink{fill:var(--color-ink)}
+.deck-v2 .s-result .vis{align-items:flex-start}
+
+/* Hook: the Result conversion card laid out in a row (picture left, text right), in place of the metric line.
+   Same type and colors as .rc, scaled down: 52px picture centred on the number line, card hugs its content. */
+.deck-v2 .rc--row{aspect-ratio:auto;flex-direction:row;align-items:flex-start;gap:20px;padding:28px 36px 28px 28px;
+  border-radius:32px;text-align:left;margin-top:24px;align-self:flex-start}
+.deck-v2 .rc--row .rc-ic--up{width:52px;height:52px;margin:2px 0 0}
+.deck-v2 .rc--row .rc-body{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.deck-v2 .rc--row .rc-num{font-size:48px;line-height:56px;letter-spacing:-1.4px;font-variant-numeric:tabular-nums}
+.deck-v2 .rc--row .rc-label{margin-top:4px;font-size:20px;line-height:28px;max-width:none;white-space:nowrap}
+.deck-v2 .rc--row .rc-meta{margin-top:10px;font-size:18px;line-height:24px}
+
+/* Mono details: the arrow is the deck's SVG arrow (same as the hook metric), centred on the digits, not the "→" glyph,
+   which Geist Mono draws small and on the baseline. The glyph stays for screen readers. */
+.deck-v2 .rc-meta{display:inline-flex;align-items:center}
+.deck-v2 .rc-arrow{flex:none;width:1em;height:1em;margin:0 .4em}
+.deck-v2 .rc-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* "≈" drawn as SVG for the same reason: two waves in the arrow's 24px box and stroke */
+.deck-v2 .rc-approx{flex:none;width:1em;height:1em;margin-right:.15em}
