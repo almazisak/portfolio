@@ -2,6 +2,20 @@
    Loaded after deck.css and scoped to .deck-v2, so the other decks keep deck.css as is.
    The EN checkout deck can opt in later by importing this file and adding the class. */
 
+/* Colors match the home page: one blue (--color-primary-alt, the "Contact me" button) and one orange
+   (--color-accent-alt, the Qaryz card) for every accent in this deck, chrome and progress bar included.
+   Set on body so the chrome, progress bar and dialog (siblings of .deck-v2) follow too.
+   Focus rings keep the site-wide --color-primary: --deck-focus is resolved on :root before the override.
+   Contrast of the blue as text on --color-bg-warm is below 3:1, to be fixed later. */
+:root{--deck-focus:var(--color-primary)}
+body:has(.deck-v2){
+  --color-primary:var(--color-primary-alt);
+  --color-primary-hover:var(--color-primary-alt-hover);
+  --color-accent:var(--color-accent-alt);
+  --color-accent-border:color-mix(in srgb,var(--color-accent-alt) 30%,transparent);
+}
+body:has(.deck-v2) :focus-visible{outline-color:var(--deck-focus)}
+
 /* Headings: Geist Regular, Playfair SemiBold Italic accent, line-height 1.12 */
 .deck-v2 h2{font-weight:400;line-height:1.12}
 .deck-v2 h2 .serif{font-weight:600}
