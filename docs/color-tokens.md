@@ -65,7 +65,7 @@ Two different blues are used for the same role. Both are listed as found.
 ### Lines, overlay, shadows
 | Token | Value | Role | Uses / where | Today's name | Figma |
 |---|---|---|---|---|---|
-| `--color-dot` | `#CCC0AF` | Dots of the dotted-paper background | HomePage (hardcoded), Deck | — | — |
+| `--color-dot` | `#CCC0AF` | Dots of the dotted-paper background; mixed 55% with `--color-ink-light` for the shimmer dots of the loading skeleton | HomePage (hardcoded), Deck, PageLoader | — | — |
 | `--color-divider` | `#F4EFEA` | Dividers on Notes pages: between posts, `hr`, blockquote rule, footer. Same value as `--color-bg-warm` | NotesPage | — | — |
 | `--color-border` | `#DCD3C7` | Row dividers in contact dialog | ContactDialog (hardcoded) | — | — |
 | `--color-overlay` | `rgb(8 7 8 / 42%)` | Dialog backdrop | 1: ContactDialog | — | — |

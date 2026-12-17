@@ -14,6 +14,7 @@ Status: draft, 2026-10-26. Sections marked **PROPOSED** are not agreed yet: conf
 | Case: Balaty | Fully custom page (sticker honeycomb, own CSS) | `src/pages/BalatyPage/` |
 | Notes | Per-project microblog feed. Content comes from the public `almazisak/portfolio-notes` repo (Obsidian → repo), pulled at `dev`/`build` by `scripts/fetch-notes.mjs` into the gitignored `src/lib/notes.generated.json` and `public/notes/`. **Protected, do not remove in cleanups** | `scripts/fetch-notes.mjs`, `src/lib/notes.js`, `src/pages/NotesPage/` |
 | Case registry | None. Balaty is a hardcoded route. A registry is part of the target, see section 3 | `src/App.jsx` |
+| Loading skeleton | Site-wide `PageLoader`: dotted paper with a shimmer wave until the page has loaded. How to use: section 4 | `src/components/PageLoader/` |
 | Dialog | Native `<dialog>` + `showModal()`: focus trap, Esc and focus restore come for free | `src/components/ContactDialog/` |
 | Shared bar | Sticky `HeroBar` on Balaty and Notes pages | `src/components/HeroBar/` |
 | Styles | Plain CSS per component; tokens in `src/styles/tokens.css` (used by Notes and the Notes hero bar), other files still hardcode colors | see `docs/color-tokens.md` |
@@ -81,6 +82,15 @@ Open points: how `/work/:slug` resolves a case component, and moving Balaty into
 
 ### A phone placeholder for a case
 If a case only works on a large screen, put `<CaseMobileStub />` (`src/components/CaseMobileStub/`) as the **first** element inside `<Base>`. Below 768px it shows "made for bigger screens" with "Go to homepage" and "Get CV", and hides every sibling after it. Pass `lang="ru"` for the Russian copy; any line can be overridden (`title`, `accent`, `text`, `home`, `cv`, `homeHref`, `cvHref`). Figma: Case-mobile-placeholder.
+
+### A loading skeleton (any page)
+`<PageLoader />` (`src/components/PageLoader/`) is the site-wide loading state: dotted paper on `--color-bg-warm` (same dots as home) with a shimmer wave through the dots. Use it on any page that shows build artifacts while loading (fonts, images, script-driven layout) instead of making a per-page loader.
+- Place it as the **first** element inside `<Base>`; on pages with `<CaseMobileStub />`, right after the stub (on phones the stub hides it with the rest of the page).
+- It stays until fonts and `window.load` are done (max 8s), then fades out (0.4s). Under `prefers-reduced-motion` the dots are static and there is no fade.
+- Props: `lang` (`en` | `ru`) picks the screen-reader text ("Loading" / "Загрузка"); `label` overrides it.
+- Once removed it sets `html[data-page-ready]` and fires `page-loader:done` on `document`. Page scripts that open something on load (dialogs, intro animations) wait for it, see the first-visit dialog in `src/views/Deck/deck.js`.
+- `role="status"` + `aria-busy` while loading; `z-index: 1000`, above every page layer (native dialogs sit in the top layer anyway).
+- Used today on: `/demo-checkout-ru-2026`.
 
 ### A new dialog
 Use the native `<dialog>` like `ContactDialog`: `showModal()`, `aria-labelledby`, `Esc`, backdrop click, close button with `aria-label`, focus returns to the trigger. Backdrop is `--color-overlay`.

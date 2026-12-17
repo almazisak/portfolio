@@ -1,0 +1,53 @@
+---
+// Site-wide loading skeleton: dotted paper on --color-bg-warm with a shimmer wave running through
+// the dots. Covers any page while it builds itself (fonts, images, scripts) so no half-laid-out
+// state shows, and fades out once everything is loaded.
+// Place it as the first element inside <Base>; on pages with <CaseMobileStub />, right after the stub
+// (on phones the stub then hides it together with the page).
+// Once removed it sets html[data-page-ready] and fires `page-loader:done` on document, so page
+// scripts can hold back anything that should appear only after loading (e.g. a first-visit dialog).
+// Screen-reader text comes from `lang`; `label` overrides it.
+import './PageLoader.css'
+
+const LABEL = { en: 'Loading', ru: 'Загрузка' }
+
+const { lang = 'en', label } = Astro.props
+const text = label ?? LABEL[lang] ?? LABEL.en
+---
+
+<div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-busy="true">
+  <span class="page-loader__sr">{text}</span>
+</div>
+<script is:inline>
+  (() => {
+    const el = document.getElementById('pageLoader');
+    if (!el) return;
+    const MAX_WAIT = 8000; // never hold the page longer than this, even if an image hangs
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      // Two frames so the page paints its first layout under the skeleton before it fades
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        el.classList.add('page-loader--done');
+        el.setAttribute('aria-busy', 'false');
+        let removed = false;
+        const remove = () => {
+          if (removed) return;
+          removed = true;
+          el.remove();
+          document.documentElement.dataset.pageReady = '';
+          document.dispatchEvent(new Event('page-loader:done'));
+        };
+        el.addEventListener('transitionend', remove, { once: true });
+        setTimeout(remove, 600); // reduced motion: no transition, remove anyway
+      }));
+    };
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    const loaded = document.readyState === 'complete'
+      ? Promise.resolve()
+      : new Promise((r) => addEventListener('load', r, { once: true }));
+    Promise.all([fonts, loaded]).then(finish, finish);
+    setTimeout(finish, MAX_WAIT);
+  })();
+</script>
