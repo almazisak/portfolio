@@ -48,10 +48,18 @@
     <div class="eyebrow">Кейс · <b>Чекаут</b></div>
     <h2>Чекаут: <span class="serif">пять экранов в один</span></h2>
     <p class="hk-ctx">Halyk Market – маркетплейс в экосистеме<br>Halyk Bank, у которого 8 млн+ пользователей</p>
-    <p class="hk-lead">Редизайн я спроектировал и протестировал сам, от исследования до релиза</p>
-    <div class="metric rv" style="--at:2.45">
-      <small>Конверсия от входа в чекаут<br>до нажатия «Оформить»</small>
-      <div class="val"><span class="before"><span data-count data-from="65.6" data-to="70.2" data-dec="1" data-sep="," data-at="2.45" data-from-fixed>65,6</span>%</span><svg class="arrow-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 7.5L18 12L13.5 16.5M18 12H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="serif" data-count data-from="65.6" data-to="70.2" data-dec="1" data-sep="," data-at="2.45">70,2</span><span class="serif">%</span></div>
+    <p class="hk-lead">Спроектировал и протестировал новый чекаут – от исследования до релиза</p>
+    <!-- Horizontal variant of the Result conversion card: picture left, number, label and mono detail right -->
+    <div class="rc rc--row rv" style="--at:2.45">
+      <svg class="rc-ic rc-ic--up" viewBox="0 0 160 160" width="160" height="160" aria-hidden="true">
+        <circle class="f-blue" cx="80" cy="80" r="80"/>
+        <path class="s-white" d="M80 117.647V38.588M103.529 62.118L80 38.588L56.47 62.118" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <div class="rc-body">
+        <div class="rc-num">+<span data-count data-from="0" data-to="4.6" data-dec="1" data-sep="," data-at="2.45">4,6</span> п.п.</div>
+        <p class="rc-label">Вход в чекаут → нажатие «Оформить»</p>
+        <p class="rc-meta">65,6%<svg class="rc-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 7.5L18 12L13.5 16.5M18 12H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rc-sr"> → </span>70,2%</p>
+      </div>
     </div>
   </div>
   <div class="vis">
@@ -73,7 +81,7 @@
   <div class="txt">
     <div class="eyebrow">Проблема</div>
     <h2>Каждая смена экрана <span class="serif">кого‑то теряет</span></h2>
-    <p class="pf-lead">Человек уже решил купить, а флоу растягивал это на 5 экранов. 2 из них – на стороне платежной системы.</p>
+    <p class="pf-lead">Человек уже решил купить, а флоу растягивал это на 5 экранов – 2 из них на стороне платежной системы</p>
     <ol class="pf-steps">
       <li class="rv" style="--at:0"><span class="pf-n">Шаг 1</span><span class="pf-t">Способ доставки</span></li>
       <li class="rv" style="--at:1.7"><span class="pf-n">Шаг 2</span><span class="pf-t">Оформление заказа</span></li>
@@ -179,53 +187,51 @@
   </div>
 </section>
 
-<section class="slide wide" data-ch="checkout" data-steps="3" aria-roledescription="slide" aria-label="Результат">
+<section class="slide wide s-result" data-ch="checkout" data-steps="3" aria-roledescription="slide" aria-label="Результат">
   <div class="txt"><div>
     <div class="eyebrow">Результат</div>
     <h2>A/B‑тест 2 недели · <span class="serif">случайные 20% пользователей</span> <span class="h-medium">(~600 тыс.)</span></h2>
   </div></div>
   <div class="vis">
-    <div class="res4">
-      <div class="conv-card rv" style="--at:1">
-        <small class="rp-t">Конверсия: вход в чекаут → «Оформить»</small>
-        <div class="hero-num serif rv" style="--at:1">+4,6 п.п.</div>
-        <div class="conv-plot rv" style="--at:1.3">
-          <svg class="trend" viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Конверсия от входа в чекаут до нажатия «Оформить» выросла с 65,6% до 70,2%">
-            <g class="tg"><line x1="0" x2="600" y1="193.3" y2="193.3"/><text x="584" y="187.3" text-anchor="end">65%</text><line x1="0" x2="600" y1="116.7" y2="116.7"/><text x="584" y="110.7" text-anchor="end">70%</text><line x1="0" x2="600" y1="40.0" y2="40.0"/><text x="584" y="34.0" text-anchor="end">75%</text></g>
-            <path class="t-area" d="M0 184.1 L600 113.6 L600 300 L0 300Z"/>
-            <path class="t-line" pathLength="100" d="M0 184.1 L600 113.6"/>
-            <circle class="t-a" cx="110" cy="171.2" r="8"/><circle class="t-b" cx="470" cy="128.9" r="9"/>
-            <text class="t-va" x="110" y="149.2" text-anchor="middle">65,6%</text>
-            <text class="t-vb" x="470" y="104.9" text-anchor="middle">70,2%</text>
-            <text class="t-x" x="110" y="284" text-anchor="middle">Старый чекаут</text>
-            <text class="t-x" x="470" y="284" text-anchor="middle">Одна страница</text>
-          </svg>
-        </div>
+    <!-- Three equal cards from Figma (07 · Результат · V4): picture, big number, label, mono detail -->
+    <div class="res3">
+      <div class="rc rv" style="--at:1">
+        <svg class="rc-ic rc-ic--up" viewBox="0 0 160 160" width="160" height="160" aria-hidden="true">
+          <circle class="f-blue" cx="80" cy="80" r="80"/>
+          <path class="s-white" d="M80 117.647V38.588M103.529 62.118L80 38.588L56.47 62.118" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <div class="rc-num">+4,6 п.п.</div>
+        <p class="rc-label">Вход в чекаут → нажатие «Оформить»</p>
+        <p class="rc-meta">65,6%<svg class="rc-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 7.5L18 12L13.5 16.5M18 12H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rc-sr"> → </span>70,2%</p>
       </div>
-      <div class="res-side">
-        <div class="rs rv" style="--at:2">
-          <div class="clock-row">
-            <div class="clock rv" style="--at:2" role="img" aria-label="Время оформления заказа: было около 1:15, стало 1:00, на 20% быстрее. Полный круг равен старому времени, 1:15.">
-          <svg viewBox="0 0 240 240" aria-hidden="true">
-            <circle class="c-ring" cx="120" cy="120" r="114"/>
-            <line class="tk-M" x1="120.00" y1="24.00" x2="120.00" y2="12.00"/><line class="tk-m" x1="130.66" y1="18.56" x2="131.29" y2="12.59"/><line class="tk-m" x1="141.21" y1="20.23" x2="142.45" y2="14.36"/><line class="tk-m" x1="151.52" y1="22.99" x2="153.37" y2="17.29"/><line class="tk-m" x1="161.49" y1="26.82" x2="163.93" y2="21.34"/><line class="tk-M" x1="168.00" y1="36.86" x2="174.00" y2="26.47"/><line class="tk-m" x1="179.95" y1="37.48" x2="183.48" y2="32.63"/><line class="tk-m" x1="188.25" y1="44.20" x2="192.27" y2="39.74"/><line class="tk-m" x1="195.80" y1="51.75" x2="200.26" y2="47.73"/><line class="tk-m" x1="202.52" y1="60.05" x2="207.37" y2="56.52"/><line class="tk-M" x1="203.14" y1="72.00" x2="213.53" y2="66.00"/><line class="tk-m" x1="213.18" y1="78.51" x2="218.66" y2="76.07"/><line class="tk-m" x1="217.01" y1="88.48" x2="222.71" y2="86.63"/><line class="tk-m" x1="219.77" y1="98.79" x2="225.64" y2="97.55"/><line class="tk-m" x1="221.44" y1="109.34" x2="227.41" y2="108.71"/><line class="tk-M" x1="216.00" y1="120.00" x2="228.00" y2="120.00"/><line class="tk-m" x1="221.44" y1="130.66" x2="227.41" y2="131.29"/><line class="tk-m" x1="219.77" y1="141.21" x2="225.64" y2="142.45"/><line class="tk-m" x1="217.01" y1="151.52" x2="222.71" y2="153.37"/><line class="tk-m" x1="213.18" y1="161.49" x2="218.66" y2="163.93"/><line class="tk-M" x1="203.14" y1="168.00" x2="213.53" y2="174.00"/><line class="tk-m" x1="202.52" y1="179.95" x2="207.37" y2="183.48"/><line class="tk-m" x1="195.80" y1="188.25" x2="200.26" y2="192.27"/><line class="tk-m" x1="188.25" y1="195.80" x2="192.27" y2="200.26"/><line class="tk-m" x1="179.95" y1="202.52" x2="183.48" y2="207.37"/><line class="tk-M" x1="168.00" y1="203.14" x2="174.00" y2="213.53"/><line class="tk-m" x1="161.49" y1="213.18" x2="163.93" y2="218.66"/><line class="tk-m" x1="151.52" y1="217.01" x2="153.37" y2="222.71"/><line class="tk-m" x1="141.21" y1="219.77" x2="142.45" y2="225.64"/><line class="tk-m" x1="130.66" y1="221.44" x2="131.29" y2="227.41"/><line class="tk-M" x1="120.00" y1="216.00" x2="120.00" y2="228.00"/><line class="tk-m" x1="109.34" y1="221.44" x2="108.71" y2="227.41"/><line class="tk-m" x1="98.79" y1="219.77" x2="97.55" y2="225.64"/><line class="tk-m" x1="88.48" y1="217.01" x2="86.63" y2="222.71"/><line class="tk-m" x1="78.51" y1="213.18" x2="76.07" y2="218.66"/><line class="tk-M" x1="72.00" y1="203.14" x2="66.00" y2="213.53"/><line class="tk-m" x1="60.05" y1="202.52" x2="56.52" y2="207.37"/><line class="tk-m" x1="51.75" y1="195.80" x2="47.73" y2="200.26"/><line class="tk-m" x1="44.20" y1="188.25" x2="39.74" y2="192.27"/><line class="tk-m" x1="37.48" y1="179.95" x2="32.63" y2="183.48"/><line class="tk-M" x1="36.86" y1="168.00" x2="26.47" y2="174.00"/><line class="tk-m" x1="26.82" y1="161.49" x2="21.34" y2="163.93"/><line class="tk-m" x1="22.99" y1="151.52" x2="17.29" y2="153.37"/><line class="tk-m" x1="20.23" y1="141.21" x2="14.36" y2="142.45"/><line class="tk-m" x1="18.56" y1="130.66" x2="12.59" y2="131.29"/><line class="tk-M" x1="24.00" y1="120.00" x2="12.00" y2="120.00"/><line class="tk-m" x1="18.56" y1="109.34" x2="12.59" y2="108.71"/><line class="tk-m" x1="20.23" y1="98.79" x2="14.36" y2="97.55"/><line class="tk-m" x1="22.99" y1="88.48" x2="17.29" y2="86.63"/><line class="tk-m" x1="26.82" y1="78.51" x2="21.34" y2="76.07"/><line class="tk-M" x1="36.86" y1="72.00" x2="26.47" y2="66.00"/><line class="tk-m" x1="37.48" y1="60.05" x2="32.63" y2="56.52"/><line class="tk-m" x1="44.20" y1="51.75" x2="39.74" y2="47.73"/><line class="tk-m" x1="51.75" y1="44.20" x2="47.73" y2="39.74"/><line class="tk-m" x1="60.05" y1="37.48" x2="56.52" y2="32.63"/><line class="tk-M" x1="72.00" y1="36.86" x2="66.00" y2="26.47"/><line class="tk-m" x1="78.51" y1="26.82" x2="76.07" y2="21.34"/><line class="tk-m" x1="88.48" y1="22.99" x2="86.63" y2="17.29"/><line class="tk-m" x1="98.79" y1="20.23" x2="97.55" y2="14.36"/><line class="tk-m" x1="109.34" y1="18.56" x2="108.71" y2="12.59"/>
-            <circle class="c-old" cx="120" cy="120" r="44" pathLength="100" transform="rotate(-90 120 120)"/>
-            <circle class="c-new" cx="120" cy="120" r="44" pathLength="100" transform="rotate(-90 120 120)"/>
-            <circle class="c-dot" cx="120" cy="120" r="4.5"/>
-          </svg>
-        </div>
-            <div class="clock-side">
-              <div class="big-pct serif">−20%</div>
-              <small class="rp-t">Время оформления заказа</small>
-              <div class="c-legend"><span class="lg old">≈1:15 было</span><span class="lg new">1:00 стало</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="rs rv" style="--at:2.15">
-          <p class="fu">В телефонном опросе мы спросили 6 пользователей, как они оценивают короткий флоу. <span class="serif">5 из 6</span> оценили его очень положительно.</p>
-        </div>
+      <div class="rc rv" style="--at:2">
+        <svg class="rc-ic rc-ic--clock" viewBox="0 0 150 170" width="150" height="170" aria-hidden="true">
+          <rect class="f-soft" x="60.393" width="29.221" height="15.632" rx="5"/>
+          <circle class="f-warm" cx="75" cy="95" r="75"/>
+          <g class="f-light">
+            <circle cx="75" cy="31.264" r="3.41"/><circle cx="106.659" cy="39.772" r="1.95"/><circle cx="129.831" cy="63.017" r="1.95"/>
+            <circle cx="138.308" cy="94.77" r="3.41"/><circle cx="129.831" cy="126.522" r="1.95"/><circle cx="106.659" cy="149.767" r="1.95"/>
+            <circle cx="75" cy="158.275" r="3.41"/><circle cx="43.345" cy="149.767" r="1.95"/><circle cx="20.171" cy="126.522" r="1.95"/>
+            <circle cx="11.688" cy="94.77" r="3.41"/><circle cx="20.171" cy="63.017" r="1.95"/><circle cx="43.345" cy="39.772" r="1.95"/>
+          </g>
+          <circle class="f-sand" cx="75" cy="95" r="52.5"/>
+          <path class="f-blue" d="M75 42.5C86.087 42.5 96.889 46.01 105.859 52.527C114.828 59.043 121.504 68.232 124.93 78.777C128.357 89.321 128.357 100.679 124.93 111.223C121.504 121.768 114.828 130.957 105.859 137.473C96.889 143.99 86.087 147.5 75 147.5C63.913 147.5 53.111 143.99 44.141 137.473C35.172 130.957 28.496 121.768 25.07 111.223C21.644 100.679 21.644 89.321 25.07 78.777L75 95L75 42.5Z"/>
+          <circle class="f-ink" cx="75" cy="94.77" r="5.85"/>
+        </svg>
+        <div class="rc-num">−20%</div>
+        <p class="rc-label">Время оформления заказа</p>
+        <p class="rc-meta"><svg class="rc-approx" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 9.5C7.33 7.5 9.67 7.5 12 9.5S16.67 11.5 19 9.5M5 14.5C7.33 12.5 9.67 12.5 12 14.5S16.67 16.5 19 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="rc-sr">≈</span>1:15<svg class="rc-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 7.5L18 12L13.5 16.5M18 12H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rc-sr"> → </span>1:00</p>
       </div>
-      <div class="rollout rv" style="--at:2.4">Первый этап раскатан на 100% · старая версия удалена</div>
+      <div class="rc rv" style="--at:2.15">
+        <svg class="rc-ic rc-ic--dots" viewBox="0 0 196 124" width="196" height="124" aria-hidden="true">
+          <g class="f-blue"><circle cx="26" cy="26" r="26"/><circle cx="98" cy="26" r="26"/><circle cx="170" cy="26" r="26"/><circle cx="26" cy="98" r="26"/><circle cx="98" cy="98" r="26"/></g>
+          <circle class="f-sand" cx="170" cy="98" r="26"/>
+        </svg>
+        <div class="rc-num">5 из 6</div>
+        <p class="rc-label">оценили новый флоу положительно</p>
+        <p class="rc-meta">телефонный опрос</p>
+      </div>
+      <p class="rc-rollout rv" style="--at:2.4">Первый этап раскатан на 100% · старая версия удалена</p>
     </div>
   </div>
 </section>
