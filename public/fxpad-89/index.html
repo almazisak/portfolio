@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Zoom stays enabled (site rule). Keys use touch-action: manipulation instead. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FXPAD-89 · Currency converter</title>
+  <meta name="description" content="A free, offline-first currency converter with a physical-feeling keypad. No ads, no tracking.">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FXPAD-89">
+  <meta property="og:title" content="FXPAD-89 · Currency converter">
+  <meta property="og:description" content="A free, offline-first currency converter with a physical-feeling keypad.">
+  <meta property="og:image" content="https://almaz.design/fxpad-89/icons/og.png">
+  <link rel="manifest" href="/fxpad-89/manifest.webmanifest">
+  <link rel="icon" href="/fxpad-89/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/fxpad-89/icons/apple-touch-icon.png">
+  <link rel="preload" href="/fxpad-89/fonts/archivo-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    /*
+      FXPAD-89 web converter. Standalone app with its own palette, taken from the
+      Figma file "Almaz FXPAD-89", page "Split · r10". It is not part of the
+      portfolio's token system on purpose: the same screen ships on the device.
+    */
+    @font-face {
+      font-family: 'Archivo';
+      src: url('/fxpad-89/fonts/archivo-wght.woff2') format('woff2');
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    :root {
+      /* Screen (always black, same as the device's TFT under a black lens) */
+      --scr-bg: #000;
+      --scr-btn: #1c1c1e;
+      --scr-text: #fff;
+      --scr-text-2: #8e8e93;
+      --scr-amount: #c7c7cc;
+      --scr-divider: rgb(255 255 255 / 10%);
+      --scr-band: rgb(255 255 255 / 6%);
+      --scr-hover: rgb(255 255 255 / 8%);
+      --scr-caret: #ff9f0a;
+
+      /* Numpad sheet: light (Cream) */
+      --sheet-top: #ece6da;
+      --sheet-bottom: #e2dbcd;
+      --sheet-rim: rgb(255 255 255 / 90%);
+      --sheet-label: #6e6758;
+      --sheet-grabber: transparent;
+      --sheet-home: rgb(0 0 0 / 35%);
+      --slot-off-top: #d9d0c1;
+      --slot-off-bottom: #eae3d7;
+
+      /* Keys (same on both sheets) */
+      --well-top: #d9d0c1;
+      --well-bottom: #eae3d7;
+      --ink: #1c1b19;
+      --ink-light: #f1ece2;
+
+      --key-h: clamp(44px, calc((100dvh - 560px) / 5.3), 54px);
+      --key-gap-y: 10px;
+      --row-h: 68px;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+      --font-key: 'Archivo', var(--font-ui);
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    /* Numpad sheet: dark (Graphite) */
+    :root[data-theme="dark"] {
+      --sheet-top: #3a3b3e;
+      --sheet-bottom: #323336;
+      --sheet-rim: rgb(255 255 255 / 16%);
+      --sheet-label: #a3a4a8;
+      --sheet-grabber: rgb(255 255 255 / 30%);
+      --sheet-home: rgb(255 255 255 / 30%);
+      --slot-off-top: #2a2b2d;
+      --slot-off-bottom: #38393c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --sheet-top: #3a3b3e;
+        --sheet-bottom: #323336;
+        --sheet-rim: rgb(255 255 255 / 16%);
+        --sheet-label: #a3a4a8;
+        --sheet-grabber: rgb(255 255 255 / 30%);
+        --sheet-home: rgb(255 255 255 / 30%);
+        --slot-off-top: #2a2b2d;
+        --slot-off-bottom: #38393c;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--scr-bg);
+      color: var(--scr-text);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+    :focus-visible { outline: 2px solid var(--scr-caret); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    .app {
+      position: relative;
+      max-width: 440px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ---------- Header ---------- */
+    .bar {
+      display: grid;
+      grid-template-columns: 40px 1fr 40px;
+      align-items: center;
+      gap: 8px;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 6px;
+      flex: none;
+    }
+    .round-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 20px;
+      background: var(--scr-btn);
+      display: grid;
+      place-items: center;
+      color: var(--scr-text);
+    }
+    /* 44 px hit area around the 40 px button */
+    .round-btn::after { content: ''; position: absolute; inset: -2px; }
+    .round-btn svg { width: 20px; height: 20px; }
+    .round-btn[aria-busy="true"] svg { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .bar__status {
+      margin: 0;
+      text-align: center;
+      font-size: 14px;
+      color: var(--scr-text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---------- Currency rows ---------- */
+    .rows {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .row {
+      position: relative;
+      flex: 0 1 var(--row-h);
+      min-height: 48px;
+      display: flex;
+      align-items: stretch;
+    }
+    .row::after {
+      content: '';
+      position: absolute;
+      left: 68px;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--scr-divider);
+      pointer-events: none;
+    }
+    .row--active { background: var(--scr-band); }
+    .row--active::after { display: none; }
+    .row:has(+ .row--active)::after { display: none; }
+
+    .row__cur {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 0 16px;
+      text-align: left;
+      border-radius: 12px;
+      min-width: 0;
+    }
+    .flag {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      flex: none;
+      background: var(--scr-btn);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--scr-text-2);
+      overflow: hidden;
+    }
+    .flag img { width: 100%; height: 100%; display: block; }
+    .cur__code { display: block; font-size: 17px; font-weight: 600; line-height: 1.2; }
+    .cur__name { display: block; font-size: 13px; line-height: 1.3; color: var(--scr-text-2); margin-top: 1px; white-space: nowrap; }
+
+    .row__amt {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 16px 0 8px;
+      font-size: 32px;
+      font-weight: 400;
+      color: var(--scr-amount);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .row__amt span { overflow: hidden; text-overflow: ellipsis; }
+    .row--active .row__amt { color: var(--scr-text); font-weight: 500; padding-right: 16px; }
+    .caret {
+      display: none;
+      width: 2.24px;
+      height: 30px;
+      margin-left: 6px;
+      border-radius: 1px;
+      background: var(--scr-caret);
+      flex: none;
+      animation: blink 1.06s steps(1) infinite;
+    }
+    .row--active .caret { display: block; }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (hover: hover) {
+      .row__cur:hover, .row:not(.row--active) .row__amt:hover { background: var(--scr-hover); }
+    }
+
+    /* ---------- Numpad sheet ---------- */
+    .sheet {
+      position: relative;
+      flex: none;
+      margin-top: 2px;
+      padding: 20px 16px calc(max(env(safe-area-inset-bottom, 0px), 8px) + 4px);
+      border-radius: 28px 28px 0 0;
+      background: linear-gradient(var(--sheet-top), var(--sheet-bottom));
+      box-shadow:
+        inset 0 2px 1px var(--sheet-rim),
+        0 -1px 1px rgb(0 0 0 / 30%),
+        0 -4px 7px rgb(0 0 0 / 55%);
+      transition: transform .38s var(--ease);
+      z-index: 2;
+    }
+    .sheet::before {
+      content: '';
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      width: 40px;
+      height: 5px;
+      margin-left: -20px;
+      border-radius: 3px;
+      background: var(--sheet-grabber);
+    }
+    .app.is-picking .sheet { transform: translateY(calc(100% + 12px)); }
+
+    .strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 34px;
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+    .strip__model {
+      font-family: var(--font-key);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: .1em;
+      color: var(--sheet-label);
+    }
+
+    /* Sound slide switch: no labels, slot lit green when on */
+    .toggle {
+      position: relative;
+      width: 56px;
+      height: 26px;
+      border-radius: 13px;
+      background: linear-gradient(var(--slot-off-top), var(--slot-off-bottom));
+      box-shadow: inset 0 2px 3px rgb(0 0 0 / 40%), 0 1px 0 rgb(255 255 255 / 50%);
+      transition: background .2s;
+    }
+    .toggle::after { content: ''; position: absolute; inset: -9px -4px; } /* 44 px hit area */
+    .toggle[aria-checked="true"] { background: linear-gradient(#3e9a3a, #5cc24f); }
+    .toggle__knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 30px;
+      height: 22px;
+      border-radius: 11px;
+      background: linear-gradient(#f2f1ed, #c9c8c3);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 80%), 0 2px 3px rgb(0 0 0 / 35%);
+      display: grid;
+      place-items: center;
+      color: #3a3a38;
+      transition: transform .22s var(--ease);
+    }
+    .toggle[aria-checked="true"] .toggle__knob { transform: translateX(22px); }
+    .toggle__knob svg { width: 14px; height: 12px; }
+    .toggle .ic-off { display: block; }
+    .toggle .ic-on { display: none; }
+    .toggle[aria-checked="true"] .ic-off { display: none; }
+    .toggle[aria-checked="true"] .ic-on { display: block; }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      column-gap: 12px;
+      row-gap: var(--key-gap-y);
+    }
+    .key {
+      position: relative;
+      height: var(--key-h);
+      padding: 2.5px;
+      border-radius: 999px;
+      background: linear-gradient(var(--well-top), var(--well-bottom));
+      box-shadow: inset 0 1.5px 2px rgb(61 47 26 / 28%), 0 1px 0 rgb(255 255 255 / 75%);
+    }
+    .key--wide { grid-column: span 2; }
+    .key__cap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      background: linear-gradient(var(--cap-top), var(--cap-bottom));
+      color: var(--cap-ink, var(--ink));
+      font-family: var(--font-key);
+      font-weight: 700;
+      font-size: 25px;
+      line-height: 1;
+      box-shadow:
+        inset 0 -2px 4px rgb(0 0 0 / 10%),
+        inset 0 -3px .5px rgb(0 0 0 / 10%),
+        inset 0 1px 1px var(--cap-hl),
+        0 9px 14px rgb(43 32 19 / 16%),
+        0 3px 4px rgb(43 32 19 / 12%),
+        0 1px 1px rgb(43 32 19 / 28%);
+      transition: transform .06s, box-shadow .06s, filter .06s;
+    }
+    /* Soft top sheen, like light on a domed cap */
+    .key__cap::before {
+      content: '';
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: -12%;
+      height: 55%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 30%, rgb(255 255 255 / var(--sheen, 28%)), transparent 70%);
+      pointer-events: none;
+    }
+    .key__cap svg { width: 26px; height: 20px; position: relative; }
+    .key__cap > span { position: relative; }
+    .key.is-down .key__cap, .key:active .key__cap {
+      transform: translateY(1.5px);
+      filter: brightness(.96);
+      box-shadow:
+        inset 0 -1px 2px rgb(0 0 0 / 10%),
+        inset 0 1px 1px var(--cap-hl),
+        0 2px 3px rgb(43 32 19 / 16%),
+        0 1px 1px rgb(43 32 19 / 28%);
+    }
+
+    .key--num { --cap-top: #f5f1ea; --cap-bottom: #e2dacd; --cap-hl: rgb(255 255 255 / 90%); --sheen: 55%; }
+    .key--num .key__cap { font-weight: 600; font-size: 24px; }
+    .key--fn { --cap-top: #46453f; --cap-bottom: #2b2a27; --cap-hl: rgb(255 255 255 / 14%); --cap-ink: var(--ink-light); --sheen: 12%; }
+    .key--div { --cap-top: #6493de; --cap-bottom: #3f6ec4; --cap-hl: rgb(255 255 255 / 35%); --cap-ink: #fff; }
+    .key--mul { --cap-top: #f39380; --cap-bottom: #df6c56; --cap-hl: rgb(255 255 255 / 35%); }
+    .key--sub { --cap-top: #f9e8ae; --cap-bottom: #ebd07f; --cap-hl: rgb(255 255 255 / 60%); --sheen: 40%; }
+    .key--add { --cap-top: #353533; --cap-bottom: #1b1b1a; --cap-hl: rgb(255 255 255 / 12%); --cap-ink: var(--ink-light); --sheen: 10%; }
+    .key--eq  { --cap-top: #9dd68a; --cap-bottom: #6cb85b; --cap-hl: rgb(255 255 255 / 45%); }
+
+    /* ---------- Currency picker ---------- */
+    .picker {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      background: var(--scr-bg);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .2s, visibility 0s .2s;
+    }
+    .app.is-picking .picker { opacity: 1; visibility: visible; transition: opacity .2s; }
+    .picker__bar {
+      display: grid;
+      grid-template-columns: 40px 1fr 40px;
+      align-items: center;
+      gap: 8px;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 10px;
+    }
+    .picker__title { margin: 0; text-align: center; font-size: 17px; font-weight: 600; }
+    .picker__sub { display: block; font-size: 13px; font-weight: 400; color: var(--scr-text-2); margin-top: 2px; }
+    .picker__list {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 8px 96px;
+      overscroll-behavior: contain;
+    }
+    .picker__head {
+      margin: 12px 8px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      color: var(--scr-text-2);
+    }
+    .opt {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 56px;
+      padding: 8px;
+      border-radius: 12px;
+      text-align: left;
+    }
+    .opt + .opt::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 60px;
+      right: 0;
+      height: 1px;
+      background: var(--scr-divider);
+    }
+    .opt:focus-visible { background: var(--scr-btn); }
+    @media (hover: hover) {
+      .opt:hover { background: var(--scr-btn); }
+      .opt:hover::before, .opt:hover + .opt::before { opacity: 0; }
+    }
+    .opt__text { flex: 1; min-width: 0; }
+    .opt__text .cur__name { overflow: hidden; text-overflow: ellipsis; }
+    .opt__aside { font-size: 15px; color: var(--scr-text-2); }
+    .opt__aside svg { width: 18px; height: 18px; color: var(--scr-caret); display: block; }
+    .picker__empty { padding: 24px 8px; color: var(--scr-text-2); font-size: 15px; }
+    .search {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 16px 16px calc(max(env(safe-area-inset-bottom, 0px), 12px) + 14px);
+      background: linear-gradient(transparent, var(--scr-bg) 30%);
+    }
+    .search label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 48px;
+      padding: 0 16px;
+      border-radius: 14px;
+      background: var(--scr-btn);
+      color: var(--scr-text-2);
+    }
+    .search svg { width: 18px; height: 18px; flex: none; }
+    .search input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      background: none;
+      color: var(--scr-text);
+      font: inherit;
+      font-size: 17px; /* 16+ keeps iOS from zooming in on focus */
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .search input::placeholder { color: var(--scr-text-2); }
+    .search label:focus-within { box-shadow: 0 0 0 2px var(--scr-caret); }
+
+    /* ---------- Settings dialog ---------- */
+    /* Bottom print on the sheet, like the label moulded under the device's keypad.
+       Also the attribution the rates provider asks for on every page that shows rates. */
+    .print {
+      display: block;
+      width: max-content;
+      margin: 2px auto -8px;
+      padding: 14px 12px; /* 44 px tall tap area around 11 px text */
+      font-size: 11px;
+      letter-spacing: .04em;
+      color: var(--sheet-label);
+      text-decoration: none;
+    }
+    .print:hover { text-decoration: underline; }
+
+    .dialog {
+      width: min(360px, calc(100% - 32px));
+      max-height: calc(100dvh - 32px);
+      padding: 0;
+      border: 0;
+      border-radius: 20px;
+      background: var(--scr-btn);
+      color: var(--scr-text);
+      box-shadow: 0 20px 60px rgb(0 0 0 / 60%);
+    }
+    .dialog::backdrop { background: rgb(0 0 0 / 60%); }
+    .dialog__body { padding: 20px; }
+    .dialog__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .dialog h2 { margin: 0; font-size: 20px; font-weight: 600; }
+    .dialog h3 { margin: 20px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; color: var(--scr-text-2); }
+    .dialog p { margin: 0 0 8px; font-size: 15px; line-height: 1.45; color: var(--scr-amount); }
+    .dialog a { color: var(--scr-caret); }
+    .dialog .round-btn { background: rgb(255 255 255 / 8%); }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--scr-bg); }
+    .seg button { height: 40px; border-radius: 9px; font-size: 15px; color: var(--scr-text-2); }
+    .seg button[aria-pressed="true"] { background: var(--scr-btn); color: var(--scr-text); font-weight: 600; }
+    .dialog__foot { margin-top: 20px; font-size: 13px; color: var(--scr-text-2); }
+
+    /* ---------- Small and short screens ---------- */
+    @media (max-height: 740px) {
+      :root { --key-gap-y: 8px; }
+      .sheet { padding-top: 12px; }
+      .strip { margin-bottom: 8px; }
+      .print { margin-top: -4px; }
+      .row__amt { font-size: 28px; }
+    }
+    @media (max-width: 360px) {
+      .keypad { column-gap: 8px; }
+      .row__amt { font-size: 28px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="bar">
+      <button class="round-btn" id="settingsBtn" type="button" aria-label="Settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <p class="bar__status" id="status" aria-live="polite">Loading rates…</p>
+      <button class="round-btn" id="refreshBtn" type="button" aria-label="Refresh rates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg>
+      </button>
+    </header>
+
+    <ul class="rows" id="rows" aria-label="Currencies"></ul>
+
+    <section class="sheet" id="sheet" aria-label="Keypad">
+      <div class="strip">
+        <span class="strip__model" aria-hidden="true">FXPAD-89</span>
+        <button class="toggle" id="soundBtn" type="button" role="switch" aria-checked="true" aria-label="Key sounds">
+          <span class="toggle__knob">
+            <svg class="ic-on" viewBox="0 0 14 12" fill="currentColor" aria-hidden="true"><path d="M0 4h2.6L6 1v10L2.6 8H0z"/><path d="M8.2 3.4a3.6 3.6 0 0 1 0 5.2M10 1.6a6.2 6.2 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <svg class="ic-off" viewBox="0 0 14 12" fill="currentColor" aria-hidden="true"><path d="M0 4h2.6L6 1v10L2.6 8H0z"/><path d="M8.5 4l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="keypad" id="keypad">
+        <button class="key key--fn" data-k="C" type="button" aria-label="Clear"><span class="key__cap"><span>C</span></span></button>
+        <button class="key key--fn" data-k="back" type="button" aria-label="Delete"><span class="key__cap"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8.5 2H23a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 23 18H8.5L1.5 10z"/><path d="M12.5 6.5l7 7m0-7l-7 7"/></svg></span></button>
+        <button class="key key--fn" data-k="%" type="button" aria-label="Percent"><span class="key__cap"><span>%</span></span></button>
+        <button class="key key--div" data-k="/" type="button" aria-label="Divide"><span class="key__cap"><span>÷</span></span></button>
+        <button class="key key--num" data-k="7" type="button"><span class="key__cap"><span>7</span></span></button>
+        <button class="key key--num" data-k="8" type="button"><span class="key__cap"><span>8</span></span></button>
+        <button class="key key--num" data-k="9" type="button"><span class="key__cap"><span>9</span></span></button>
+        <button class="key key--mul" data-k="*" type="button" aria-label="Multiply"><span class="key__cap"><span>×</span></span></button>
+        <button class="key key--num" data-k="4" type="button"><span class="key__cap"><span>4</span></span></button>
+        <button class="key key--num" data-k="5" type="button"><span class="key__cap"><span>5</span></span></button>
+        <button class="key key--num" data-k="6" type="button"><span class="key__cap"><span>6</span></span></button>
+        <button class="key key--sub" data-k="-" type="button" aria-label="Minus"><span class="key__cap"><span>−</span></span></button>
+        <button class="key key--num" data-k="1" type="button"><span class="key__cap"><span>1</span></span></button>
+        <button class="key key--num" data-k="2" type="button"><span class="key__cap"><span>2</span></span></button>
+        <button class="key key--num" data-k="3" type="button"><span class="key__cap"><span>3</span></span></button>
+        <button class="key key--add" data-k="+" type="button" aria-label="Plus"><span class="key__cap"><span>+</span></span></button>
+        <button class="key key--num key--wide" data-k="0" type="button"><span class="key__cap"><span>0</span></span></button>
+        <button class="key key--num" data-k="." type="button" aria-label="Decimal comma"><span class="key__cap"><span>,</span></span></button>
+        <button class="key key--eq" data-k="=" type="button" aria-label="Equals"><span class="key__cap"><span>=</span></span></button>
+      </div>
+      <a class="print" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>
+    </section>
+
+    <section class="picker" id="picker" aria-labelledby="pickerTitle" aria-hidden="true">
+      <div class="picker__bar">
+        <button class="round-btn" id="pickerBack" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h1 class="picker__title" id="pickerTitle">Choose currency<span class="picker__sub" id="pickerSub"></span></h1>
+        <span></span>
+      </div>
+      <div class="picker__list" id="pickerList"></div>
+      <div class="search">
+        <label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <span class="sr-only">Search</span>
+          <input id="search" type="search" placeholder="Search currency or country" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <dialog class="dialog" id="settings" aria-labelledby="settingsTitle">
+    <div class="dialog__body">
+      <div class="dialog__top">
+        <h2 id="settingsTitle">Settings</h2>
+        <button class="round-btn" type="button" id="settingsClose" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <h3 id="themeLabel">KEYPAD</h3>
+      <div class="seg" role="group" aria-labelledby="themeLabel">
+        <button type="button" data-theme="auto">Auto</button>
+        <button type="button" data-theme="light">Cream</button>
+        <button type="button" data-theme="dark">Graphite</button>
+      </div>
+      <h3>RATES</h3>
+      <p id="rateInfo">Mid-market rates, refreshed once a day. The last rates stay on this device, so the converter works offline.</p>
+      <h3>INSTALL</h3>
+      <p>iPhone: Share, then Add to Home Screen. Android: browser menu, then Install app.</p>
+      <p class="dialog__foot">Free, no ads, no tracking. A disposable-software project by <a href="https://almaz.design" target="_blank" rel="noopener">Almaz Isakov</a>. Flags: circle-flags (MIT).</p>
+    </div>
+  </dialog>
+
+  <script>
+  (() => {
+    'use strict'
+
+    // ---------- Data ----------
+    // ISO code → English name. Hardcoded so names match on every browser and offline.
+    const NAMES = {
+      AED: 'UAE Dirham', AFN: 'Afghan Afghani', ALL: 'Albanian Lek', AMD: 'Armenian Dram', ANG: 'Netherlands Antillean Guilder',
+      AOA: 'Angolan Kwanza', ARS: 'Argentine Peso', AUD: 'Australian Dollar', AWG: 'Aruban Florin', AZN: 'Azerbaijani Manat',
+      BAM: 'Bosnia-Herzegovina Mark', BBD: 'Barbadian Dollar', BDT: 'Bangladeshi Taka', BGN: 'Bulgarian Lev', BHD: 'Bahraini Dinar',
+      BIF: 'Burundian Franc', BMD: 'Bermudan Dollar', BND: 'Brunei Dollar', BOB: 'Bolivian Boliviano', BRL: 'Brazilian Real',
+      BSD: 'Bahamian Dollar', BTN: 'Bhutanese Ngultrum', BWP: 'Botswanan Pula', BYN: 'Belarusian Ruble', BZD: 'Belize Dollar',
+      CAD: 'Canadian Dollar', CDF: 'Congolese Franc', CHF: 'Swiss Franc', CLP: 'Chilean Peso', CNY: 'Chinese Yuan',
+      COP: 'Colombian Peso', CRC: 'Costa Rican Colón', CUP: 'Cuban Peso', CVE: 'Cape Verdean Escudo', CZK: 'Czech Koruna',
+      DJF: 'Djiboutian Franc', DKK: 'Danish Krone', DOP: 'Dominican Peso', DZD: 'Algerian Dinar', EGP: 'Egyptian Pound',
+      ERN: 'Eritrean Nakfa', ETB: 'Ethiopian Birr', EUR: 'Euro', FJD: 'Fijian Dollar', FKP: 'Falkland Islands Pound',
+      FOK: 'Faroese Króna', GBP: 'British Pound', GEL: 'Georgian Lari', GGP: 'Guernsey Pound', GHS: 'Ghanaian Cedi',
+      GIP: 'Gibraltar Pound', GMD: 'Gambian Dalasi', GNF: 'Guinean Franc', GTQ: 'Guatemalan Quetzal', GYD: 'Guyanaese Dollar',
+      HKD: 'Hong Kong Dollar', HNL: 'Honduran Lempira', HTG: 'Haitian Gourde', HUF: 'Hungarian Forint', IDR: 'Indonesian Rupiah',
+      ILS: 'Israeli New Shekel', IMP: 'Manx Pound', INR: 'Indian Rupee', IQD: 'Iraqi Dinar', IRR: 'Iranian Rial',
+      ISK: 'Icelandic Króna', JEP: 'Jersey Pound', JMD: 'Jamaican Dollar', JOD: 'Jordanian Dinar', JPY: 'Japanese Yen',
+      KES: 'Kenyan Shilling', KGS: 'Kyrgyzstani Som', KHR: 'Cambodian Riel', KID: 'Kiribati Dollar', KMF: 'Comorian Franc',
+      KRW: 'South Korean Won', KWD: 'Kuwaiti Dinar', KYD: 'Cayman Islands Dollar', KZT: 'Kazakhstani Tenge', LAK: 'Laotian Kip',
+      LBP: 'Lebanese Pound', LKR: 'Sri Lankan Rupee', LRD: 'Liberian Dollar', LSL: 'Lesotho Loti', LYD: 'Libyan Dinar',
+      MAD: 'Moroccan Dirham', MDL: 'Moldovan Leu', MGA: 'Malagasy Ariary', MKD: 'Macedonian Denar', MMK: 'Myanmar Kyat',
+      MNT: 'Mongolian Tugrik', MOP: 'Macanese Pataca', MRU: 'Mauritanian Ouguiya', MUR: 'Mauritian Rupee', MVR: 'Maldivian Rufiyaa',
+      MWK: 'Malawian Kwacha', MXN: 'Mexican Peso', MYR: 'Malaysian Ringgit', MZN: 'Mozambican Metical', NAD: 'Namibian Dollar',
+      NGN: 'Nigerian Naira', NIO: 'Nicaraguan Córdoba', NOK: 'Norwegian Krone', NPR: 'Nepalese Rupee', NZD: 'New Zealand Dollar',
+      OMR: 'Omani Rial', PAB: 'Panamanian Balboa', PEN: 'Peruvian Sol', PGK: 'Papua New Guinean Kina', PHP: 'Philippine Peso',
+      PKR: 'Pakistani Rupee', PLN: 'Polish Złoty', PYG: 'Paraguayan Guarani', QAR: 'Qatari Riyal', RON: 'Romanian Leu',
+      RSD: 'Serbian Dinar', RUB: 'Russian Ruble', RWF: 'Rwandan Franc', SAR: 'Saudi Riyal', SBD: 'Solomon Islands Dollar',
+      SCR: 'Seychellois Rupee', SDG: 'Sudanese Pound', SEK: 'Swedish Krona', SGD: 'Singapore Dollar', SHP: 'St. Helena Pound',
+      SLE: 'Sierra Leonean Leone', SOS: 'Somali Shilling', SRD: 'Surinamese Dollar', SSP: 'South Sudanese Pound', STN: 'São Tomé & Príncipe Dobra',
+      SYP: 'Syrian Pound', SZL: 'Swazi Lilangeni', THB: 'Thai Baht', TJS: 'Tajikistani Somoni', TMT: 'Turkmenistani Manat',
+      TND: 'Tunisian Dinar', TOP: 'Tongan Paʻanga', TRY: 'Turkish Lira', TTD: 'Trinidad & Tobago Dollar', TVD: 'Tuvaluan Dollar',
+      TWD: 'New Taiwan Dollar', TZS: 'Tanzanian Shilling', UAH: 'Ukrainian Hryvnia', UGX: 'Ugandan Shilling', USD: 'US Dollar',
+      UYU: 'Uruguayan Peso', UZS: 'Uzbekistani Sum', VES: 'Venezuelan Bolívar', VND: 'Vietnamese Dong', VUV: 'Vanuatu Vatu',
+      WST: 'Samoan Tala', XAF: 'Central African CFA Franc', XCD: 'East Caribbean Dollar', XCG: 'Caribbean Guilder',
+      XOF: 'West African CFA Franc', XPF: 'CFP Franc', YER: 'Yemeni Rial', ZAR: 'South African Rand', ZMW: 'Zambian Kwacha',
+      ZWL: 'Zimbabwean Dollar',
+    }
+    // Flag file when it is not the first two letters of the code.
+    const FLAG = {
+      EUR: 'european_union', ANG: 'cw', XCG: 'cw', XAF: 'cm', XOF: 'sn', XCD: 'ag', XPF: 'pf',
+      FOK: 'fo', GGP: 'gg', IMP: 'im', JEP: 'je', KID: 'ki', TVD: 'tv',
+    }
+    // Extra search words for shared currencies.
+    const KEYWORDS = {
+      EUR: 'europe eurozone germany france italy spain netherlands austria belgium finland greece ireland portugal croatia estonia latvia lithuania slovakia slovenia cyprus malta luxembourg montenegro kosovo',
+      USD: 'america usa united states ecuador panama el salvador dollar',
+      GBP: 'uk england britain scotland wales sterling',
+      XOF: 'west africa senegal ivory coast mali benin burkina faso togo niger guinea-bissau',
+      XAF: 'central africa cameroon gabon chad congo equatorial guinea',
+      XCD: 'east caribbean antigua dominica grenada saint lucia kitts vincent anguilla montserrat',
+      XPF: 'french polynesia new caledonia wallis',
+      CHF: 'switzerland liechtenstein',
+      AUD: 'australia', NZD: 'new zealand',
+    }
+    // Shown first in "All currencies", the rest go A–Z.
+    const POPULAR = ['USD', 'EUR', 'KZT', 'KGS', 'RUB', 'CNY', 'TRY', 'GBP', 'AED', 'UZS', 'GEL', 'JPY', 'CHF', 'KRW', 'THB', 'INR', 'AMD', 'AZN', 'TJS', 'UAH', 'BYN', 'PLN', 'CAD', 'AUD']
+    const DEFAULT_ROWS = ['EUR', 'KGS', 'RUB', 'KZT', 'USD'] // last row is the input row
+    const RATES_URLS = ['/api/fxpad-89/rates', 'https://open.er-api.com/v6/latest/USD']
+    const STORE = 'fxpad89.'
+
+    const regionNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }) } catch { return null } })()
+    const flagFile = (c) => FLAG[c] || c.slice(0, 2).toLowerCase()
+    const nameOf = (c) => NAMES[c] || c
+
+    // ---------- State ----------
+    const load = (k, d) => { try { const v = localStorage.getItem(STORE + k); return v == null ? d : JSON.parse(v) } catch { return d } }
+    const save = (k, v) => { try { localStorage.setItem(STORE + k, JSON.stringify(v)) } catch {} }
+
+    const state = {
+      rows: load('rows', DEFAULT_ROWS),
+      expr: load('expr', '100'),
+      fresh: false,          // next digit starts a new number (after "=")
+      sound: load('sound', true),
+      theme: load('theme', 'auto'),
+      rates: load('rates', null), // { rates, updatedAt, fetchedAt, source }
+      offline: false,
+      picking: -1,           // row index being replaced
+    }
+    if (!Array.isArray(state.rows) || state.rows.length !== 5) state.rows = DEFAULT_ROWS.slice()
+
+    // ---------- Number formatting ----------
+    const NBSP = '\u00a0'
+    const group = (int) => int.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP)
+
+    function fmt(n) {
+      if (!Number.isFinite(n)) return '—'
+      const a = Math.abs(n)
+      let s
+      if (a === 0) return '0'
+      if (a >= 1000) s = n.toFixed(0)
+      else if (a >= 1) s = n.toFixed(2)
+      else if (a >= 0.01) s = n.toFixed(4)
+      else s = n.toPrecision(3)
+      if (s.includes('e')) return s
+      let [i, d] = s.split('.')
+      const neg = i.startsWith('-')
+      if (neg) i = i.slice(1)
+      return (neg ? '−' : '') + group(i) + (d ? ',' + d : '')
+    }
+
+    const OPS = { '+': '+', '-': '−', '*': '×', '/': '÷' }
+    function fmtExpr(expr) {
+      return expr.replace(/(\d+)(\.?)(\d*)|([-+*/])|%/g, (m, i, dot, d, op) => {
+        if (op) return NBSP + OPS[op] + NBSP
+        if (m === '%') return '%'
+        return group(i) + (dot ? ',' : '') + (d || '')
+      })
+    }
+
+    // ---------- Calculator ----------
+    function tokens(expr) {
+      const out = []
+      const re = /(\d*\.?\d+|\d+\.)(%?)|([-+*/])/g
+      let m
+      while ((m = re.exec(expr))) {
+        if (m[3]) out.push({ op: m[3] })
+        else out.push({ n: parseFloat(m[1]), pct: !!m[2] })
+      }
+      return out
+    }
+    function evaluate(expr) {
+      const t = tokens(expr)
+      if (!t.length || t[0].op) return 0
+      if (t[t.length - 1].op) t.pop()
+      let total = 0, sign = 1
+      let term = t[0].pct ? t[0].n / 100 : t[0].n
+      for (let i = 1; i < t.length; i += 2) {
+        const op = t[i].op, x = t[i + 1]
+        if (!x) break
+        if (op === '*' || op === '/') {
+          const v = x.pct ? x.n / 100 : x.n
+          term = op === '*' ? term * v : term / v
+        } else {
+          total += sign * term
+          sign = op === '+' ? 1 : -1
+          // a + b% means a plus b percent of a
+          term = x.pct ? Math.abs(total) * x.n / 100 : x.n
+        }
+      }
+      return total + sign * term
+    }
+    const toExpr = (v) => {
+      if (!Number.isFinite(v)) return '0'
+      const s = String(+v.toPrecision(12))
+      return s.includes('e') ? '0' : s.replace('-', '') // negatives are not convertible amounts
+    }
+    const lastNumber = (e) => (e.match(/[\d.]*%?$/) || [''])[0]
+
+    function press(k) {
+      let e = state.expr
+      if (/\d/.test(k)) {
+        if (state.fresh) e = '0'
+        const last = lastNumber(e)
+        if (last.includes('%')) e += '*'
+        const cur = lastNumber(e)
+        if (cur.replace('.', '').length >= 12) return
+        e = cur === '0' ? e.slice(0, -1) + k : e + k
+      } else if (k === '.') {
+        if (state.fresh) e = '0'
+        const cur = lastNumber(e)
+        if (cur.includes('.') || cur.includes('%')) return
+        e += cur === '' ? '0.' : '.'
+      } else if (k in OPS) {
+        if (/[-+*/]$/.test(e)) e = e.slice(0, -1)
+        else if (e.endsWith('.')) e = e.slice(0, -1)
+        e += k
+      } else if (k === '%') {
+        if (!/\d\.?$/.test(e)) return
+        e = e.replace(/\.$/, '') + '%'
+      } else if (k === 'back') {
+        e = state.fresh ? '0' : e.slice(0, -1) || '0'
+      } else if (k === 'C') {
+        e = '0'
+      } else if (k === '=') {
+        e = toExpr(evaluate(e))
+        state.fresh = true
+        state.expr = e
+        return render()
+      }
+      state.fresh = false
+      state.expr = e
+      render()
+    }
+
+    // ---------- Rates ----------
+    const rateOf = (c) => state.rates && state.rates.rates[c]
+
+    async function fetchRates() {
+      for (const url of RATES_URLS) {
+        try {
+          const res = await fetch(url, { cache: 'no-cache' })
+          if (!res.ok) continue
+          const d = await res.json()
+          if (d.rates && d.rates.KZT) {
+            return {
+              rates: d.rates,
+              updatedAt: d.updatedAt || (d.time_last_update_unix ? new Date(d.time_last_update_unix * 1000).toISOString() : new Date().toISOString()),
+              fetchedAt: new Date().toISOString(),
+              source: d.source || { name: 'ExchangeRate-API', url: 'https://www.exchangerate-api.com' },
+            }
+          }
+        } catch {}
+      }
+      return null
+    }
+
+    let loading = false
+    async function refresh() {
+      if (loading) return
+      loading = true
+      els.refreshBtn.setAttribute('aria-busy', 'true')
+      const r = await fetchRates()
+      loading = false
+      els.refreshBtn.removeAttribute('aria-busy')
+      if (r) {
+        state.rates = r
+        state.offline = false
+        save('rates', r)
+      } else {
+        state.offline = true
+      }
+      render()
+    }
+
+    function ago(iso) {
+      const t = new Date(iso).getTime()
+      const min = Math.round((Date.now() - t) / 60000)
+      if (min < 1) return 'just now'
+      if (min < 60) return `${min} min ago`
+      const h = Math.round(min / 60)
+      if (h < 24) return `${h} h ago`
+      return 'on ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+    }
+    function statusText() {
+      if (!state.rates) return loading ? 'Loading rates…' : 'No rates yet · check connection'
+      return (state.offline ? 'Offline · updated ' : 'Updated ') + ago(state.rates.updatedAt)
+    }
+
+    // ---------- Rendering ----------
+    const $ = (id) => document.getElementById(id)
+    const els = {
+      app: $('app'), rows: $('rows'), status: $('status'), refreshBtn: $('refreshBtn'),
+      soundBtn: $('soundBtn'), keypad: $('keypad'), picker: $('picker'), pickerList: $('pickerList'),
+      pickerSub: $('pickerSub'), search: $('search'), settings: $('settings'),
+    }
+
+    function flagEl(code) {
+      const span = document.createElement('span')
+      span.className = 'flag'
+      const img = document.createElement('img')
+      img.src = `/fxpad-89/flags/${flagFile(code)}.svg`
+      img.alt = ''
+      img.width = 40
+      img.height = 40
+      img.decoding = 'async'
+      img.addEventListener('error', () => { img.remove(); span.textContent = code.slice(0, 2) })
+      span.append(img)
+      return span
+    }
+    function curText(code) {
+      const frag = document.createDocumentFragment()
+      const c = document.createElement('span'); c.className = 'cur__code'; c.textContent = code
+      const n = document.createElement('span'); n.className = 'cur__name'; n.textContent = nameOf(code)
+      frag.append(c, n)
+      return frag
+    }
+
+    function buildRows() {
+      els.rows.textContent = ''
+      state.rows.forEach((code, i) => {
+        const active = i === 4
+        const li = document.createElement('li')
+        li.className = 'row' + (active ? ' row--active' : '')
+        li.dataset.code = code
+
+        const cur = document.createElement('button')
+        cur.type = 'button'
+        cur.className = 'row__cur'
+        cur.dataset.act = 'pick'
+        cur.dataset.i = i
+        cur.setAttribute('aria-label', `${nameOf(code)}, change currency`)
+        const txt = document.createElement('span')
+        txt.append(curText(code))
+        cur.append(flagEl(code), txt)
+
+        const amt = document.createElement(active ? 'div' : 'button')
+        amt.className = 'row__amt'
+        if (!active) {
+          amt.type = 'button'
+          amt.dataset.act = 'use'
+          amt.dataset.i = i
+        } else {
+          amt.setAttribute('role', 'status')
+        }
+        const val = document.createElement('span')
+        const caret = document.createElement('i')
+        caret.className = 'caret'
+        caret.setAttribute('aria-hidden', 'true')
+        amt.append(val, caret)
+
+        li.append(cur, amt)
+        els.rows.append(li)
+      })
+    }
+
+    function fit(el, base) {
+      el.style.fontSize = ''
+      const box = el.parentElement
+      let size = base
+      while (el.scrollWidth > box.clientWidth - 28 && size > 18) {
+        size -= 2
+        el.style.fontSize = size + 'px'
+      }
+    }
+
+    function render() {
+      const input = state.rows[4]
+      const value = evaluate(state.expr)
+      const usd = rateOf(input) ? value / rateOf(input) : NaN
+      const items = els.rows.children
+      const base = parseFloat(getComputedStyle(items[0].querySelector('.row__amt')).fontSize)
+      state.rows.forEach((code, i) => {
+        const amt = items[i].querySelector('.row__amt')
+        const span = amt.firstChild
+        if (i === 4) {
+          span.textContent = fmtExpr(state.expr)
+          amt.setAttribute('aria-label', `${fmtExpr(state.expr).replace(/\u00a0/g, ' ')} ${code}`)
+        } else {
+          const v = rateOf(code) ? usd * rateOf(code) : NaN
+          span.textContent = fmt(v)
+          amt.setAttribute('aria-label', `${fmt(v).replace(/\u00a0/g, ' ')} ${code}. Enter amount in ${code}`)
+        }
+        fit(span, base)
+      })
+      els.status.textContent = statusText()
+      save('expr', state.expr)
+    }
+
+    // Move a row into the input slot (swap with the current input row), with a short slide.
+    function useRow(i) {
+      if (i === 4) return
+      const before = [...els.rows.children].map((li) => li.getBoundingClientRect().top)
+      const code = state.rows[i]
+      const usd = rateOf(state.rows[4]) ? evaluate(state.expr) / rateOf(state.rows[4]) : NaN
+      const v = rateOf(code) ? usd * rateOf(code) : 0
+      const r = state.rows
+      ;[r[i], r[4]] = [r[4], r[i]]
+      state.expr = toExpr(Math.abs(v) >= 1000 ? Math.round(v) : Math.round(v * 100) / 100)
+      state.fresh = true
+      save('rows', r)
+      buildRows()
+      render()
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const lis = els.rows.children
+      ;[[lis[4], before[i]], [lis[i], before[4]]].forEach(([li, top]) => {
+        const dy = top - li.getBoundingClientRect().top
+        li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' })
+      })
+    }
+
+    // ---------- Picker ----------
+    function openPicker(i) {
+      state.picking = i
+      els.pickerSub.textContent = `Replaces ${state.rows[i]} in row ${i + 1}`
+      els.search.value = ''
+      buildPicker()
+      els.app.classList.add('is-picking')
+      els.picker.setAttribute('aria-hidden', 'false')
+      els.picker.inert = false
+      $('sheet').inert = true
+      els.rows.inert = true
+      history.pushState({ picker: true }, '')
+      els.pickerList.scrollTop = 0
+      setTimeout(() => $('pickerBack').focus(), 50)
+    }
+    function closePicker(fromHistory) {
+      if (state.picking < 0) return
+      const i = state.picking
+      state.picking = -1
+      els.app.classList.remove('is-picking')
+      els.picker.setAttribute('aria-hidden', 'true')
+      els.picker.inert = true
+      $('sheet').inert = false
+      els.rows.inert = false
+      els.search.blur()
+      if (!fromHistory && history.state && history.state.picker) history.back()
+      const btn = els.rows.children[i] && els.rows.children[i].querySelector('.row__cur')
+      if (btn) btn.focus({ preventScroll: true })
+    }
+
+    function optEl(code, aside, act) {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = 'opt'
+      b.dataset.code = code
+      b.dataset.act = act
+      const t = document.createElement('span')
+      t.className = 'opt__text'
+      t.append(curText(code))
+      b.append(flagEl(code), t)
+      if (aside) {
+        const a = document.createElement('span')
+        a.className = 'opt__aside'
+        if (aside === 'check') {
+          a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+          b.setAttribute('aria-current', 'true')
+        } else a.textContent = aside
+        b.append(a)
+      }
+      if (act === 'swap') b.setAttribute('aria-label', `${code}, ${nameOf(code)}. Swap rows`)
+      return b
+    }
+
+    function head(text) {
+      const h = document.createElement('h2')
+      h.className = 'picker__head'
+      h.textContent = text
+      return h
+    }
+
+    function matches(code, q) {
+      if (!q) return true
+      let country = ''
+      try { if (regionNames && !FLAG[code]) country = regionNames.of(code.slice(0, 2)) || '' } catch {}
+      const hay = `${code} ${nameOf(code)} ${country} ${KEYWORDS[code] || ''}`.toLowerCase()
+      return q.split(/\s+/).every((w) => hay.includes(w))
+    }
+
+    function buildPicker() {
+      const q = els.search.value.trim().toLowerCase()
+      const list = els.pickerList
+      list.textContent = ''
+      const current = state.rows[state.picking]
+      const onScreen = state.rows.filter((c) => matches(c, q))
+      if (onScreen.length) {
+        list.append(head('ON SCREEN'))
+        // Current currency first, then the rest in screen order
+        ;[current, ...state.rows.filter((c) => c !== current)].filter((c) => onScreen.includes(c)).forEach((c) => {
+          list.append(c === current ? optEl(c, 'check', 'close') : optEl(c, 'Swap', 'swap'))
+        })
+      }
+      const known = Object.keys(NAMES).filter((c) => !state.rates || rateOf(c))
+      const rest = [...POPULAR, ...known.sort()]
+        .filter((c, i, a) => a.indexOf(c) === i && known.includes(c) && !state.rows.includes(c) && matches(c, q))
+      if (rest.length) {
+        list.append(head('ALL CURRENCIES'))
+        rest.forEach((c) => list.append(optEl(c, '', 'set')))
+      }
+      if (!onScreen.length && !rest.length) {
+        const p = document.createElement('p')
+        p.className = 'picker__empty'
+        p.textContent = `Nothing found for “${els.search.value.trim()}”.`
+        list.append(p)
+      }
+    }
+
+    function choose(code, act) {
+      const i = state.picking
+      const r = state.rows
+      if (act === 'swap') {
+        const j = r.indexOf(code)
+        // Keep the amount meaningful when the input row changes currency
+        if (i === 4 || j === 4) {
+          const usd = rateOf(r[4]) ? evaluate(state.expr) / rateOf(r[4]) : NaN
+          ;[r[i], r[j]] = [r[j], r[i]]
+          const v = rateOf(r[4]) ? usd * rateOf(r[4]) : 0
+          state.expr = toExpr(Math.abs(v) >= 1000 ? Math.round(v) : Math.round(v * 100) / 100)
+          state.fresh = true
+        } else {
+          ;[r[i], r[j]] = [r[j], r[i]]
+        }
+      } else if (act === 'set') {
+        r[i] = code
+      }
+      save('rows', r)
+      buildRows()
+      render()
+      closePicker()
+    }
+
+    // ---------- Sound and haptics ----------
+    let ctx
+    function click() {
+      if (navigator.vibrate) navigator.vibrate(6)
+      if (!state.sound) return
+      try {
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)()
+        if (ctx.state === 'suspended') ctx.resume()
+        const t = ctx.currentTime
+        // Short filtered noise for the "tick" plus a low body for the "thock"
+        const len = Math.floor(ctx.sampleRate * 0.018)
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate)
+        const data = buf.getChannelData(0)
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3)
+        const noise = ctx.createBufferSource()
+        noise.buffer = buf
+        const bp = ctx.createBiquadFilter()
+        bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 0.8
+        const g1 = ctx.createGain(); g1.gain.value = 0.35
+        noise.connect(bp).connect(g1).connect(ctx.destination)
+        noise.start(t)
+        const osc = ctx.createOscillator()
+        osc.frequency.setValueAtTime(190, t)
+        osc.frequency.exponentialRampToValueAtTime(90, t + 0.05)
+        const g2 = ctx.createGain()
+        g2.gain.setValueAtTime(0.22, t)
+        g2.gain.exponentialRampToValueAtTime(0.001, t + 0.06)
+        osc.connect(g2).connect(ctx.destination)
+        osc.start(t); osc.stop(t + 0.07)
+      } catch {}
+    }
+
+    // ---------- Theme ----------
+    function applyTheme() {
+      const root = document.documentElement
+      if (state.theme === 'auto') root.removeAttribute('data-theme')
+      else root.setAttribute('data-theme', state.theme)
+      document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme)))
+    }
+
+    // ---------- Events ----------
+    els.keypad.addEventListener('pointerdown', (e) => {
+      const key = e.target.closest('.key')
+      if (!key) return
+      key.classList.add('is-down')
+      click()
+    })
+    const up = () => els.keypad.querySelectorAll('.is-down').forEach((k) => k.classList.remove('is-down'))
+    ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => els.keypad.addEventListener(t, up))
+    els.keypad.addEventListener('click', (e) => {
+      const key = e.target.closest('.key')
+      if (key) press(key.dataset.k)
+    })
+
+    els.rows.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]')
+      if (!b) return
+      const i = +b.dataset.i
+      if (b.dataset.act === 'pick') openPicker(i)
+      else if (b.dataset.act === 'use') useRow(i)
+    })
+
+    els.pickerList.addEventListener('click', (e) => {
+      const b = e.target.closest('.opt')
+      if (!b) return
+      if (b.dataset.act === 'close') closePicker()
+      else choose(b.dataset.code, b.dataset.act)
+    })
+    els.search.addEventListener('input', buildPicker)
+    els.search.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const first = els.pickerList.querySelector('.opt[data-act="set"], .opt[data-act="swap"]')
+        if (first) first.click()
+      }
+    })
+    $('pickerBack').addEventListener('click', () => closePicker())
+    window.addEventListener('popstate', () => closePicker(true))
+
+    els.soundBtn.addEventListener('click', () => {
+      state.sound = !state.sound
+      save('sound', state.sound)
+      els.soundBtn.setAttribute('aria-checked', String(state.sound))
+      if (state.sound) click()
+    })
+
+    els.refreshBtn.addEventListener('click', refresh)
+
+    $('settingsBtn').addEventListener('click', () => els.settings.showModal())
+    $('settingsClose').addEventListener('click', () => els.settings.close())
+    els.settings.addEventListener('click', (e) => { if (e.target === els.settings) els.settings.close() })
+    document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+      state.theme = b.dataset.theme
+      save('theme', state.theme)
+      applyTheme()
+    }))
+
+    // Hardware keyboard on desktop
+    const KEYMAP = { Enter: '=', '=': '=', Backspace: 'back', Delete: 'C', Escape: 'C', ',': '.', '.': '.', '+': '+', '-': '-', '*': '*', x: '*', '/': '/', '%': '%' }
+    document.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || els.settings.open) return
+      if (state.picking >= 0) {
+        if (e.key === 'Escape') closePicker()
+        return
+      }
+      const k = /^\d$/.test(e.key) ? e.key : KEYMAP[e.key]
+      if (!k) return
+      e.preventDefault()
+      const btn = els.keypad.querySelector(`[data-k="${CSS.escape(k)}"]`)
+      if (btn) {
+        btn.classList.add('is-down')
+        setTimeout(() => btn.classList.remove('is-down'), 90)
+      }
+      click()
+      press(k)
+    })
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return
+      const stale = !state.rates || Date.now() - new Date(state.rates.fetchedAt).getTime() > 30 * 60000
+      if (stale) refresh(); else render()
+    })
+    window.addEventListener('online', refresh)
+    window.addEventListener('offline', () => { state.offline = true; render() })
+    setInterval(() => { els.status.textContent = statusText() }, 30000)
+
+    // ---------- Start ----------
+    if (location.pathname === '/fxpad-89') history.replaceState(null, '', '/fxpad-89/' + location.search)
+    els.picker.inert = true
+    els.soundBtn.setAttribute('aria-checked', String(state.sound))
+    applyTheme()
+    buildRows()
+    render()
+    refresh()
+    addEventListener('resize', render)
+
+    if ('serviceWorker' in navigator) {
+      addEventListener('load', () => navigator.serviceWorker.register('/fxpad-89/sw.js', { scope: '/fxpad-89/' }).catch(() => {}))
+    }
+  })()
+  </script>
+</body>
+</html>
