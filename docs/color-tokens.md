@@ -42,7 +42,7 @@ Retired: `#080708` and `#383737` (still used in Balaty), `#706E69` (no longer us
 | `--color-accent-subtle` | `#FAEAD8` | CV button bg, back-button hover | 2: HeroBar | — | — |
 | `--color-accent-subtle-hover` | `#FAE5CF` | CV button hover | 1: HeroBar | — | — |
 | `--color-accent-subtle-pressed` | `#FAE1C6` | CV button pressed | 1: HeroBar | — | — |
-| `--color-accent-alt` | `#FE864A` | Softer orange: "work in progress" tag and the wavy line in the Qaryz home card. Close to `--color-accent`, could merge | 2: QaryzCard | — | Raw hex in Figma, not a variable yet |
+| `--color-accent-alt` | `#FE864A` | Softer orange: "work in progress" tag and the wavy line in the Qaryz home card; every orange accent in the RU Checkout deck (replaces `--color-accent` there). Close to `--color-accent`, could merge | 2: QaryzCard; RU Checkout deck | — | Raw hex in Figma, not a variable yet |
 
 ### Primary (blue)
 Two different blues are used for the same role. Both are listed as found.
@@ -52,7 +52,7 @@ Two different blues are used for the same role. Both are listed as found.
 | `--color-primary` | `#2092E9` | "Contact" button in hero bar; focus outline in hero bar and dialog | 3 | — | — |
 | `--color-primary-hover` | `#1D85E0` | Hover | 1: HeroBar | — | — |
 | `--color-primary-pressed` | `#1771C8` | Pressed | 1: HeroBar | — | — |
-| `--color-primary-alt` | `#5D9BFF` | "Contact me" button on the home intro card | 1: HomePage | — | — |
+| `--color-primary-alt` | `#5D9BFF` | "Contact me" button on the home intro card; every blue accent in the RU Checkout deck (replaces `--color-primary` there except focus rings). As text on `--color-bg-warm` it is 2.42:1, below 3:1: to fix | 1: HomePage; RU Checkout deck | — | — |
 | `--color-primary-alt-hover` | `#4377DB` | Hover | 1: HomePage | — | — |
 | `--color-primary-alt-pressed` | `#2E58B7` | Pressed | 1: HomePage | — | — |
 
