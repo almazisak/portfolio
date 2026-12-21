@@ -16,7 +16,8 @@ Astro 7 (static output) + React 19 islands, SVGR. Plain CSS files per component 
 - `npm run dev` – dev server (`./dev.sh` also works)
 - `npm run build` – production build to `dist/` (gitignored); `npm run lint` – ESLint
 - Per-page title, description and OG image are props of `src/layouts/Base.astro`. A new shareable page passes them (OG image 1200×630 JPEG in `public/og/`).
-- Repo: almazisak/portfolio. Work in feature branches and PRs into `main`; never push to `main` directly.
+- Repo: almazisak/portfolio. Work in feature branches and PRs into `main`; never push to `main` directly. The one exception is Almaz's own `notes/_scripts/publish.sh`, which pushes notes straight to `main`.
+- `notes/` is Almaz's Obsidian vault for the public worklog. Do not edit notes content unless he asks.
 - Mockups: Figma and Paper (file PRTFL'26). **Figma is the source for tokens**; new or changed colors come from Figma variables.
 
 ## Site concept (details in `@docs/architecture.md`)

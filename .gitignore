@@ -12,3 +12,6 @@ public/notes/
 
 # Astro
 .astro/
+
+# Private stopword list for the notes pre-commit hook (never commit it)
+.githooks/stopwords.local.txt
