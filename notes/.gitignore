@@ -1,0 +1,4 @@
+.obsidian/
+.trash/
+.DS_Store
+.githooks/stopwords.local.txt
