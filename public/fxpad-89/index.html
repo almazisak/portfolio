@@ -60,7 +60,10 @@
       --ink: #1c1b19;
       --ink-light: #f1ece2;
 
-      --key-h: clamp(44px, calc((100dvh - 560px) / 5.3), 54px);
+      /* Full screen height. iOS standalone + black-translucent reports 100dvh short by
+         the status bar, so the script below overrides it with the real screen height. */
+      --app-h: 100dvh;
+      --key-h: clamp(44px, calc((var(--app-h) - 560px) / 5.3), 58px);
       --key-gap-y: 10px;
       --row-h: 68px;
       --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
@@ -110,7 +113,7 @@
     .app {
       position: relative;
       max-width: 440px;
-      height: 100dvh;
+      height: var(--app-h);
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -166,8 +169,9 @@
     }
     .row {
       position: relative;
-      flex: 0 1 var(--row-h);
+      flex: 1 1 var(--row-h);
       min-height: 48px;
+      max-height: 80px;
       display: flex;
       align-items: stretch;
     }
@@ -509,7 +513,7 @@
 
     .dialog {
       width: min(360px, calc(100% - 32px));
-      max-height: calc(100dvh - 32px);
+      max-height: calc(var(--app-h) - 32px);
       padding: 0;
       border: 0;
       border-radius: 20px;
@@ -1247,6 +1251,15 @@
     setInterval(() => { els.status.textContent = statusText() }, 30000)
 
     // ---------- Start ----------
+    // iOS home-screen app: the window is the whole screen, but 100dvh comes out
+    // short by the status bar. Use the screen height there; elsewhere keep 100dvh.
+    function fitHeight() {
+      if (!navigator.standalone) return
+      const portrait = innerHeight >= innerWidth
+      const full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height)
+      document.documentElement.style.setProperty('--app-h', Math.max(innerHeight, full) + 'px')
+    }
+    fitHeight()
     if (location.pathname === '/fxpad-89') history.replaceState(null, '', '/fxpad-89/' + location.search)
     els.picker.inert = true
     els.soundBtn.setAttribute('aria-checked', String(state.sound))
@@ -1254,7 +1267,7 @@
     buildRows()
     render()
     refresh()
-    addEventListener('resize', render)
+    addEventListener('resize', () => { fitHeight(); render() })
 
     if ('serviceWorker' in navigator) {
       addEventListener('load', () => navigator.serviceWorker.register('/fxpad-89/sw.js', { scope: '/fxpad-89/' }).catch(() => {}))
