@@ -124,8 +124,9 @@
 
     /* Home-screen app: the app is taller than the reported window (see fitHeight),
        so the page would scroll by the status bar height and iOS would dim the
-       header with its scroll-edge effect. Pin the app and stop page scrolling. */
-    html.is-standalone, html.is-standalone body { overflow: hidden; }
+       header with its scroll-edge effect. A fixed app adds no scroll height, so
+       the page cannot scroll. No overflow: hidden on html/body: it clips the
+       painting to the short window and cuts off the bottom of the keypad. */
     html.is-standalone .app { position: fixed; top: 0; left: 0; right: 0; }
     .app {
       position: relative;
@@ -1408,6 +1409,10 @@
       document.documentElement.style.setProperty('--app-h', Math.max(innerHeight, full) + 'px')
     }
     fitHeight()
+    // Safety net: if the page ever scrolls in the home-screen app (e.g. on focus), put it back
+    if (navigator.standalone) {
+      addEventListener('scroll', () => { if (scrollY) scrollTo(0, 0) }, { passive: true })
+    }
     // Desktop device: zoom it to fit the window (402 × 874 device px + the hint below)
     const deviceMode = matchMedia('(min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine)')
     function fitDevice() {
