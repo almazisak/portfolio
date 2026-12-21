@@ -428,15 +428,18 @@
       font-weight: 700;
       font-size: clamp(25px, calc(var(--key-h) * .46), 30px);
       line-height: 1;
+      /* The press state keeps the same filter list and the same outer 7px shadow
+         (only its alpha drops to 0), so the shadow area never shrinks. iOS Safari
+         repaints a changed filter with the new, smaller area only, which left a
+         stale band across the keypad. No will-change here: a composited cap makes
+         the fixed .app a composited layer, and in the home-screen app iOS clips
+         that to the window, short by the status bar (bottom row cut off). */
       filter:
+        brightness(1)
         drop-shadow(0 7px 7px rgb(43 32 19 / 16%))
         drop-shadow(0 2px 2px rgb(43 32 19 / 14%))
         drop-shadow(0 1px .5px rgb(43 32 19 / 28%));
       transition: transform .06s, filter .06s;
-      /* Own compositing layer per cap: a press changes the drop-shadow filter,
-         and iOS Safari repaints the shared sheet layer with a too-small rect,
-         leaving a stale band across the keypad at a tile edge. */
-      will-change: transform, filter;
     }
     /* Cap face: top highlight, darker bottom lip, soft domed sheen, base colour */
     .key__cap::after {
@@ -455,6 +458,7 @@
       transform: translateY(1.5px);
       filter:
         brightness(.96)
+        drop-shadow(0 7px 7px rgb(43 32 19 / 0%))
         drop-shadow(0 1.5px 1.5px rgb(43 32 19 / 16%))
         drop-shadow(0 .5px .5px rgb(43 32 19 / 28%));
     }
