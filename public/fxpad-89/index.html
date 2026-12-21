@@ -18,7 +18,8 @@
   <link rel="manifest" href="/fxpad-89/manifest.webmanifest">
   <link rel="icon" href="/fxpad-89/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/fxpad-89/icons/apple-touch-icon.png">
-  <link rel="preload" href="/fxpad-89/fonts/archivo-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fxpad-89/fonts/dm-sans-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fxpad-89/fonts/dm-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     /*
       FXPAD-89 web converter. Standalone app with its own palette, taken from the
@@ -26,9 +27,23 @@
       portfolio's token system on purpose: the same screen ships on the device.
     */
     @font-face {
-      font-family: 'Archivo';
-      src: url('/fxpad-89/fonts/archivo-wght.woff2') format('woff2');
-      font-weight: 100 900;
+      /* DM Sans (SIL OFL 1.1), variable weight, latin subset from @fontsource-variable/dm-sans: all UI text */
+      font-family: 'DM Sans';
+      src: url('/fxpad-89/fonts/dm-sans-wght.woff2') format('woff2');
+      font-weight: 100 1000;
+      font-display: swap;
+    }
+    /* DM Mono (SIL OFL 1.1), latin subset from @fontsource/dm-mono: amounts only */
+    @font-face {
+      font-family: 'DM Mono';
+      src: url('/fxpad-89/fonts/dm-mono-400.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'DM Mono';
+      src: url('/fxpad-89/fonts/dm-mono-500.woff2') format('woff2');
+      font-weight: 500;
       font-display: swap;
     }
 
@@ -44,52 +59,30 @@
       --scr-hover: rgb(255 255 255 / 8%);
       --scr-caret: #ff9f0a;
 
-      /* Numpad sheet: light (Cream) */
+      /* Numpad sheet (Cream) */
       --sheet-top: #ece6da;
       --sheet-bottom: #e2dbcd;
       --sheet-rim: rgb(255 255 255 / 90%);
       --sheet-label: #6e6758;
-      --sheet-grabber: transparent;
       --sheet-home: rgb(0 0 0 / 35%);
       --slot-off-top: #d9d0c1;
       --slot-off-bottom: #eae3d7;
 
-      /* Keys (same on both sheets) */
+      /* Keys */
       --well-top: #d9d0c1;
       --well-bottom: #eae3d7;
       --ink: #1c1b19;
       --ink-light: #f1ece2;
 
-      --key-h: clamp(44px, calc((100dvh - 560px) / 5.3), 54px);
+      /* Full screen height. iOS standalone + black-translucent reports 100dvh short by
+         the status bar, so the script below overrides it with the real screen height. */
+      --app-h: 100dvh;
+      --key-h: clamp(48px, calc((var(--app-h) - 516px) / 5.3), 66px);
       --key-gap-y: 10px;
       --row-h: 68px;
-      --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
-      --font-key: 'Archivo', var(--font-ui);
+      --font-ui: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+      --font-num: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
       --ease: cubic-bezier(.2, .8, .2, 1);
-    }
-
-    /* Numpad sheet: dark (Graphite) */
-    :root[data-theme="dark"] {
-      --sheet-top: #3a3b3e;
-      --sheet-bottom: #323336;
-      --sheet-rim: rgb(255 255 255 / 16%);
-      --sheet-label: #a3a4a8;
-      --sheet-grabber: rgb(255 255 255 / 30%);
-      --sheet-home: rgb(255 255 255 / 30%);
-      --slot-off-top: #2a2b2d;
-      --slot-off-bottom: #38393c;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --sheet-top: #3a3b3e;
-        --sheet-bottom: #323336;
-        --sheet-rim: rgb(255 255 255 / 16%);
-        --sheet-label: #a3a4a8;
-        --sheet-grabber: rgb(255 255 255 / 30%);
-        --sheet-home: rgb(255 255 255 / 30%);
-        --slot-off-top: #2a2b2d;
-        --slot-off-bottom: #38393c;
-      }
     }
 
     * { box-sizing: border-box; }
@@ -103,6 +96,27 @@
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior: none;
     }
+    /* In the browser the toolbar floats over the page (iOS 26 Safari) and Safari
+       tints the area around it with the background of a fixed element at that
+       edge (found by hit-testing, so no pointer-events: none; pseudo-elements do
+       not count), else with the page background. .tint is that element at the
+       bottom, in the sheet colour, behind the app; the page background stays
+       black, so the status bar stays black. */
+    .tint { display: none; }
+    @media (max-width: 440px) {
+      .tint {
+        display: block;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 50lvh;
+        background-color: var(--sheet-bottom);
+      }
+      .app { z-index: 1; }
+      /* The currency picker is black to the bottom: the tint follows it */
+      body:has(.app.is-picking) .tint { background-color: var(--scr-bg); }
+    }
     button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
     :focus-visible { outline: 2px solid var(--scr-caret); outline-offset: 2px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -110,7 +124,8 @@
     .app {
       position: relative;
       max-width: 440px;
-      height: 100dvh;
+      height: var(--app-h);
+      background: var(--scr-bg);
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -166,15 +181,16 @@
     }
     .row {
       position: relative;
-      flex: 0 1 var(--row-h);
+      flex: 1 1 var(--row-h);
       min-height: 48px;
+      max-height: 80px;
       display: flex;
       align-items: stretch;
     }
     .row::after {
       content: '';
       position: absolute;
-      left: 68px;
+      left: 0;
       right: 0;
       bottom: 0;
       height: 1px;
@@ -184,6 +200,8 @@
     .row--active { background: var(--scr-band); }
     .row--active::after { display: none; }
     .row:has(+ .row--active)::after { display: none; }
+    /* No line on the last row: it would clash with the sheet's rounded top */
+    .row:last-child::after { display: none; }
 
     .row__cur {
       flex: none;
@@ -210,6 +228,10 @@
     }
     .flag img { width: 100%; height: 100%; display: block; }
     .cur__code { display: block; font-size: 17px; font-weight: 600; line-height: 1.2; }
+    /* Rows show the code only (the name stays in the aria-label); the chevron
+       marks the code as a currency picker */
+    .row__code { display: flex; align-items: center; gap: 4px; font-size: 17px; font-weight: 600; }
+    .row__code svg { width: 12px; height: 12px; color: var(--scr-text-2); flex: none; }
     .cur__name { display: block; font-size: 13px; line-height: 1.3; color: var(--scr-text-2); margin-top: 1px; white-space: nowrap; }
 
     .row__amt {
@@ -219,6 +241,7 @@
       align-items: center;
       justify-content: flex-end;
       padding: 0 16px 0 8px;
+      font-family: var(--font-num);
       font-size: 32px;
       font-weight: 400;
       color: var(--scr-amount);
@@ -249,7 +272,7 @@
       position: relative;
       flex: none;
       margin-top: 2px;
-      padding: 20px 16px calc(max(env(safe-area-inset-bottom, 0px), 8px) + 4px);
+      padding: 16px 16px calc(max(env(safe-area-inset-bottom, 0px), 16px) + 4px);
       border-radius: 28px 28px 0 0;
       background: linear-gradient(var(--sheet-top), var(--sheet-bottom));
       box-shadow:
@@ -259,34 +282,7 @@
       transition: transform .38s var(--ease);
       z-index: 2;
     }
-    .sheet::before {
-      content: '';
-      position: absolute;
-      top: 9px;
-      left: 50%;
-      width: 40px;
-      height: 5px;
-      margin-left: -20px;
-      border-radius: 3px;
-      background: var(--sheet-grabber);
-    }
     .app.is-picking .sheet { transform: translateY(calc(100% + 12px)); }
-
-    .strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 34px;
-      margin-bottom: 10px;
-      padding-left: 4px;
-    }
-    .strip__model {
-      font-family: var(--font-key);
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: .1em;
-      color: var(--sheet-label);
-    }
 
     /* Sound slide switch: no labels, slot lit green when on */
     .toggle {
@@ -327,68 +323,91 @@
       column-gap: 12px;
       row-gap: var(--key-gap-y);
     }
+    /* Key shape: a capsule with superellipse ends (n = 2.4) instead of round ends,
+       so the curve eases into the flat top and bottom. Built as a mask: the two
+       end pieces scale with the height, a plain rectangle fills the middle, so
+       every key width (including the wide 0) gets the same ends. Masks clip
+       box-shadow, so the 3D look is made of masked layers and drop-shadow
+       filters: highlight under the well, the well, then the cap with its face. */
+    .key { --mh: var(--key-h); }
+    .key__cap::after { --mh: calc(var(--key-h) - 5px); }
+    .key::before, .key::after, .key__cap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      -webkit-mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
+      mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
+      -webkit-mask-size: auto 100%, auto 100%, calc(100% - var(--mh) * 1.24 + 2px) 100%;
+      mask-size: auto 100%, auto 100%, calc(100% - var(--mh) * 1.24 + 2px) 100%;
+      -webkit-mask-position: left center, right center, center;
+      mask-position: left center, right center, center;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+    }
     .key {
+      --sq-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 100'%3E%3Cpath d='M62.00 0.00 L55.61 0.09 L50.64 0.36 L46.12 0.80 L41.90 1.42 L37.92 2.22 L34.15 3.19 L30.58 4.34 L27.20 5.65 L24.01 7.13 L21.00 8.77 L18.18 10.58 L15.55 12.54 L13.12 14.66 L10.88 16.94 L8.84 19.36 L7.00 21.94 L5.38 24.66 L3.96 27.54 L2.75 30.58 L1.77 33.79 L0.99 37.19 L0.44 40.84 L0.11 44.85 L0.00 50.00 L0.11 55.15 L0.44 59.16 L0.99 62.81 L1.77 66.21 L2.75 69.42 L3.96 72.46 L5.38 75.34 L7.00 78.06 L8.84 80.64 L10.88 83.06 L13.12 85.34 L15.55 87.46 L18.18 89.42 L21.00 91.23 L24.01 92.87 L27.20 94.35 L30.58 95.66 L34.15 96.81 L37.92 97.78 L41.90 98.58 L46.12 99.20 L50.64 99.64 L55.61 99.91 L62.00 100.00 L62 100 L62 0Z'/%3E%3C/svg%3E");
+      --sq-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 100'%3E%3Cpath d='M-0.00 0.00 L6.39 0.09 L11.36 0.36 L15.88 0.80 L20.10 1.42 L24.08 2.22 L27.85 3.19 L31.42 4.34 L34.80 5.65 L37.99 7.13 L41.00 8.77 L43.82 10.58 L46.45 12.54 L48.88 14.66 L51.12 16.94 L53.16 19.36 L55.00 21.94 L56.62 24.66 L58.04 27.54 L59.25 30.58 L60.23 33.79 L61.01 37.19 L61.56 40.84 L61.89 44.85 L62.00 50.00 L61.89 55.15 L61.56 59.16 L61.01 62.81 L60.23 66.21 L59.25 69.42 L58.04 72.46 L56.62 75.34 L55.00 78.06 L53.16 80.64 L51.12 83.06 L48.88 85.34 L46.45 87.46 L43.82 89.42 L41.00 91.23 L37.99 92.87 L34.80 94.35 L31.42 95.66 L27.85 96.81 L24.08 97.78 L20.10 98.58 L15.88 99.20 L11.36 99.64 L6.39 99.91 L0.00 100.00 L0 100 L0 0Z'/%3E%3C/svg%3E");
       position: relative;
       height: var(--key-h);
       padding: 2.5px;
-      border-radius: 999px;
-      background: linear-gradient(var(--well-top), var(--well-bottom));
-      box-shadow: inset 0 1.5px 2px rgb(61 47 26 / 28%), 0 1px 0 rgb(255 255 255 / 75%);
+      border-radius: 999px; /* focus ring only; the visible shape comes from the masks */
+      isolation: isolate;
+    }
+    /* Lit lip under the well */
+    .key::before {
+      transform: translateY(1px);
+      background: rgb(255 255 255 / 75%);
+    }
+    /* The well, with its inner shadow along the top */
+    .key::after {
+      background:
+        linear-gradient(rgb(61 47 26 / 28%), transparent 3px),
+        linear-gradient(var(--well-top), var(--well-bottom));
     }
     .key--wide { grid-column: span 2; }
     .key__cap {
       position: relative;
+      z-index: 1;
       display: grid;
       place-items: center;
       height: 100%;
-      border-radius: 999px;
-      overflow: hidden;
-      background: linear-gradient(var(--cap-top), var(--cap-bottom));
       color: var(--cap-ink, var(--ink));
-      font-family: var(--font-key);
+      font-family: var(--font-ui);
       font-weight: 700;
-      font-size: 25px;
+      font-size: clamp(25px, calc(var(--key-h) * .46), 30px);
       line-height: 1;
-      box-shadow:
-        inset 0 -2px 4px rgb(0 0 0 / 10%),
-        inset 0 -3px .5px rgb(0 0 0 / 10%),
-        inset 0 1px 1px var(--cap-hl),
-        0 9px 14px rgb(43 32 19 / 16%),
-        0 3px 4px rgb(43 32 19 / 12%),
-        0 1px 1px rgb(43 32 19 / 28%);
-      transition: transform .06s, box-shadow .06s, filter .06s;
+      filter:
+        drop-shadow(0 7px 7px rgb(43 32 19 / 16%))
+        drop-shadow(0 2px 2px rgb(43 32 19 / 14%))
+        drop-shadow(0 1px .5px rgb(43 32 19 / 28%));
+      transition: transform .06s, filter .06s;
     }
-    /* Soft top sheen, like light on a domed cap */
-    .key__cap::before {
-      content: '';
-      position: absolute;
-      left: 10%;
-      right: 10%;
-      top: -12%;
-      height: 55%;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at 50% 30%, rgb(255 255 255 / var(--sheen, 28%)), transparent 70%);
-      pointer-events: none;
+    /* Cap face: top highlight, darker bottom lip, soft domed sheen, base colour */
+    .key__cap::after {
+      z-index: -1;
+      background:
+        linear-gradient(var(--cap-hl), transparent 1.5px),
+        linear-gradient(to top, rgb(0 0 0 / 14%), rgb(0 0 0 / 5%) 3px, transparent 6px),
+        radial-gradient(80% 60% at 50% 8%, rgb(255 255 255 / var(--sheen, 28%)), transparent 70%),
+        linear-gradient(var(--cap-top), var(--cap-bottom));
     }
     .key__cap svg { width: 26px; height: 20px; position: relative; }
     .key__cap > span { position: relative; }
     .key.is-down .key__cap, .key:active .key__cap {
       transform: translateY(1.5px);
-      filter: brightness(.96);
-      box-shadow:
-        inset 0 -1px 2px rgb(0 0 0 / 10%),
-        inset 0 1px 1px var(--cap-hl),
-        0 2px 3px rgb(43 32 19 / 16%),
-        0 1px 1px rgb(43 32 19 / 28%);
+      filter:
+        brightness(.96)
+        drop-shadow(0 1.5px 1.5px rgb(43 32 19 / 16%))
+        drop-shadow(0 .5px .5px rgb(43 32 19 / 28%));
     }
 
     .key--num { --cap-top: #f5f1ea; --cap-bottom: #e2dacd; --cap-hl: rgb(255 255 255 / 90%); --sheen: 55%; }
-    .key--num .key__cap { font-weight: 600; font-size: 24px; }
+    .key--num .key__cap { font-weight: 600; font-size: clamp(24px, calc(var(--key-h) * .44), 29px); }
     .key--fn { --cap-top: #46453f; --cap-bottom: #2b2a27; --cap-hl: rgb(255 255 255 / 14%); --cap-ink: var(--ink-light); --sheen: 12%; }
-    .key--div { --cap-top: #6493de; --cap-bottom: #3f6ec4; --cap-hl: rgb(255 255 255 / 35%); --cap-ink: #fff; }
-    .key--mul { --cap-top: #f39380; --cap-bottom: #df6c56; --cap-hl: rgb(255 255 255 / 35%); }
-    .key--sub { --cap-top: #f9e8ae; --cap-bottom: #ebd07f; --cap-hl: rgb(255 255 255 / 60%); --sheen: 40%; }
-    .key--add { --cap-top: #353533; --cap-bottom: #1b1b1a; --cap-hl: rgb(255 255 255 / 12%); --cap-ink: var(--ink-light); --sheen: 10%; }
+    /* Operators (÷ × − +) share the dark function cap */
+    .key--op { --cap-top: #46453f; --cap-bottom: #2b2a27; --cap-hl: rgb(255 255 255 / 14%); --cap-ink: var(--ink-light); --sheen: 12%; }
+    .key--clear { --cap-top: #f9e8ae; --cap-bottom: #ebd07f; --cap-hl: rgb(255 255 255 / 60%); --sheen: 40%; }
     .key--eq  { --cap-top: #9dd68a; --cap-bottom: #6cb85b; --cap-hl: rgb(255 255 255 / 45%); }
 
     /* ---------- Currency picker ---------- */
@@ -412,12 +431,11 @@
       padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 10px;
     }
     .picker__title { margin: 0; text-align: center; font-size: 17px; font-weight: 600; }
-    .picker__sub { display: block; font-size: 13px; font-weight: 400; color: var(--scr-text-2); margin-top: 2px; }
     .picker__list {
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 0 8px 96px;
+      padding: 0 8px calc(104px + env(safe-area-inset-bottom, 0px));
       overscroll-behavior: contain;
     }
     .picker__head {
@@ -458,6 +476,10 @@
     .opt__aside svg { width: 18px; height: 18px; color: var(--scr-caret); display: block; }
     .picker__empty { padding: 24px 8px; color: var(--scr-text-2); font-size: 15px; }
     .search {
+      --sq-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M0.0000 1.0000 L0.0006 0.7785 L0.0024 0.6869 L0.0054 0.6169 L0.0097 0.5583 L0.0151 0.5071 L0.0218 0.4612 L0.0297 0.4196 L0.0388 0.3814 L0.0492 0.3461 L0.0609 0.3134 L0.0739 0.2830 L0.0882 0.2546 L0.1038 0.2282 L0.1208 0.2035 L0.1392 0.1805 L0.1591 0.1591 L0.1805 0.1392 L0.2035 0.1208 L0.2282 0.1038 L0.2546 0.0882 L0.2830 0.0739 L0.3134 0.0609 L0.3461 0.0492 L0.3814 0.0388 L0.4196 0.0297 L0.4612 0.0218 L0.5071 0.0151 L0.5583 0.0097 L0.6169 0.0054 L0.6869 0.0024 L0.7785 0.0006 L1.0000 0.0000 L1 1Z'/%3E%3C/svg%3E");
+      --sq-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M1.0000 1.0000 L0.9994 0.7785 L0.9976 0.6869 L0.9946 0.6169 L0.9903 0.5583 L0.9849 0.5071 L0.9782 0.4612 L0.9703 0.4196 L0.9612 0.3814 L0.9508 0.3461 L0.9391 0.3134 L0.9261 0.2830 L0.9118 0.2546 L0.8962 0.2282 L0.8792 0.2035 L0.8608 0.1805 L0.8409 0.1591 L0.8195 0.1392 L0.7965 0.1208 L0.7718 0.1038 L0.7454 0.0882 L0.7170 0.0739 L0.6866 0.0609 L0.6539 0.0492 L0.6186 0.0388 L0.5804 0.0297 L0.5388 0.0218 L0.4929 0.0151 L0.4417 0.0097 L0.3831 0.0054 L0.3131 0.0024 L0.2215 0.0006 L0.0000 0.0000 L0 1Z'/%3E%3C/svg%3E");
+      --sq-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M0.0000 0.0000 L0.0006 0.2215 L0.0024 0.3131 L0.0054 0.3831 L0.0097 0.4417 L0.0151 0.4929 L0.0218 0.5388 L0.0297 0.5804 L0.0388 0.6186 L0.0492 0.6539 L0.0609 0.6866 L0.0739 0.7170 L0.0882 0.7454 L0.1038 0.7718 L0.1208 0.7965 L0.1392 0.8195 L0.1591 0.8409 L0.1805 0.8608 L0.2035 0.8792 L0.2282 0.8962 L0.2546 0.9118 L0.2830 0.9261 L0.3134 0.9391 L0.3461 0.9508 L0.3814 0.9612 L0.4196 0.9703 L0.4612 0.9782 L0.5071 0.9849 L0.5583 0.9903 L0.6169 0.9946 L0.6869 0.9976 L0.7785 0.9994 L1.0000 1.0000 L1 0Z'/%3E%3C/svg%3E");
+      --sq-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M1.0000 0.0000 L0.9994 0.2215 L0.9976 0.3131 L0.9946 0.3831 L0.9903 0.4417 L0.9849 0.4929 L0.9782 0.5388 L0.9703 0.5804 L0.9612 0.6186 L0.9508 0.6539 L0.9391 0.6866 L0.9261 0.7170 L0.9118 0.7454 L0.8962 0.7718 L0.8792 0.7965 L0.8608 0.8195 L0.8409 0.8409 L0.8195 0.8608 L0.7965 0.8792 L0.7718 0.8962 L0.7454 0.9118 L0.7170 0.9261 L0.6866 0.9391 L0.6539 0.9508 L0.6186 0.9612 L0.5804 0.9703 L0.5388 0.9782 L0.4929 0.9849 L0.4417 0.9903 L0.3831 0.9946 L0.3131 0.9976 L0.2215 0.9994 L0.0000 1.0000 L0 0Z'/%3E%3C/svg%3E");
       position: absolute;
       left: 0;
       right: 0;
@@ -465,17 +487,40 @@
       padding: 16px 16px calc(max(env(safe-area-inset-bottom, 0px), 12px) + 14px);
       background: linear-gradient(transparent, var(--scr-bg) 30%);
     }
+    /* Field shape: rounded rectangle with superellipse corners (n = 4), drawn
+       as a mask of four corner tiles and two rectangles. Masks clip box-shadow,
+       so the fill and the focus ring are masked layers behind the content. */
     .search label {
+      --r: 24px;
+      position: relative;
+      isolation: isolate;
       display: flex;
       align-items: center;
-      gap: 10px;
-      height: 48px;
-      padding: 0 16px;
-      border-radius: 14px;
-      background: var(--scr-btn);
+      gap: 12px;
+      height: 56px;
+      padding: 0 18px;
       color: var(--scr-text-2);
     }
-    .search svg { width: 18px; height: 18px; flex: none; }
+    .search label::before, .search label::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      -webkit-mask-image: var(--sq-tl), var(--sq-tr), var(--sq-bl), var(--sq-br), linear-gradient(#000, #000), linear-gradient(#000, #000);
+      mask-image: var(--sq-tl), var(--sq-tr), var(--sq-bl), var(--sq-br), linear-gradient(#000, #000), linear-gradient(#000, #000);
+      -webkit-mask-size: var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), 100% calc(100% - 2 * var(--r) + 2px), calc(100% - 2 * var(--r) + 2px) 100%;
+      mask-size: var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), 100% calc(100% - 2 * var(--r) + 2px), calc(100% - 2 * var(--r) + 2px) 100%;
+      -webkit-mask-position: left top, right top, left bottom, right bottom, center, center;
+      mask-position: left top, right top, left bottom, right bottom, center, center;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+    }
+    .search label::before { background: var(--scr-btn); }
+    /* Focus ring: the same shape 2px larger, lit only while the field has focus */
+    .search label::after { --r: 26px; inset: -2px; z-index: -2; }
+    .search label:focus-within::after { background: var(--scr-caret); }
+    .search svg { width: 22px; height: 22px; flex: none; }
     .search input {
       flex: 1;
       min-width: 0;
@@ -490,26 +535,11 @@
       -webkit-user-select: text;
     }
     .search input::placeholder { color: var(--scr-text-2); }
-    .search label:focus-within { box-shadow: 0 0 0 2px var(--scr-caret); }
 
     /* ---------- Settings dialog ---------- */
-    /* Bottom print on the sheet, like the label moulded under the device's keypad.
-       Also the attribution the rates provider asks for on every page that shows rates. */
-    .print {
-      display: block;
-      width: max-content;
-      margin: 2px auto -8px;
-      padding: 14px 12px; /* 44 px tall tap area around 11 px text */
-      font-size: 11px;
-      letter-spacing: .04em;
-      color: var(--sheet-label);
-      text-decoration: none;
-    }
-    .print:hover { text-decoration: underline; }
-
     .dialog {
       width: min(360px, calc(100% - 32px));
-      max-height: calc(100dvh - 32px);
+      max-height: calc(var(--app-h) - 32px);
       padding: 0;
       border: 0;
       border-radius: 20px;
@@ -525,17 +555,12 @@
     .dialog p { margin: 0 0 8px; font-size: 15px; line-height: 1.45; color: var(--scr-amount); }
     .dialog a { color: var(--scr-caret); }
     .dialog .round-btn { background: rgb(255 255 255 / 8%); }
-    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--scr-bg); }
-    .seg button { height: 40px; border-radius: 9px; font-size: 15px; color: var(--scr-text-2); }
-    .seg button[aria-pressed="true"] { background: var(--scr-btn); color: var(--scr-text); font-weight: 600; }
+    .setting { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 15px; color: var(--scr-amount); }
     .dialog__foot { margin-top: 20px; font-size: 13px; color: var(--scr-text-2); }
 
     /* ---------- Small and short screens ---------- */
     @media (max-height: 740px) {
       :root { --key-gap-y: 8px; }
-      .sheet { padding-top: 12px; }
-      .strip { margin-bottom: 8px; }
-      .print { margin-top: -4px; }
       .row__amt { font-size: 28px; }
     }
     @media (max-width: 360px) {
@@ -549,6 +574,7 @@
   </style>
 </head>
 <body>
+  <div class="tint" aria-hidden="true"></div>
   <div class="app" id="app">
     <header class="bar">
       <button class="round-btn" id="settingsBtn" type="button" aria-label="Settings" aria-haspopup="dialog">
@@ -563,37 +589,27 @@
     <ul class="rows" id="rows" aria-label="Currencies"></ul>
 
     <section class="sheet" id="sheet" aria-label="Keypad">
-      <div class="strip">
-        <span class="strip__model" aria-hidden="true">FXPAD-89</span>
-        <button class="toggle" id="soundBtn" type="button" role="switch" aria-checked="true" aria-label="Key sounds">
-          <span class="toggle__knob">
-            <svg class="ic-on" viewBox="0 0 14 12" fill="currentColor" aria-hidden="true"><path d="M0 4h2.6L6 1v10L2.6 8H0z"/><path d="M8.2 3.4a3.6 3.6 0 0 1 0 5.2M10 1.6a6.2 6.2 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-            <svg class="ic-off" viewBox="0 0 14 12" fill="currentColor" aria-hidden="true"><path d="M0 4h2.6L6 1v10L2.6 8H0z"/><path d="M8.5 4l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-          </span>
-        </button>
-      </div>
       <div class="keypad" id="keypad">
-        <button class="key key--fn" data-k="C" type="button" aria-label="Clear"><span class="key__cap"><span>C</span></span></button>
+        <button class="key key--clear" data-k="C" type="button" aria-label="Clear"><span class="key__cap"><span>C</span></span></button>
         <button class="key key--fn" data-k="back" type="button" aria-label="Delete"><span class="key__cap"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8.5 2H23a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 23 18H8.5L1.5 10z"/><path d="M12.5 6.5l7 7m0-7l-7 7"/></svg></span></button>
         <button class="key key--fn" data-k="%" type="button" aria-label="Percent"><span class="key__cap"><span>%</span></span></button>
-        <button class="key key--div" data-k="/" type="button" aria-label="Divide"><span class="key__cap"><span>÷</span></span></button>
+        <button class="key key--op" data-k="/" type="button" aria-label="Divide"><span class="key__cap"><span>÷</span></span></button>
         <button class="key key--num" data-k="7" type="button"><span class="key__cap"><span>7</span></span></button>
         <button class="key key--num" data-k="8" type="button"><span class="key__cap"><span>8</span></span></button>
         <button class="key key--num" data-k="9" type="button"><span class="key__cap"><span>9</span></span></button>
-        <button class="key key--mul" data-k="*" type="button" aria-label="Multiply"><span class="key__cap"><span>×</span></span></button>
+        <button class="key key--op" data-k="*" type="button" aria-label="Multiply"><span class="key__cap"><span>×</span></span></button>
         <button class="key key--num" data-k="4" type="button"><span class="key__cap"><span>4</span></span></button>
         <button class="key key--num" data-k="5" type="button"><span class="key__cap"><span>5</span></span></button>
         <button class="key key--num" data-k="6" type="button"><span class="key__cap"><span>6</span></span></button>
-        <button class="key key--sub" data-k="-" type="button" aria-label="Minus"><span class="key__cap"><span>−</span></span></button>
+        <button class="key key--op" data-k="-" type="button" aria-label="Minus"><span class="key__cap"><span>−</span></span></button>
         <button class="key key--num" data-k="1" type="button"><span class="key__cap"><span>1</span></span></button>
         <button class="key key--num" data-k="2" type="button"><span class="key__cap"><span>2</span></span></button>
         <button class="key key--num" data-k="3" type="button"><span class="key__cap"><span>3</span></span></button>
-        <button class="key key--add" data-k="+" type="button" aria-label="Plus"><span class="key__cap"><span>+</span></span></button>
+        <button class="key key--op" data-k="+" type="button" aria-label="Plus"><span class="key__cap"><span>+</span></span></button>
         <button class="key key--num key--wide" data-k="0" type="button"><span class="key__cap"><span>0</span></span></button>
         <button class="key key--num" data-k="." type="button" aria-label="Decimal comma"><span class="key__cap"><span>,</span></span></button>
         <button class="key key--eq" data-k="=" type="button" aria-label="Equals"><span class="key__cap"><span>=</span></span></button>
       </div>
-      <a class="print" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>
     </section>
 
     <section class="picker" id="picker" aria-labelledby="pickerTitle" aria-hidden="true">
@@ -601,7 +617,7 @@
         <button class="round-btn" id="pickerBack" type="button" aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
-        <h1 class="picker__title" id="pickerTitle">Choose currency<span class="picker__sub" id="pickerSub"></span></h1>
+        <h1 class="picker__title" id="pickerTitle">Choose currency</h1>
         <span></span>
       </div>
       <div class="picker__list" id="pickerList"></div>
@@ -609,7 +625,7 @@
         <label>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           <span class="sr-only">Search</span>
-          <input id="search" type="search" placeholder="Search currency or country" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+          <input id="search" type="search" placeholder="Search by code, currency or country" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         </label>
       </div>
     </section>
@@ -623,14 +639,18 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <h3 id="themeLabel">KEYPAD</h3>
-      <div class="seg" role="group" aria-labelledby="themeLabel">
-        <button type="button" data-theme="auto">Auto</button>
-        <button type="button" data-theme="light">Cream</button>
-        <button type="button" data-theme="dark">Graphite</button>
+      <h3>SOUND</h3>
+      <div class="setting">
+        <span id="soundLabel">Key clicks</span>
+        <button class="toggle" id="soundBtn" type="button" role="switch" aria-checked="true" aria-labelledby="soundLabel">
+          <span class="toggle__knob">
+            <svg class="ic-on" viewBox="0 0 14 12" fill="currentColor" aria-hidden="true"><path d="M0 4h2.6L6 1v10L2.6 8H0z"/><path d="M8.2 3.4a3.6 3.6 0 0 1 0 5.2M10 1.6a6.2 6.2 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <svg class="ic-off" viewBox="0 0 14 12" fill="currentColor" aria-hidden="true"><path d="M0 4h2.6L6 1v10L2.6 8H0z"/><path d="M8.5 4l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </span>
+        </button>
       </div>
       <h3>RATES</h3>
-      <p id="rateInfo">Mid-market rates, refreshed once a day. The last rates stay on this device, so the converter works offline.</p>
+      <p id="rateInfo">Mid-market rates, refreshed once a day. The last rates stay on this device, so the converter works offline. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>.</p>
       <h3>INSTALL</h3>
       <p>iPhone: Share, then Add to Home Screen. Android: browser menu, then Install app.</p>
       <p class="dialog__foot">Free, no ads, no tracking. A disposable-software project by <a href="https://almaz.design" target="_blank" rel="noopener">Almaz Isakov</a>. Flags: circle-flags (MIT).</p>
@@ -711,15 +731,16 @@
 
     const state = {
       rows: load('rows', DEFAULT_ROWS),
+      active: load('active', 4), // index of the input row; rows keep their order
       expr: load('expr', '100'),
       fresh: false,          // next digit starts a new number (after "=")
       sound: load('sound', true),
-      theme: load('theme', 'auto'),
       rates: load('rates', null), // { rates, updatedAt, fetchedAt, source }
       offline: false,
       picking: -1,           // row index being replaced
     }
     if (!Array.isArray(state.rows) || state.rows.length !== 5) state.rows = DEFAULT_ROWS.slice()
+    if (!(state.active >= 0 && state.active < 5)) state.active = 4
 
     // ---------- Number formatting ----------
     const NBSP = '\u00a0'
@@ -884,7 +905,7 @@
     const els = {
       app: $('app'), rows: $('rows'), status: $('status'), refreshBtn: $('refreshBtn'),
       soundBtn: $('soundBtn'), keypad: $('keypad'), picker: $('picker'), pickerList: $('pickerList'),
-      pickerSub: $('pickerSub'), search: $('search'), settings: $('settings'),
+      search: $('search'), settings: $('settings'),
     }
 
     function flagEl(code) {
@@ -911,7 +932,7 @@
     function buildRows() {
       els.rows.textContent = ''
       state.rows.forEach((code, i) => {
-        const active = i === 4
+        const active = i === state.active
         const li = document.createElement('li')
         li.className = 'row' + (active ? ' row--active' : '')
         li.dataset.code = code
@@ -923,7 +944,9 @@
         cur.dataset.i = i
         cur.setAttribute('aria-label', `${nameOf(code)}, change currency`)
         const txt = document.createElement('span')
-        txt.append(curText(code))
+        txt.className = 'row__code'
+        txt.textContent = code
+        txt.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3l3 3-3 3"/></svg>')
         cur.append(flagEl(code), txt)
 
         const amt = document.createElement(active ? 'div' : 'button')
@@ -957,7 +980,7 @@
     }
 
     function render() {
-      const input = state.rows[4]
+      const input = state.rows[state.active]
       const value = evaluate(state.expr)
       const usd = rateOf(input) ? value / rateOf(input) : NaN
       const items = els.rows.children
@@ -965,7 +988,7 @@
       state.rows.forEach((code, i) => {
         const amt = items[i].querySelector('.row__amt')
         const span = amt.firstChild
-        if (i === 4) {
+        if (i === state.active) {
           span.textContent = fmtExpr(state.expr)
           amt.setAttribute('aria-label', `${fmtExpr(state.expr).replace(/\u00a0/g, ' ')} ${code}`)
         } else {
@@ -979,32 +1002,24 @@
       save('expr', state.expr)
     }
 
-    // Move a row into the input slot (swap with the current input row), with a short slide.
+    // Make a row the input row. Rows keep their order: only the highlight moves.
     function useRow(i) {
-      if (i === 4) return
-      const before = [...els.rows.children].map((li) => li.getBoundingClientRect().top)
+      const a = state.active
+      if (i === a) return
       const code = state.rows[i]
-      const usd = rateOf(state.rows[4]) ? evaluate(state.expr) / rateOf(state.rows[4]) : NaN
+      const usd = rateOf(state.rows[a]) ? evaluate(state.expr) / rateOf(state.rows[a]) : NaN
       const v = rateOf(code) ? usd * rateOf(code) : 0
-      const r = state.rows
-      ;[r[i], r[4]] = [r[4], r[i]]
+      state.active = i
       state.expr = toExpr(Math.abs(v) >= 1000 ? Math.round(v) : Math.round(v * 100) / 100)
       state.fresh = true
-      save('rows', r)
+      save('active', i)
       buildRows()
       render()
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      const lis = els.rows.children
-      ;[[lis[4], before[i]], [lis[i], before[4]]].forEach(([li, top]) => {
-        const dy = top - li.getBoundingClientRect().top
-        li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' })
-      })
     }
 
     // ---------- Picker ----------
     function openPicker(i) {
       state.picking = i
-      els.pickerSub.textContent = `Replaces ${state.rows[i]} in row ${i + 1}`
       els.search.value = ''
       buildPicker()
       els.app.classList.add('is-picking')
@@ -1103,10 +1118,11 @@
       if (act === 'swap') {
         const j = r.indexOf(code)
         // Keep the amount meaningful when the input row changes currency
-        if (i === 4 || j === 4) {
-          const usd = rateOf(r[4]) ? evaluate(state.expr) / rateOf(r[4]) : NaN
+        const a = state.active
+        if (i === a || j === a) {
+          const usd = rateOf(r[a]) ? evaluate(state.expr) / rateOf(r[a]) : NaN
           ;[r[i], r[j]] = [r[j], r[i]]
-          const v = rateOf(r[4]) ? usd * rateOf(r[4]) : 0
+          const v = rateOf(r[a]) ? usd * rateOf(r[a]) : 0
           state.expr = toExpr(Math.abs(v) >= 1000 ? Math.round(v) : Math.round(v * 100) / 100)
           state.fresh = true
         } else {
@@ -1151,14 +1167,6 @@
         osc.connect(g2).connect(ctx.destination)
         osc.start(t); osc.stop(t + 0.07)
       } catch {}
-    }
-
-    // ---------- Theme ----------
-    function applyTheme() {
-      const root = document.documentElement
-      if (state.theme === 'auto') root.removeAttribute('data-theme')
-      else root.setAttribute('data-theme', state.theme)
-      document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme)))
     }
 
     // ---------- Events ----------
@@ -1211,11 +1219,6 @@
     $('settingsBtn').addEventListener('click', () => els.settings.showModal())
     $('settingsClose').addEventListener('click', () => els.settings.close())
     els.settings.addEventListener('click', (e) => { if (e.target === els.settings) els.settings.close() })
-    document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
-      state.theme = b.dataset.theme
-      save('theme', state.theme)
-      applyTheme()
-    }))
 
     // Hardware keyboard on desktop
     const KEYMAP = { Enter: '=', '=': '=', Backspace: 'back', Delete: 'C', Escape: 'C', ',': '.', '.': '.', '+': '+', '-': '-', '*': '*', x: '*', '/': '/', '%': '%' }
@@ -1247,14 +1250,24 @@
     setInterval(() => { els.status.textContent = statusText() }, 30000)
 
     // ---------- Start ----------
+    // iOS home-screen app: the window is the whole screen, but 100dvh comes out
+    // short by the status bar. Use the screen height there; elsewhere keep 100dvh.
+    function fitHeight() {
+      if (!navigator.standalone) return
+      const portrait = innerHeight >= innerWidth
+      const full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height)
+      document.documentElement.style.setProperty('--app-h', Math.max(innerHeight, full) + 'px')
+    }
+    fitHeight()
     if (location.pathname === '/fxpad-89') history.replaceState(null, '', '/fxpad-89/' + location.search)
     els.picker.inert = true
     els.soundBtn.setAttribute('aria-checked', String(state.sound))
-    applyTheme()
     buildRows()
     render()
     refresh()
-    addEventListener('resize', render)
+    addEventListener('resize', () => { fitHeight(); render() })
+    // Mono digits are wider: refit the amounts once the web font is in
+    if (document.fonts) document.fonts.ready.then(render)
 
     if ('serviceWorker' in navigator) {
       addEventListener('load', () => navigator.serviceWorker.register('/fxpad-89/sw.js', { scope: '/fxpad-89/' }).catch(() => {}))
