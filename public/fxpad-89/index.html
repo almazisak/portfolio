@@ -123,6 +123,11 @@
        the page cannot scroll. No overflow: hidden on html/body: it clips the
        painting to the short window and cuts off the bottom of the keypad. */
     html.is-standalone .app { position: fixed; top: 0; left: 0; right: 0; }
+    /* ...but the document still has to be as tall as the app: iOS paints only as
+       far down as the document reaches, and the window it reports (812 of 874 px
+       on iPhone 17 Pro) leaves the bottom of the keypad unpainted. The extra
+       status-bar height is never scrolled to: see the scroll listener. */
+    html.is-standalone body { min-height: var(--app-h); }
     .app {
       position: relative;
       max-width: 440px;
