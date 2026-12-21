@@ -21,13 +21,15 @@ npm run preview  # serve the build locally
 npm run lint     # ESLint
 ```
 
-`dev` and `build` first run `scripts/fetch-notes.mjs`, which pulls project notes from
-[almazisak/portfolio-notes](https://github.com/almazisak/portfolio-notes).
-To use a local checkout instead: `NOTES_SRC=../portfolio-notes npm run dev`.
+`dev` and `build` first run `scripts/fetch-notes.mjs`, which turns the project notes in
+[`notes/`](notes/README.md) into page data. `notes/` is also an Obsidian vault and has its own
+publish script; see [`notes/README.md`](notes/README.md). Before the first commit in a new clone,
+turn on the notes check: `git config core.hooksPath .githooks`.
 
 ## Structure
 
 ```
+notes/           project notes (Obsidian vault), public worklog
 src/pages/       routes: home, /work/*, /notes/*
 src/views/       page views (home, case deck, Balaty, notes)
 src/components/  shared components (contact dialog, hero bar)

@@ -1,17 +1,13 @@
-// Pulls the public notes repo and turns it into src/lib/notes.generated.json
+// Turns the notes/ folder (the Obsidian vault) into src/lib/notes.generated.json
 // plus public/notes/<project>/assets/*. Runs before `dev` and `build`.
 //
-//   NOTES_SRC=../portfolio-notes npm run dev   use a local checkout instead of cloning
-//
-// Folders and files starting with `_` are skipped (templates, drafts).
-import { execFileSync } from 'node:child_process'
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+// Folders and files starting with `_` are skipped (templates, scripts, drafts).
+import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const REPO_URL = 'https://github.com/almazisak/portfolio-notes.git'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const notesDir = path.join(root, 'notes')
 const outJson = path.join(root, 'src/lib/notes.generated.json')
 const outAssets = path.join(root, 'public/notes')
 
@@ -28,13 +24,6 @@ function parseFrontmatter(text) {
     data[m[1]] = m[2].replace(/\s+#.*$/, '').replace(/^(['"])(.*)\1$/, '$2').trim()
   }
   return { data, body: match[2].trim() }
-}
-
-async function readSource() {
-  if (process.env.NOTES_SRC) return { dir: path.resolve(root, process.env.NOTES_SRC), cleanup: async () => {} }
-  const dir = await mkdtemp(path.join(tmpdir(), 'notes-'))
-  execFileSync('git', ['clone', '--depth', '1', '--quiet', REPO_URL, dir], { stdio: 'inherit' })
-  return { dir, cleanup: () => rm(dir, { recursive: true, force: true }) }
 }
 
 async function build(dir) {
@@ -91,20 +80,4 @@ async function build(dir) {
   console.log(`notes: ${projects.length} project(s), ${projects.reduce((n, p) => n + p.entries.length, 0)} note(s)`)
 }
 
-let source
-try {
-  source = await readSource()
-  await build(source.dir)
-} catch (error) {
-  // On Vercel a missing source must fail the deploy; locally keep working offline.
-  if (process.env.VERCEL) throw error
-  if (await exists(outJson)) {
-    console.warn(`notes: could not fetch (${error.message}); keeping the previous ${path.relative(root, outJson)}`)
-  } else {
-    await mkdir(path.dirname(outJson), { recursive: true })
-    await writeFile(outJson, JSON.stringify({ projects: [] }) + '\n')
-    console.warn(`notes: could not fetch (${error.message}); wrote an empty list`)
-  }
-} finally {
-  await source?.cleanup()
-}
+await build(notesDir)
