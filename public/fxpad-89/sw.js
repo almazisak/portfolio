@@ -9,6 +9,7 @@ const SHELL = [
   '/fxpad-89/fonts/dm-mono-400.woff2',
   '/fxpad-89/fonts/dm-mono-500.woff2',
   '/fxpad-89/icons/icon-192.png',
+  '/fxpad-89/nameplate-n1.svg',
   '/fxpad-89/flags/european_union.svg',
   '/fxpad-89/flags/kg.svg',
   '/fxpad-89/flags/ru.svg',
