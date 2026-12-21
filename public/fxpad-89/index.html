@@ -122,12 +122,11 @@
     :focus-visible { outline: 2px solid var(--scr-caret); outline-offset: 2px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    /* Home-screen app: the app is taller than the reported window (see fitHeight),
-       so the page would scroll by the status bar height and iOS would dim the
-       header with its scroll-edge effect. A fixed app adds no scroll height, so
-       the page cannot scroll. No overflow: hidden on html/body: it clips the
-       painting to the short window and cuts off the bottom of the keypad. */
-    html.is-standalone .app { position: fixed; top: 0; left: 0; right: 0; }
+    /* Home-screen app: the app is taller than the reported window (see fitHeight).
+       It stays in normal flow: iOS clips both position: fixed and overflow: hidden
+       on html/body to that short window, which cuts off the bottom of the keypad.
+       Page scrolling (and the scroll-edge dimming of the header) is stopped in the
+       script instead: touch moves outside scrollable lists are cancelled. */
     .app {
       position: relative;
       max-width: 440px;
@@ -1409,8 +1408,17 @@
       document.documentElement.style.setProperty('--app-h', Math.max(innerHeight, full) + 'px')
     }
     fitHeight()
-    // Safety net: if the page ever scrolls in the home-screen app (e.g. on focus), put it back
+    // Home-screen app: the page is taller than the window by the status bar, so stop
+    // page scrolling. A touch move may only scroll a list that can scroll itself.
     if (navigator.standalone) {
+      document.addEventListener('touchmove', (e) => {
+        for (let el = e.target; el && el !== document.body; el = el.parentElement) {
+          const oy = getComputedStyle(el).overflowY
+          if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight) return
+        }
+        e.preventDefault()
+      }, { passive: false })
+      // Safety net: if the page still scrolls (e.g. on focus), put it back
       addEventListener('scroll', () => { if (scrollY) scrollTo(0, 0) }, { passive: true })
     }
     // Desktop device: zoom it to fit the window (402 × 874 device px + the hint below)
