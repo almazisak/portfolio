@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>FXPAD-89 · Currency converter</title>
   <meta name="description" content="A free, offline-first currency converter with a physical-feeling keypad. No ads, no tracking.">
+  <meta name="theme-color" content="#e2dbcd" media="(min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine)">
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -568,6 +569,156 @@
       .row__amt { font-size: 28px; }
     }
 
+    /* ---------- Desktop: the FXPAD-89 device ----------
+       On a desktop browser the converter is drawn as the physical device: the
+       FXPAD-89 housing from Figma "Almaz FXPAD-89" (page Split · r10), stretched
+       to phone proportions (402 × 874, iPhone Pro) so the screen and the keypad
+       keep the same layout as on the phone. Assembly as in the side view: lower
+       housing, a black acrylic lens over the screen, and the numpad slab as a
+       separate part that sits above the lens. Sizes are device pixels; the
+       script zooms the whole device to fit the window (--dz). */
+    .screen { display: contents; }
+    .device-led, .device-plate, .device-print, .device-hint { display: none; }
+
+    @media (min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) {
+      html { height: auto; background: var(--sheet-bottom); }
+      body {
+        height: auto;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 32px 0;
+        background: radial-gradient(90% 70% at 50% 38%, var(--sheet-top), var(--sheet-bottom));
+      }
+      .app {
+        zoom: var(--dz, 1);
+        flex: none;
+        width: 402px;
+        height: 874px;
+        max-width: none;
+        margin: 0;
+        overflow: hidden;
+        border-radius: 62px;
+        background: linear-gradient(#d6cebe, #c4bba9);
+        box-shadow:
+          inset 0 1.5px 1px rgb(255 255 255 / 60%),
+          0 2px 3px rgb(0 0 0 / 12%),
+          0 18px 36px rgb(0 0 0 / 18%);
+      }
+      /* Cover lens: black acrylic over the screen, and its reflection on top of it */
+      .app::before, .app::after {
+        content: '';
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        width: 386px;
+        height: 452px;
+        border-radius: 55px 55px 0 0;
+        pointer-events: none;
+      }
+      .app::before {
+        background: #050505;
+        box-shadow: inset 0 1px 2px rgb(0 0 0 / 80%), 0 -1px 0 rgb(255 255 255 / 50%);
+      }
+      .app::after {
+        z-index: 4;
+        background: linear-gradient(rgb(255 255 255 / 13%), rgb(255 255 255 / 4%) 42%, transparent 43%);
+      }
+      .device-led {
+        display: block;
+        position: absolute;
+        top: 22px;
+        left: 198px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #7be36a;
+        box-shadow: 0 0 6px rgb(123 227 106 / 80%);
+        z-index: 3;
+      }
+
+      /* Screen under the lens: the phone layout, 362 px wide */
+      .screen {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 40px;
+        left: 20px;
+        width: 362px;
+        height: 388px;
+        overflow: hidden;
+        background: var(--scr-bg);
+        z-index: 2;
+      }
+      .bar { padding: 6px 8px; }
+      .row__cur { padding-left: 10px; }
+      .row__amt, .row--active .row__amt { padding-right: 10px; }
+
+      /* Currency picker: covers the screen only, the numpad slab stays */
+      .picker__bar { padding: 6px 8px 10px; }
+      .picker__list { padding-bottom: 88px; }
+      .search { padding: 12px 10px 12px; }
+      .app.is-picking .sheet { transform: none; }
+      /* The device is zoomed to a fractional size: overlap the mask tiles more so no seam shows */
+      .search label::before, .search label::after {
+        -webkit-mask-size: var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), 100% calc(100% - 2 * var(--r) + 6px), calc(100% - 2 * var(--r) + 6px) 100%;
+        mask-size: var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), 100% calc(100% - 2 * var(--r) + 6px), calc(100% - 2 * var(--r) + 6px) 100%;
+      }
+
+      /* Numpad slab: a separate part above the lens, same keys as on the phone */
+      .sheet {
+        position: absolute;
+        top: 440px;
+        left: 0;
+        width: 402px;
+        height: 434px;
+        margin: 0;
+        padding: 56px 20px 0;
+        border-radius: 28px 28px 62px 62px;
+        box-shadow:
+          inset 0 2px 1px var(--sheet-rim),
+          0 -1px 2px rgb(0 0 0 / 25%),
+          0 -3px 10px rgb(0 0 0 / 55%),
+          0 2px 2px rgb(0 0 0 / 12%);
+        z-index: 5;
+      }
+      .device-plate {
+        display: block;
+        position: absolute;
+        top: 16px;
+        left: 22px;
+        width: 108px;
+        height: 30px;
+      }
+      /* Fixed sizes: the device does not follow the window height like the phone layout */
+      :root { --key-h: 58px; --key-gap-y: 10px; }
+      .row__amt { font-size: 32px; }
+      .device-print {
+        display: block;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 404px;
+        margin: 0;
+        text-align: center;
+        font-size: 7.5px;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        color: var(--sheet-label);
+      }
+
+      .device-hint {
+        display: block;
+        margin: 0;
+        font-size: 13px;
+        color: var(--sheet-label);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
     }
@@ -576,19 +727,41 @@
 <body>
   <div class="tint" aria-hidden="true"></div>
   <div class="app" id="app">
-    <header class="bar">
-      <button class="round-btn" id="settingsBtn" type="button" aria-label="Settings" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-      </button>
-      <p class="bar__status" id="status" aria-live="polite">Loading rates…</p>
-      <button class="round-btn" id="refreshBtn" type="button" aria-label="Refresh rates">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg>
-      </button>
-    </header>
+    <span class="device-led" aria-hidden="true"></span>
+    <div class="screen">
+      <header class="bar">
+        <button class="round-btn" id="settingsBtn" type="button" aria-label="Settings" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <p class="bar__status" id="status" aria-live="polite">Loading rates…</p>
+        <button class="round-btn" id="refreshBtn" type="button" aria-label="Refresh rates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg>
+        </button>
+      </header>
 
-    <ul class="rows" id="rows" aria-label="Currencies"></ul>
+      <ul class="rows" id="rows" aria-label="Currencies"></ul>
+
+      <section class="picker" id="picker" aria-labelledby="pickerTitle" aria-hidden="true">
+        <div class="picker__bar">
+          <button class="round-btn" id="pickerBack" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <h1 class="picker__title" id="pickerTitle">Choose currency</h1>
+          <span></span>
+        </div>
+        <div class="picker__list" id="pickerList"></div>
+        <div class="search">
+          <label>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <span class="sr-only">Search</span>
+            <input id="search" type="search" placeholder="Search by code, currency or country" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+          </label>
+        </div>
+      </section>
+    </div>
 
     <section class="sheet" id="sheet" aria-label="Keypad">
+      <img class="device-plate" src="/fxpad-89/nameplate-n1.svg" width="94" height="26" alt="" aria-hidden="true">
       <div class="keypad" id="keypad">
         <button class="key key--clear" data-k="C" type="button" aria-label="Clear"><span class="key__cap"><span>C</span></span></button>
         <button class="key key--fn" data-k="back" type="button" aria-label="Delete"><span class="key__cap"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8.5 2H23a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 23 18H8.5L1.5 10z"/><path d="M12.5 6.5l7 7m0-7l-7 7"/></svg></span></button>
@@ -610,26 +783,10 @@
         <button class="key key--num" data-k="." type="button" aria-label="Decimal comma"><span class="key__cap"><span>,</span></span></button>
         <button class="key key--eq" data-k="=" type="button" aria-label="Equals"><span class="key__cap"><span>=</span></span></button>
       </div>
-    </section>
-
-    <section class="picker" id="picker" aria-labelledby="pickerTitle" aria-hidden="true">
-      <div class="picker__bar">
-        <button class="round-btn" id="pickerBack" type="button" aria-label="Back">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        </button>
-        <h1 class="picker__title" id="pickerTitle">Choose currency</h1>
-        <span></span>
-      </div>
-      <div class="picker__list" id="pickerList"></div>
-      <div class="search">
-        <label>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <span class="sr-only">Search</span>
-          <input id="search" type="search" placeholder="Search by code, currency or country" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-        </label>
-      </div>
+      <p class="device-print" aria-hidden="true">Currency converter · ESP32-S3</p>
     </section>
   </div>
+  <p class="device-hint">Your keyboard works too: digits, + − * /, Enter, Backspace, Esc.</p>
 
   <dialog class="dialog" id="settings" aria-labelledby="settingsTitle">
     <div class="dialog__body">
@@ -973,7 +1130,8 @@
       el.style.fontSize = ''
       const box = el.parentElement
       let size = base
-      while (el.scrollWidth > box.clientWidth - 28 && size > 18) {
+      const min = Math.round(base * .56)
+      while (el.scrollWidth > box.clientWidth - 28 && size > min) {
         size -= 2
         el.style.fontSize = size + 'px'
       }
@@ -1029,7 +1187,8 @@
       els.rows.inert = true
       history.pushState({ picker: true }, '')
       els.pickerList.scrollTop = 0
-      setTimeout(() => $('pickerBack').focus(), 50)
+      // Desktop device: a hardware keyboard is there, so search right away
+      setTimeout(() => (deviceMode.matches ? els.search : $('pickerBack')).focus(), 50)
     }
     function closePicker(fromHistory) {
       if (state.picking < 0) return
@@ -1259,13 +1418,20 @@
       document.documentElement.style.setProperty('--app-h', Math.max(innerHeight, full) + 'px')
     }
     fitHeight()
+    // Desktop device: zoom it to fit the window (402 × 874 device px + the hint below)
+    const deviceMode = matchMedia('(min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine)')
+    function fitDevice() {
+      const dz = deviceMode.matches ? Math.min((innerHeight - 110) / 874, (innerWidth - 64) / 402, 1.2) : 1
+      document.documentElement.style.setProperty('--dz', dz.toFixed(3))
+    }
+    fitDevice()
     if (location.pathname === '/fxpad-89') history.replaceState(null, '', '/fxpad-89/' + location.search)
     els.picker.inert = true
     els.soundBtn.setAttribute('aria-checked', String(state.sound))
     buildRows()
     render()
     refresh()
-    addEventListener('resize', () => { fitHeight(); render() })
+    addEventListener('resize', () => { fitHeight(); fitDevice(); render() })
     // Mono digits are wider: refit the amounts once the web font is in
     if (document.fonts) document.fonts.ready.then(render)
 
