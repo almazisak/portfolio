@@ -5,9 +5,9 @@ const VERSION = 'fxpad89-v6'
 const SHELL = [
   '/fxpad-89/',
   '/fxpad-89/manifest.webmanifest',
-  '/fxpad-89/fonts/dm-sans-wght.woff2',
-  '/fxpad-89/fonts/dm-mono-400.woff2',
-  '/fxpad-89/fonts/dm-mono-500.woff2',
+  '/fxpad-89/fonts/geist-wght.woff2',
+  '/fxpad-89/fonts/geist-mono-wght.woff2',
+  '/fxpad-89/logo-t2.png',
   '/fxpad-89/icons/icon-192.png',
   '/fxpad-89/nameplate-n1.svg',
   '/fxpad-89/flags/european_union.svg',

@@ -19,8 +19,8 @@
   <link rel="manifest" href="/fxpad-89/manifest.webmanifest">
   <link rel="icon" href="/fxpad-89/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/fxpad-89/icons/apple-touch-icon.png">
-  <link rel="preload" href="/fxpad-89/fonts/dm-sans-wght.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fxpad-89/fonts/dm-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fxpad-89/fonts/geist-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fxpad-89/fonts/geist-mono-wght.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     /*
       FXPAD-89 web converter. Standalone app with its own palette, taken from the
@@ -28,23 +28,17 @@
       portfolio's token system on purpose: the same screen ships on the device.
     */
     @font-face {
-      /* DM Sans (SIL OFL 1.1), variable weight, latin subset from @fontsource-variable/dm-sans: all UI text */
-      font-family: 'DM Sans';
-      src: url('/fxpad-89/fonts/dm-sans-wght.woff2') format('woff2');
-      font-weight: 100 1000;
-      font-display: swap;
-    }
-    /* DM Mono (SIL OFL 1.1), latin subset from @fontsource/dm-mono: amounts only */
-    @font-face {
-      font-family: 'DM Mono';
-      src: url('/fxpad-89/fonts/dm-mono-400.woff2') format('woff2');
-      font-weight: 400;
+      /* Geist (SIL OFL 1.1), variable weight, latin subset from @fontsource-variable/geist: all UI text */
+      font-family: 'Geist';
+      src: url('/fxpad-89/fonts/geist-wght.woff2') format('woff2');
+      font-weight: 100 900;
       font-display: swap;
     }
     @font-face {
-      font-family: 'DM Mono';
-      src: url('/fxpad-89/fonts/dm-mono-500.woff2') format('woff2');
-      font-weight: 500;
+      /* Geist Mono (SIL OFL 1.1), variable weight, latin subset from @fontsource-variable/geist-mono: amounts only */
+      font-family: 'Geist Mono';
+      src: url('/fxpad-89/fonts/geist-mono-wght.woff2') format('woff2');
+      font-weight: 100 900;
       font-display: swap;
     }
 
@@ -56,7 +50,8 @@
       --scr-text-2: #8e8e93;
       --scr-amount: #c7c7cc;
       --scr-divider: rgb(255 255 255 / 10%);
-      --scr-band: rgb(255 255 255 / 10%);
+      --scr-band-top: rgb(255 255 255 / 10%);
+      --scr-band-bottom: rgb(255 255 255 / 4%);
       --scr-hover: rgb(255 255 255 / 8%);
       --scr-caret: #ff9f0a; /* accent: focus rings, links, checkmarks */
 
@@ -81,8 +76,8 @@
       --key-h: clamp(48px, calc((var(--app-h) - 516px) / 5.3), 72px);
       --key-gap-y: 10px;
       --row-h: 68px;
-      --font-ui: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
-      --font-num: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      --font-ui: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+      --font-num: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
       --ease: cubic-bezier(.2, .8, .2, 1);
     }
 
@@ -143,11 +138,11 @@
 
     /* ---------- Header ---------- */
     .bar {
-      display: grid;
-      grid-template-columns: 40px 1fr 40px;
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 6px;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px;
       flex: none;
     }
     .round-btn {
@@ -163,17 +158,74 @@
     /* 44 px hit area around the 40 px button */
     .round-btn::after { content: ''; position: absolute; inset: -2px; }
     .round-btn svg { width: 20px; height: 20px; }
-    .round-btn[aria-busy="true"] svg { animation: spin .8s linear infinite; }
+    .refresh-btn[aria-busy="true"] svg { animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .bar__status {
-      margin: 0;
-      text-align: center;
-      font-size: 14px;
+    /* Logo: the app icon and the name, opens the settings */
+    .logo-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 40px;
+      padding: 0 8px 0 4px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex: none;
+    }
+    .logo-btn__icon {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      flex: none;
+      border-radius: 7.2px;
+      overflow: hidden;
+    }
+    .logo-btn__icon img { display: block; width: 32px; height: 32px; }
+    .logo-btn__icon::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgb(255 255 255 / 14%);
+      border-radius: inherit;
+    }
+    .logo-btn__text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+    .logo-btn__name { line-height: 20px; }
+    .logo-btn__by {
+      font-size: 10px;
+      font-weight: 400;
+      line-height: 10px;
+      letter-spacing: .15em;
+      color: var(--scr-text-2);
+    }
+    @media (hover: hover) {
+      .logo-btn:hover { background: var(--scr-hover); }
+    }
+    /* Refresh: a pill with the age of the rates and the refresh icon */
+    .refresh-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 20px;
+      background: var(--scr-btn);
+      color: var(--scr-text);
+    }
+    /* 44 px hit area around the 32 px pill */
+    .refresh-btn::after { content: ''; position: absolute; inset: -6px 0; }
+    .refresh-btn__status {
+      min-width: 0;
+      font-family: var(--font-num);
+      font-size: 12px;
       color: var(--scr-text-2);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .refresh-btn svg { width: 16px; height: 16px; flex: none; }
 
     /* ---------- Currency rows ---------- */
     .rows {
@@ -204,7 +256,11 @@
       background: var(--scr-divider);
       pointer-events: none;
     }
-    .row--active { background: var(--scr-band); }
+    /* Input row: a rounded band that fades out towards the keypad */
+    .row--active {
+      background: linear-gradient(var(--scr-band-top) 30%, var(--scr-band-bottom) 90%);
+      border-radius: 28px;
+    }
     .row--active::after { display: none; }
     .row:has(+ .row--active)::after { display: none; }
     /* No line on the last row: it would clash with the sheet's rounded top */
@@ -238,7 +294,7 @@
     /* Rows show the code only (the name stays in the aria-label); the chevron
        marks the code as a currency picker */
     .row__code { display: flex; align-items: center; gap: 4px; font-size: 17px; font-weight: 600; }
-    .row__code svg { width: 12px; height: 12px; color: var(--scr-text-2); flex: none; }
+    .row__code svg { width: 16px; height: 16px; color: var(--scr-text-2); flex: none; }
     .cur__name { display: block; font-size: 13px; line-height: 1.3; color: var(--scr-text-2); margin-top: 1px; white-space: nowrap; }
 
     .row__amt {
@@ -392,6 +448,8 @@
         linear-gradient(var(--cap-top), var(--cap-bottom));
     }
     .key__cap svg { width: 26px; height: 20px; position: relative; }
+    /* Operator glyphs (% ÷ × − + =): 24 px icons from Figma instead of font characters */
+    .key__cap .key__ic { width: 24px; height: 24px; }
     .key__cap > span { position: relative; }
     .key.is-down .key__cap, .key:active .key__cap {
       transform: translateY(1.5px);
@@ -495,9 +553,9 @@
       isolation: isolate;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       height: 56px;
-      padding: 0 18px;
+      padding: 0 16px;
       color: var(--scr-text-2);
     }
     .search label::before, .search label::after {
@@ -519,7 +577,7 @@
     /* Focus ring: the same shape 2px larger, lit only while the field has focus */
     .search label::after { --r: 26px; inset: -2px; z-index: -2; }
     .search label:focus-within::after { background: var(--scr-caret); }
-    .search svg { width: 22px; height: 22px; flex: none; }
+    .search svg { width: 24px; height: 24px; flex: none; }
     .search input {
       flex: 1;
       min-width: 0;
@@ -528,7 +586,7 @@
       background: none;
       color: var(--scr-text);
       font: inherit;
-      font-size: 17px; /* 16+ keeps iOS from zooming in on focus */
+      font-size: 16px; /* 16+ keeps iOS from zooming in on focus */
       outline: none;
       user-select: text;
       -webkit-user-select: text;
@@ -728,12 +786,16 @@
     <span class="device-led" aria-hidden="true"></span>
     <div class="screen">
       <header class="bar">
-        <button class="round-btn" id="settingsBtn" type="button" aria-label="Settings" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <button class="logo-btn" id="settingsBtn" type="button" aria-label="fxPad-89 settings" aria-haspopup="dialog">
+          <span class="logo-btn__icon"><img src="/fxpad-89/logo-t2.png" width="32" height="32" alt=""></span>
+          <span class="logo-btn__text">
+            <span class="logo-btn__name">fxPad-89</span>
+            <span class="logo-btn__by">almaz.design</span>
+          </span>
         </button>
-        <p class="bar__status" id="status" aria-live="polite">Loading rates…</p>
-        <button class="round-btn" id="refreshBtn" type="button" aria-label="Refresh rates">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg>
+        <button class="refresh-btn" id="refreshBtn" type="button" aria-label="Refresh rates">
+          <span class="refresh-btn__status" id="status" aria-hidden="true">Loading…</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.3333 7.33333C13.3324 6.09949 12.9036 4.90415 12.1202 3.95097C11.3367 2.99779 10.247 2.34574 9.03667 2.10592C7.82636 1.86609 6.57034 2.05332 5.48259 2.63571C4.39485 3.2181 3.54268 4.15962 3.07128 5.29986C2.59987 6.44009 2.53839 7.70851 2.89732 8.88899C3.25624 10.0695 4.01336 11.089 5.03968 11.7738C6.066 12.4587 7.29803 12.7665 8.52586 12.6449C9.75369 12.5232 10.9014 11.9796 11.7733 11.1067"/><path d="M13.3333 2.66667V7.33333H8.66667"/></svg>
         </button>
       </header>
 
@@ -762,24 +824,24 @@
       <img class="device-plate" src="/fxpad-89/nameplate-n1.svg" width="94" height="26" alt="" aria-hidden="true">
       <div class="keypad" id="keypad">
         <button class="key key--clear" data-k="C" type="button" aria-label="Clear"><span class="key__cap"><span>C</span></span></button>
-        <button class="key key--fn" data-k="back" type="button" aria-label="Delete"><span class="key__cap"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8.5 2H23a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 23 18H8.5L1.5 10z"/><path d="M12.5 6.5l7 7m0-7l-7 7"/></svg></span></button>
-        <button class="key key--fn" data-k="%" type="button" aria-label="Percent"><span class="key__cap"><span>%</span></span></button>
-        <button class="key key--op" data-k="/" type="button" aria-label="Divide"><span class="key__cap"><span>÷</span></span></button>
+        <button class="key key--fn" data-k="back" type="button" aria-label="Delete"><span class="key__cap"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2.58398" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19.25 10.4375H7.25M12.2293 15.4375L7.25 10.4375L12.2293 5.4375"/></svg></span></button>
+        <button class="key key--fn" data-k="%" type="button" aria-label="Percent"><span class="key__cap"><svg class="key__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.50058 17.3617L16.4996 6.63712" stroke-width="2.58"/><path d="M6 6H6.1" stroke-width="3"/><path d="M18 18H18.1" stroke-width="3"/></svg></span></button>
+        <button class="key key--op" data-k="/" type="button" aria-label="Divide"><span class="key__cap"><svg class="key__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12H19" stroke-width="2.58"/><path d="M12 6H12.1" stroke-width="3"/><path d="M12 18H12.1" stroke-width="3"/></svg></span></button>
         <button class="key key--num" data-k="7" type="button"><span class="key__cap"><span>7</span></span></button>
         <button class="key key--num" data-k="8" type="button"><span class="key__cap"><span>8</span></span></button>
         <button class="key key--num" data-k="9" type="button"><span class="key__cap"><span>9</span></span></button>
-        <button class="key key--op" data-k="*" type="button" aria-label="Multiply"><span class="key__cap"><span>×</span></span></button>
+        <button class="key key--op" data-k="*" type="button" aria-label="Multiply"><span class="key__cap"><svg class="key__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.05025 7.05025L16.9497 16.9497M7.05025 16.9497L16.9497 7.05025" stroke-width="2.58"/></svg></span></button>
         <button class="key key--num" data-k="4" type="button"><span class="key__cap"><span>4</span></span></button>
         <button class="key key--num" data-k="5" type="button"><span class="key__cap"><span>5</span></span></button>
         <button class="key key--num" data-k="6" type="button"><span class="key__cap"><span>6</span></span></button>
-        <button class="key key--op" data-k="-" type="button" aria-label="Minus"><span class="key__cap"><span>−</span></span></button>
+        <button class="key key--op" data-k="-" type="button" aria-label="Minus"><span class="key__cap"><svg class="key__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12H19" stroke-width="2.58"/></svg></span></button>
         <button class="key key--num" data-k="1" type="button"><span class="key__cap"><span>1</span></span></button>
         <button class="key key--num" data-k="2" type="button"><span class="key__cap"><span>2</span></span></button>
         <button class="key key--num" data-k="3" type="button"><span class="key__cap"><span>3</span></span></button>
-        <button class="key key--op" data-k="+" type="button" aria-label="Plus"><span class="key__cap"><span>+</span></span></button>
+        <button class="key key--op" data-k="+" type="button" aria-label="Plus"><span class="key__cap"><svg class="key__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5V19M5 12H19" stroke-width="2.58"/></svg></span></button>
         <button class="key key--num key--wide" data-k="0" type="button"><span class="key__cap"><span>0</span></span></button>
         <button class="key key--num" data-k="." type="button" aria-label="Decimal comma"><span class="key__cap"><span>,</span></span></button>
-        <button class="key key--eq" data-k="=" type="button" aria-label="Equals"><span class="key__cap"><span>=</span></span></button>
+        <button class="key key--eq" data-k="=" type="button" aria-label="Equals"><span class="key__cap"><svg class="key__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8H19" stroke-width="2.58"/><path d="M5 16H19" stroke-width="2.58"/></svg></span></button>
       </div>
       <p class="device-print" aria-hidden="true">Currency converter · ESP32-S3</p>
     </section>
@@ -1047,12 +1109,21 @@
       if (min < 1) return 'just now'
       if (min < 60) return `${min} min ago`
       const h = Math.round(min / 60)
-      if (h < 24) return `${h} h ago`
+      if (h < 24) return `${h}h ago`
       return 'on ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
     }
+    // Short text for the pill, full sentence for screen readers
     function statusText() {
-      if (!state.rates) return loading ? 'Loading rates…' : 'No rates yet · check connection'
-      return (state.offline ? 'Offline · updated ' : 'Updated ') + ago(state.rates.updatedAt)
+      if (!state.rates) return loading ? 'Loading…' : 'No rates'
+      return (state.offline ? 'Offline · ' : '') + ago(state.rates.updatedAt)
+    }
+    function statusLabel() {
+      if (!state.rates) return loading ? 'Loading rates' : 'No rates yet, check connection. Refresh rates'
+      return `${state.offline ? 'Offline, rates' : 'Rates'} updated ${ago(state.rates.updatedAt)}. Refresh rates`
+    }
+    function showStatus() {
+      els.status.textContent = statusText()
+      els.refreshBtn.setAttribute('aria-label', statusLabel())
     }
 
     // ---------- Rendering ----------
@@ -1101,7 +1172,7 @@
         const txt = document.createElement('span')
         txt.className = 'row__code'
         txt.textContent = code
-        txt.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3l3 3-3 3"/></svg>')
+        txt.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>')
         cur.append(flagEl(code), txt)
 
         const amt = document.createElement(active ? 'div' : 'button')
@@ -1150,7 +1221,7 @@
         }
         fit(span, base)
       })
-      els.status.textContent = statusText()
+      showStatus()
       save('expr', state.expr)
     }
 
@@ -1400,7 +1471,7 @@
     })
     window.addEventListener('online', refresh)
     window.addEventListener('offline', () => { state.offline = true; render() })
-    setInterval(() => { els.status.textContent = statusText() }, 30000)
+    setInterval(showStatus, 30000)
 
     // ---------- Start ----------
     // iOS home-screen app: the window is the whole screen, but 100dvh comes out
