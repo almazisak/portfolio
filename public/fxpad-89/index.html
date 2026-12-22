@@ -82,11 +82,13 @@
       --ease-zoom: cubic-bezier(.5, 0, .1, 1); /* settings: the camera pulls back from the screen */
 
       /* Settings screen (phone): the table the device lies on */
-      --set-card: rgb(255 255 255 / 60%);
-      --set-card-hover: rgb(255 255 255 / 80%);
-      --set-card-off: rgb(255 255 255 / 30%);
+      --set-card: rgb(255 255 255 / 60%);    /* pressed nameplate row */
       --set-text-2: rgb(28 27 25 / 72%);
-      --set-text-off: rgb(28 27 25 / 66%);
+      --set-line: rgb(28 27 25 / 12%);       /* nameplate row dividers */
+      --set-plate-line: rgb(28 27 25 / 30%); /* nameplate outline */
+      --set-led: #2c9e3f;
+      --set-led-glow: rgb(72 240 139 / 70%);
+      --set-led-off: rgb(28 27 25 / 22%);
     }
 
     * { box-sizing: border-box; }
@@ -641,16 +643,17 @@
     /* The phone device wrapper and its settings screen (below) are phone-only:
        on the desktop the wrapper adds no box and the extra parts are gone */
     .device { display: contents; }
-    .device__body, .device__lens, .device__gloss, .device__back, .settings { display: none; }
+    .device__gloss, .device__back, .settings { display: none; }
 
     /* ---------- Phone: settings as a second state of the same screen ----------
        Figma "Almaz FXPAD-89", page "Settings · zoom-out · r14", variant E · Crop.
-       The converter is the screen of the FXPAD-89 device; the device is just
-       larger than the window. Device px: screen at (20, 28), so the device is
-       the window plus 20 on the sides, 28 on top and 24 below. Settings: the
-       camera pulls back, the device scales to (W − 46) / (W + 40) with 23 px
-       margins and moves up, the slab widens to the full device, and the
-       settings ride in from below. Positions come from layoutSettings(). */
+       The converter is the FXPAD-89 device itself, seen up close: a solid
+       object, black glass on top and the numpad slab below, both the full
+       width of the device, with no housing around them. Settings: the camera
+       pulls back, the device scales to (W − 46) / W with 23 px margins, moves
+       up and shows its rounded corners; nothing on it moves or changes size.
+       The settings ride in from below. Positions come from layoutSettings().
+       Settings blocks: "Settings layout · 4 Keys + 5 Nameplate". */
     @media not all and (min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) {
       /* overflow: clip, not hidden: a hidden box can still be scrolled by
          focus, which would shift the whole screen */
@@ -659,63 +662,41 @@
         background: radial-gradient(90% 70% at 50% 38%, var(--sheet-top), var(--sheet-bottom));
       }
       body:has(.app.is-settings) { background: var(--sheet-bottom); }
+      /* The device is the window. Its corners round off as it moves away; the
+         clip keeps the glass and the slab inside one outline. */
       .device {
         position: absolute;
         z-index: 0;
-        top: -28px;
-        left: -20px;
-        width: calc(100% + 40px);
-        height: calc(100% + 52px);
-        padding: 28px 20px 24px;
+        inset: 0;
         display: flex;
         flex-direction: column;
+        overflow: clip;
+        border-radius: 0;
+        box-shadow: 0 0 0 rgb(0 0 0 / 0%), 0 0 0 rgb(0 0 0 / 0%);
         transform-origin: 0 0;
-        transition: transform .45s var(--ease);
+        transition: transform .45s var(--ease), border-radius .45s var(--ease), box-shadow .45s var(--ease);
       }
       .app.is-settings .device {
+        border-radius: 48px;
+        box-shadow: 0 2px 3px rgb(0 0 0 / 12%), 0 18px 36px rgb(0 0 0 / 18%);
         transform: translate(var(--set-x), var(--set-y)) scale(var(--set-s));
-        transition: transform .6s var(--ease-zoom);
+        transition: transform .6s var(--ease-zoom), border-radius .6s var(--ease-zoom), box-shadow .6s var(--ease-zoom);
       }
-      /* Housing and lens: the same parts as on the desktop device, sized to
-         this window. In the converter they lie outside the window or under
-         the screen, so the converter looks exactly as before. */
-      .device__body, .device__lens, .device__gloss { display: block; position: absolute; pointer-events: none; }
-      .device__body {
-        z-index: -1;
-        inset: 0;
-        border-radius: 66px;
-        background: linear-gradient(#d6cebe, #c4bba9);
-        box-shadow:
-          inset 0 1.5px 1px rgb(255 255 255 / 60%),
-          0 2px 3px rgb(0 0 0 / 12%),
-          0 18px 36px rgb(0 0 0 / 18%);
-      }
-      /* The lens ends 68 px under the slab's top (600 tall at 844): any longer
-         and its black shows past the slab's corners while they round */
-      .device__lens {
-        z-index: -1;
-        top: 8px;
-        left: 8px;
-        right: 8px;
-        bottom: calc(var(--sheet-h, 344px) - 56px);
-        border-radius: 58px 58px 0 0;
-        background: #050505;
-        box-shadow: inset 0 1px 2px rgb(0 0 0 / 80%), 0 -1px 0 rgb(255 255 255 / 50%);
-      }
+      /* Glare on the glass, seen only from a distance. It ends 40 px under the
+         slab's top, so the slab's rounded corners sit on it. */
       .device__gloss {
+        display: block;
+        position: absolute;
         z-index: 1;
-        top: 8px;
-        left: 8px;
-        right: 8px;
-        bottom: calc(var(--sheet-h, 344px) - 16px);
-        border-radius: 58px 58px 0 0;
+        inset: 0 0 calc(var(--sheet-h, 344px) - 40px);
+        pointer-events: none;
         background: linear-gradient(rgb(255 255 255 / 10%), rgb(255 255 255 / 3%) 30.6%, transparent 68.8%);
         opacity: 0;
         transition: opacity .45s var(--ease);
       }
       .app.is-settings .device__gloss { opacity: 1; transition: opacity .6s var(--ease-zoom); }
       /* The screen runs 28 px under the slab, so the slab's rounded corners
-         sit on black, as before, and it never shows a gap as the slab moves */
+         sit on black */
       .screen {
         display: flex;
         flex-direction: column;
@@ -725,54 +706,22 @@
         padding-bottom: 28px;
         overflow: hidden;
         background: var(--scr-bg);
-        border-radius: 0;
-        transition: border-radius .45s var(--ease);
       }
-      .app.is-settings .screen { border-radius: 16px; transition: border-radius .6s var(--ease-zoom); }
-      /* The picker still covers the whole window (the device's content box) */
-      .picker { inset: 28px 20px 24px; }
 
-      /* Numpad slab: its shape is a layer of its own, so it can widen to the
-         full device without stretching the keys. It runs 24 px below the
-         window to the device's bottom edge. */
+      /* Numpad slab: keeps its size and its keys in both states */
       .sheet { background: none; box-shadow: none; border-radius: 0; }
       .sheet::before {
         content: '';
         position: absolute;
         z-index: -1;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: -24px;
-        border-radius: 28px 28px 24px 24px;
-        /* The colours end where the window does, as before the slab grew */
-        background: linear-gradient(var(--sheet-top), var(--sheet-bottom) calc(100% - 24px));
+        inset: 0;
+        border-radius: 28px 28px 0 0;
+        background: linear-gradient(var(--sheet-top), var(--sheet-bottom));
         box-shadow:
           inset 0 2px 1px var(--sheet-rim),
           0 -1px 1px rgb(0 0 0 / 30%),
-          0 -4px 7px rgb(0 0 0 / 55%),
-          0 0 0 rgb(0 0 0 / 0%);
-        transition-property: top, left, right, border-radius, box-shadow;
-        transition-duration: .45s;
-        transition-timing-function: var(--ease);
+          0 -4px 7px rgb(0 0 0 / 55%);
       }
-      /* Settings: the slab drops 12 px to the screen's bottom edge and takes the
-         housing's width and corners; the keys drop 16 px */
-      .app.is-settings .sheet::before {
-        top: 12px;
-        left: -20px;
-        right: -20px;
-        border-radius: 30px 30px 66px 66px;
-        box-shadow:
-          inset 0 2px 1px var(--sheet-rim),
-          0 -1px 2px rgb(0 0 0 / 25%),
-          0 -3px 10px rgb(0 0 0 / 55%),
-          0 2px 2px rgb(0 0 0 / 12%);
-        transition-duration: .6s;
-        transition-timing-function: var(--ease-zoom);
-      }
-      .keypad { transition: transform .45s var(--ease); }
-      .app.is-settings .keypad { transform: translateY(16px); transition: transform .6s var(--ease-zoom); }
 
       /* Back to the converter: a tap or a swipe down anywhere on the device */
       .app.is-settings .device__back {
@@ -780,7 +729,7 @@
         position: absolute;
         z-index: 4;
         inset: 0;
-        border-radius: 66px;
+        border-radius: 48px;
         touch-action: none;
         cursor: zoom-in;
       }
@@ -790,13 +739,14 @@
       .settings {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 20px;
         position: absolute;
         top: var(--set-top, 100%);
-        left: 23px;
-        right: 23px;
+        left: 0;
+        right: 0;
         bottom: 0;
-        padding: 28px 0 max(16px, env(safe-area-inset-bottom, 0px));
+        /* 23 px sides inside the box, so the keys' shadows are not clipped */
+        padding: 28px 23px max(16px, env(safe-area-inset-bottom, 0px));
         overflow: hidden;
         overscroll-behavior: contain;
         color: var(--ink);
@@ -816,66 +766,162 @@
       .settings :focus-visible { outline-color: var(--ink); }
       .app.is-settings .device__back:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
-      .set-row {
+      /* Keys: the same keys as on the numpad, 52 px tall, with a label under
+         each. The whole column is the button (106 × 80 tap area). */
+      .set-keys { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 13px; }
+      .set-key {
+        --key-h: 52px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        min-width: 0;
+        border-radius: 16px;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 18px;
+        text-align: center;
+        white-space: nowrap;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
+      }
+      .set-key .key { display: block; }
+      .set-key .key__cap svg { width: 18px; height: 18px; }
+      /* Press without repaints. A numpad key swaps its drop-shadow filter on a
+         press; here that left a stale edge of the larger shadow in iOS Safari
+         when the key popped back up. So the cap keeps a fixed filter (the two
+         tight shadows) and the soft 7 px shadow is a blurred layer of its own:
+         a press only moves the cap and moves and fades that layer. */
+      .set-key .key__cap {
+        filter:
+          drop-shadow(0 2px 2px rgb(43 32 19 / 14%))
+          drop-shadow(0 1px .5px rgb(43 32 19 / 28%));
+        z-index: 2;
+        will-change: transform;
+        transition: transform .06s;
+      }
+      /* Above the well (.key::after), under the cap */
+      .set-key__shadow {
+        position: absolute;
+        z-index: 1;
+        inset: 2.5px;
+        filter: blur(3.5px);
+        transform: translateY(7px);
+        will-change: transform, opacity;
+        transition: transform .06s, opacity .06s;
+        pointer-events: none;
+      }
+      .set-key__shadow > span {
+        --mh: calc(var(--key-h) - 5px);
+        position: absolute;
+        inset: 0;
+        background: rgb(43 32 19 / 16%);
+        -webkit-mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
+        mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
+        -webkit-mask-size: auto 100%, auto 100%, calc(100% - var(--mh) * 1.24 + 2px) 100%;
+        mask-size: auto 100%, auto 100%, calc(100% - var(--mh) * 1.24 + 2px) 100%;
+        -webkit-mask-position: left center, right center, center;
+        mask-position: left center, right center, center;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+      }
+      /* Down: pressed, or Key clicks latched on (a latching push button: it
+         stays down with the LED lit; a press pushes it a little further, the
+         release lets it pop back up and the LED goes out) */
+      .set-key .key.is-down .key__cap, .set-key:active .key__cap,
+      .set-key[aria-checked="true"] .key__cap { transform: translateY(1.5px); }
+      .set-key .key.is-down .set-key__shadow, .set-key:active .set-key__shadow,
+      .set-key[aria-checked="true"] .set-key__shadow { transform: translateY(1.5px); opacity: .35; }
+      .set-key[aria-checked="true"] .key.is-down .key__cap,
+      .set-key[aria-checked="true"]:active .key__cap { transform: translateY(2.5px); }
+      .set-key[aria-checked="true"] .key.is-down .set-key__shadow,
+      .set-key[aria-checked="true"]:active .set-key__shadow { transform: translateY(2.5px); opacity: .2; }
+      /* The cap darkens a little when down, as brightness(.96) does on the
+         numpad, but as an overlay that only fades */
+      .set-key .key__cap::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: rgb(43 32 19 / 7%);
+        -webkit-mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
+        mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
+        -webkit-mask-size: auto 100%, auto 100%, calc(100% - (var(--key-h) - 5px) * 1.24 + 2px) 100%;
+        mask-size: auto 100%, auto 100%, calc(100% - (var(--key-h) - 5px) * 1.24 + 2px) 100%;
+        -webkit-mask-position: left center, right center, center;
+        mask-position: left center, right center, center;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        opacity: 0;
+        will-change: opacity;
+        transition: opacity .06s;
+      }
+      .set-key .key.is-down .key__cap::before, .set-key:active .key__cap::before,
+      .set-key[aria-checked="true"] .key__cap::before { opacity: 1; }
+      .set-key[aria-disabled="true"] { cursor: default; }
+      /* Key clicks: a green LED next to the speaker, dark when off */
+      .set-key .set-key__led {
+        position: absolute;
+        top: calc(50% - 3px);
+        left: calc(50% + 16px);
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--set-led-off);
+        transition: background .2s, box-shadow .2s;
+      }
+      [aria-checked="true"] .set-key__led { background: var(--set-led); box-shadow: 0 0 5px var(--set-led-glow); }
+      /* Label: "Clicks on" or "Clicks off" */
+      .set-key__on, [aria-checked="true"] .set-key__off { display: none; }
+      [aria-checked="true"] .set-key__on { display: inline; }
+      .key--blue { --cap-top: #5583d6; --cap-bottom: #2f5baf; --cap-hl: rgb(255 255 255 / 45%); --sheen: 28%; --cap-ink: #fff; }
+
+      /* Nameplate: the spec plate on the back of the device */
+      .set-plate {
+        --lag: 45px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border: 1px solid var(--set-plate-line);
+        border-radius: 20px;
+        overflow: hidden;
+      }
+      .set-plate li { position: relative; }
+      /* Dividers stop 16 px short of the plate's edges */
+      .set-plate li + li::before {
+        content: '';
+        position: absolute;
+        top: -1px;
+        left: 16px;
+        right: 16px;
+        height: 1px;
+        background: var(--set-line);
+      }
+      .set-plate li + li { margin-top: 1px; }
+      .set-spec {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        height: 56px;
-        padding: 0 16px 0 18px;
-        border-radius: 20px;
-        background: var(--set-card);
-        font-size: 16px;
-        font-weight: 500;
-        text-align: left;
-      }
-      .set-row .toggle { display: block; flex: none; }
-      .set-row .toggle::after { content: none; }
-      .set-actions { --lag: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-      .set-btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        height: 52px;
-        border-radius: 26px;
-        background: var(--set-card);
-        font-size: 15px;
-        font-weight: 500;
-      }
-      .set-btn svg { width: 18px; height: 18px; flex: none; }
-      /* Not wired up yet: a paler fill, the label still reads (5:1) */
-      .set-btn:disabled { background: var(--set-card-off); color: var(--set-text-off); cursor: default; }
-      .set-card {
-        --lag: 45px;
-        display: grid;
-        grid-template-columns: 44px 1fr 20px;
-        column-gap: 12px;
-        padding: 14px 16px;
-        border-radius: 20px;
-        background: var(--set-card);
+        gap: 12px;
+        height: 44px;
+        padding: 0 16px;
         color: var(--ink);
+        font-family: var(--font-num);
+        font-size: 14px;
+        line-height: 19px;
         text-decoration: none;
+        white-space: nowrap;
       }
-      .set-card__avatar { width: 44px; height: 44px; border-radius: 50%; display: block; }
-      .set-card__who { align-self: center; display: flex; flex-direction: column; padding-top: 1px; }
-      .set-card__name { font-size: 16px; font-weight: 500; line-height: 21px; }
-      .set-card__site { font-size: 14px; line-height: 18px; color: var(--set-text-2); }
-      .set-card__arrow { width: 20px; height: 20px; align-self: center; }
-      .set-card__about { grid-column: 1 / -1; margin: 10px 0 0; font-size: 14px; line-height: 20px; color: var(--set-text-2); }
-      .set-note {
-        --lag: 70px;
-        margin: 6px 0 0;
-        font-size: 13px;
-        line-height: 18px;
-        text-align: center;
-        color: var(--set-text-2);
-      }
-      .set-note a { color: inherit; text-underline-offset: 2px; border-radius: 2px; }
+      .set-spec__k { color: var(--set-text-2); font-size: 13px; line-height: 18px; }
+      .set-spec__v { display: flex; align-items: center; gap: 4px; min-width: 0; }
+      .set-spec__v svg { width: 18px; height: 18px; flex: none; }
+      a.set-spec { outline-offset: -3px; }
       @media (hover: hover) {
-        .set-row:hover, .set-card:hover { background: var(--set-card-hover); }
-        .set-note a:hover { color: var(--ink); }
+        a.set-spec:hover { background: var(--set-card); }
       }
-      .set-row:active, .set-card:active { background: var(--set-card-hover); }
+      a.set-spec:active { background: var(--set-card); }
       /* No motion: the settings hide at once too (the global rule below only
          zeroes durations, not this delay) */
       @media (prefers-reduced-motion: reduce) {
@@ -1036,8 +1082,6 @@
   <div class="tint" aria-hidden="true"></div>
   <div class="app" id="app">
     <div class="device" id="device">
-    <div class="device__body" aria-hidden="true"></div>
-    <div class="device__lens" aria-hidden="true"></div>
     <div class="screen" id="screen">
       <header class="bar">
         <button class="logo-btn" id="settingsBtn" type="button" aria-label="fxPad-89 settings" aria-controls="settings" aria-expanded="false">
@@ -1102,36 +1146,35 @@
 
     <!-- Phone settings: the second state of the screen (see layoutSettings) -->
     <section class="settings" id="settings" aria-label="Settings" tabindex="-1" inert>
-      <button class="set-row settings__block" id="soundBtn" type="button" role="switch" aria-checked="true" data-sound>
-        <span>Key clicks</span>
-        <span class="toggle" aria-hidden="true">
-          <span class="toggle__knob">
-            <svg class="ic-on" viewBox="0 0 14 12" fill="currentColor"><path d="M0 4h2.6L6 1v10L2.6 8H0z"/><path d="M8.2 3.4a3.6 3.6 0 0 1 0 5.2M10 1.6a6.2 6.2 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-            <svg class="ic-off" viewBox="0 0 14 12" fill="currentColor"><path d="M0 4h2.6L6 1v10L2.6 8H0z"/><path d="M8.5 4l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-          </span>
-        </span>
-      </button>
-      <div class="set-actions settings__block">
-        <!-- Not wired up yet: the install sheet and the bug report come later -->
-        <button class="set-btn" type="button" disabled>
-          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3V11.25M12.375 7.875L9 11.25L5.625 7.875M3.75 14.625H14.25"/></svg>
-          Install app
+      <div class="set-keys settings__block">
+        <button class="set-key" id="soundBtn" type="button" role="switch" aria-checked="true" data-sound>
+          <span class="key key--op" aria-hidden="true"><span class="set-key__shadow"><span></span></span><span class="key__cap">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7H5.4L9 4V14L5.4 11H3V7Z"/><path d="M11.5 6.8C11.803 7.081 12.045 7.421 12.21 7.8C12.375 8.178 12.46 8.587 12.46 9C12.46 9.413 12.375 9.822 12.21 10.2C12.045 10.579 11.803 10.919 11.5 11.2M13.4 5C13.932 5.521 14.355 6.144 14.644 6.831C14.932 7.517 15.081 8.255 15.081 9C15.081 9.745 14.932 10.483 14.644 11.169C14.355 11.856 13.932 12.479 13.4 13"/></svg>
+            <span class="set-key__led"></span>
+          </span></span>
+          <span>Clicks <span class="set-key__on">on</span><span class="set-key__off">off</span></span>
         </button>
-        <button class="set-btn" type="button" disabled>
-          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9V7.5C12 6.70435 11.6839 5.94129 11.1213 5.37868C10.5587 4.81607 9.79565 4.5 9 4.5C8.20435 4.5 7.44129 4.81607 6.87868 5.37868C6.31607 5.94129 6 6.70435 6 7.5V9M12 9V11.25C12 11.6562 11.9176 12.0538 11.7621 12.4207M12 9H15M11.7621 12.4207C11.6131 12.7725 11.3967 13.0959 11.1213 13.3713C10.5587 13.9339 9.79565 14.25 9 14.25M11.7621 12.4207L11.7 12.375M11.7621 12.4207L14.25 14.25M9 14.25C8.20435 14.25 7.44129 13.9339 6.87868 13.3713C6.60327 13.0959 6.38695 12.7725 6.23785 12.4207M9 14.25V8.25M6.23785 12.4207C6.08237 12.0538 6 11.6562 6 11.25V9M6.23785 12.4207L6.3 12.375M6.23785 12.4207L3.75 14.25M6 9H3M6.3 6L4.125 4.125M11.7 6L13.875 4.125"/></svg>
-          Report a bug
+        <!-- Not wired up yet: the install sheet and the bug report come later.
+             aria-disabled, not disabled: the keys still press like real keys -->
+        <button class="set-key" type="button" aria-disabled="true">
+          <span class="key key--blue" aria-hidden="true"><span class="set-key__shadow"><span></span></span><span class="key__cap">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3V11.25M12.375 7.875L9 11.25L5.625 7.875M3.75 14.625H14.25"/></svg>
+          </span></span>
+          <span>Install app</span>
+        </button>
+        <button class="set-key" type="button" aria-disabled="true">
+          <span class="key key--op" aria-hidden="true"><span class="set-key__shadow"><span></span></span><span class="key__cap">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9V7.5C12 6.70435 11.6839 5.94129 11.1213 5.37868C10.5587 4.81607 9.79565 4.5 9 4.5C8.20435 4.5 7.44129 4.81607 6.87868 5.37868C6.31607 5.94129 6 6.70435 6 7.5V9M12 9V11.25C12 11.6562 11.9176 12.0538 11.7621 12.4207M12 9H15M11.7621 12.4207C11.6131 12.7725 11.3967 13.0959 11.1213 13.3713C10.5587 13.9339 9.79565 14.25 9 14.25M11.7621 12.4207L11.7 12.375M11.7621 12.4207L14.25 14.25M9 14.25C8.20435 14.25 7.44129 13.9339 6.87868 13.3713C6.60327 13.0959 6.38695 12.7725 6.23785 12.4207M9 14.25V8.25M6.23785 12.4207C6.08237 12.0538 6 11.6562 6 11.25V9M6.23785 12.4207L6.3 12.375M6.23785 12.4207L3.75 14.25M6 9H3M6.3 6L4.125 4.125M11.7 6L13.875 4.125"/></svg>
+          </span></span>
+          <span>Report a bug</span>
         </button>
       </div>
-      <a class="set-card settings__block" href="https://almaz.design" target="_blank" rel="noopener">
-        <img class="set-card__avatar" src="/fxpad-89/img/avatar.webp" width="44" height="44" alt="">
-        <span class="set-card__who">
-          <span class="set-card__name">by Almaz Isakov</span>
-          <span class="set-card__site">almaz.design</span>
-        </span>
-        <svg class="set-card__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.83333 14.1667L14.1667 5.83333M14.1667 12.5V5.83333H7.5"/></svg>
-        <span class="set-card__about">Free, no ads, no tracking.<br>A disposable-software project.</span>
-      </a>
-      <p class="set-note settings__block">Mid-market rates, refreshed once a day.<br><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a></p>
+      <ul class="set-plate settings__block" aria-label="About">
+        <li><div class="set-spec"><span class="set-spec__k">model</span><span class="set-spec__v">fxPad-89</span></div></li>
+        <li><div class="set-spec"><span class="set-spec__k">price</span><span class="set-spec__v">free &amp; no ads</span></div></li>
+        <li><a class="set-spec" href="https://almaz.design" target="_blank" rel="noopener"><span class="set-spec__k">made by</span><span class="set-spec__v">almaz.design <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5L12.5 5.5M12.5 11V5.5H7"/></svg></span></a></li>
+        <li><a class="set-spec" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer"><span class="set-spec__k">rates by</span><span class="set-spec__v">Exchange Rate API <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5L12.5 5.5M12.5 11V5.5H7"/></svg></span></a></li>
+      </ul>
     </section>
   </div>
   <p class="device-hint">Your keyboard works too: digits, + − * /, Enter, Backspace, Esc.</p>
@@ -1663,12 +1706,13 @@
     // ---------- Settings (phone): the second state of the screen ----------
     const deviceMode = matchMedia('(min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine)')
 
-    // Geometry from Figma (390 × 844): the device scales to (W − 46) / (W + 40),
+    // Geometry from Figma (390 × 844): the device (the window) scales to (W − 46) / W,
     // so the margins are 23 at any width. Its slab top lands on y 134, which
     // keeps the input row in sight above it; on short screens the device rises
-    // so the 336 px of settings below it (28 gap + blocks) still fit above the
-    // bottom padding. If even that is not enough, the settings scroll.
-    const SET_MARGIN = 23, SET_GAP_BELOW = 336, SLAB_TOP = 134, SLAB_TOP_MIN = 24
+    // so the 310 px of settings below it (28 gap + keys 80 + 20 + nameplate
+    // 182) still fit above the bottom padding. If even that is not enough,
+    // the settings scroll.
+    const SET_MARGIN = 23, SET_GAP_BELOW = 310, SLAB_TOP = 134, SLAB_TOP_MIN = 24
     function layoutSettings() {
       if (deviceMode.matches) return
       const st = els.app.style
@@ -1676,18 +1720,18 @@
       const Dh = els.device.offsetHeight
       const sheetH = els.sheet.offsetHeight
       st.setProperty('--sheet-h', sheetH + 'px')
-      const s = (W - 2 * SET_MARGIN) / (W + 40)
-      const slabTop = els.sheet.offsetTop + 12 // device px: the slab drops 12 in settings
+      const s = (W - 2 * SET_MARGIN) / W
+      const slabTop = els.sheet.offsetTop // device px
       const pad = parseFloat(getComputedStyle(els.settings).paddingBottom) || 16
       const slabWin = Math.max(SLAB_TOP_MIN, Math.min(SLAB_TOP, H - pad - SET_GAP_BELOW - (Dh - slabTop) * s))
       const top = slabWin - slabTop * s // device top in the window
       const bottom = top + Dh * s
       st.setProperty('--set-s', s.toFixed(4))
-      st.setProperty('--set-x', (SET_MARGIN + 20) + 'px')
-      st.setProperty('--set-y', (top + 28).toFixed(2) + 'px')
+      st.setProperty('--set-x', SET_MARGIN + 'px')
+      st.setProperty('--set-y', top.toFixed(2) + 'px')
       st.setProperty('--set-top', bottom.toFixed(2) + 'px')
       // The blocks start as far below as the device's bottom edge moves
-      st.setProperty('--set-dy', (H + 24 - bottom).toFixed(2) + 'px')
+      st.setProperty('--set-dy', (H - bottom).toFixed(2) + 'px')
     }
 
     function openSettings() {
@@ -1775,6 +1819,16 @@
     })
     const up = () => els.keypad.querySelectorAll('.is-down').forEach((k) => k.classList.remove('is-down'))
     ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => els.keypad.addEventListener(t, up))
+    // Settings keys press like the numpad's. The click is heard on the way
+    // down; turning the clicks on plays one more after the switch (below).
+    els.settings.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('.set-key')
+      if (!btn) return
+      btn.querySelector('.key').classList.add('is-down')
+      click()
+    })
+    const setUp = () => els.settings.querySelectorAll('.is-down').forEach((k) => k.classList.remove('is-down'))
+    ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => els.settings.addEventListener(t, setUp))
     els.keypad.addEventListener('click', (e) => {
       const key = e.target.closest('.key')
       if (key) press(key.dataset.k)
