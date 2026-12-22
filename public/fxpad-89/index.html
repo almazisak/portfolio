@@ -35,7 +35,7 @@
       font-display: swap;
     }
     @font-face {
-      /* Geist Mono (SIL OFL 1.1), variable weight, latin subset from @fontsource-variable/geist-mono: amounts only */
+      /* Geist Mono (SIL OFL 1.1), variable weight, latin subset from @fontsource-variable/geist-mono: amounts and the header */
       font-family: 'Geist Mono';
       src: url('/fxpad-89/fonts/geist-mono-wght.woff2') format('woff2');
       font-weight: 100 900;
@@ -157,7 +157,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px 20px;
+      padding: calc(env(safe-area-inset-top, 0px) + 22px) 16px 22px;
       flex: none;
     }
     .round-btn {
@@ -175,30 +175,31 @@
     .round-btn svg { width: 20px; height: 20px; }
     .refresh-btn[aria-busy="true"] svg { animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    /* Name and byline (no logo since r13), opens the settings */
-    .logo-btn {
-      display: flex;
-      align-items: center;
-      height: 40px;
-      padding: 0 8px 0 4px;
-      border-radius: 12px;
-      font-size: 17px;
-      font-weight: 600;
-      white-space: nowrap;
+    /* Name: plain text; the settings have their own button (Figma r16, variant F) */
+    .bar__name {
       flex: none;
+      font-family: var(--font-num);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 23px;
+      white-space: nowrap;
     }
-    .logo-btn__text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
-    .logo-btn__name { line-height: 20px; }
-    .logo-btn__by {
-      font-size: 10px;
-      font-weight: 400;
-      line-height: 10px;
-      letter-spacing: .15em;
-      color: var(--scr-text-2);
+    .bar__actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    /* Header buttons: 36 px to see, 44 px to hit. The hit areas meet in the
+       middle of the 8 px gap and do not overlap. */
+    .settings-btn {
+      position: relative;
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--scr-btn);
+      display: grid;
+      place-items: center;
+      color: var(--scr-text);
     }
-    @media (hover: hover) {
-      .logo-btn:hover { background: var(--scr-hover); }
-    }
+    .settings-btn::after, .refresh-btn::after { content: ''; position: absolute; inset: -4px; }
+    .settings-btn svg { width: 20px; height: 20px; }
     /* Refresh: a pill with the age of the rates and the refresh icon */
     .refresh-btn {
       position: relative;
@@ -206,24 +207,22 @@
       align-items: center;
       gap: 4px;
       min-width: 0;
-      height: 32px;
+      height: 36px;
       padding: 0 8px 0 12px;
       border-radius: 20px;
       background: var(--scr-btn);
       color: var(--scr-text);
     }
-    /* 44 px hit area around the 32 px pill */
-    .refresh-btn::after { content: ''; position: absolute; inset: -6px 0; }
     .refresh-btn__status {
       min-width: 0;
       font-family: var(--font-num);
-      font-size: 12px;
+      font-size: 14px;
       color: var(--scr-text-2);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .refresh-btn svg { width: 16px; height: 16px; flex: none; }
+    .refresh-btn svg { width: 18px; height: 18px; flex: none; }
 
     /* ---------- Currency rows ---------- */
     .rows {
@@ -1023,7 +1022,7 @@
       .app.is-picking .picker__list { padding-bottom: 168px; }
       /* The converter rows stay out of sight under the picker */
       .app.is-picking .rows { visibility: hidden; transition: visibility 0s .2s; }
-      .bar { padding: 6px 8px; }
+      .bar { padding: 8px 10px; }
       .row__cur { padding-left: 10px; }
       .row__amt, .row--active .row__amt { padding-right: 10px; }
 
@@ -1084,16 +1083,17 @@
     <div class="device" id="device">
     <div class="screen" id="screen">
       <header class="bar">
-        <button class="logo-btn" id="settingsBtn" type="button" aria-label="fxPad-89 settings" aria-controls="settings" aria-expanded="false">
-          <span class="logo-btn__text">
-            <span class="logo-btn__name">fxPad-89</span>
-            <span class="logo-btn__by">almaz.design</span>
-          </span>
-        </button>
-        <button class="refresh-btn" id="refreshBtn" type="button" aria-label="Refresh rates">
-          <span class="refresh-btn__status" id="status" aria-hidden="true">Loading…</span>
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.141 7.978C3.141 6.028 4.307 4.267 6.101 3.505C7.896 2.744 9.973 3.128 11.375 4.483L12.093 4.848M11.655 2.222L12.093 4.848L9.51 5.33M12.859 7.978C12.859 9.99 11.619 11.793 9.741 12.514C7.863 13.235 5.735 12.724 4.389 11.229L3.863 10.933M6.446 10.451L3.863 10.933L4.389 13.778"/></svg>
-        </button>
+        <span class="bar__name">fxPad-89</span>
+        <div class="bar__actions">
+          <button class="refresh-btn" id="refreshBtn" type="button" aria-label="Refresh rates">
+            <span class="refresh-btn__status" id="status" aria-hidden="true">Loading…</span>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.141 7.978C3.141 6.028 4.307 4.267 6.101 3.505C7.896 2.744 9.973 3.128 11.375 4.483L12.093 4.848M11.655 2.222L12.093 4.848L9.51 5.33M12.859 7.978C12.859 9.99 11.619 11.793 9.741 12.514C7.863 13.235 5.735 12.724 4.389 11.229L3.863 10.933M6.446 10.451L3.863 10.933L4.389 13.778"/></svg>
+          </button>
+          <button class="settings-btn" id="settingsBtn" type="button" aria-label="Settings" aria-controls="settings" aria-expanded="false">
+            <!-- Tabler "settings" (MIT) -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg>
+          </button>
+        </div>
       </header>
 
       <ul class="rows" id="rows" aria-label="Currencies"></ul>
@@ -1448,7 +1448,8 @@
     // Short text for the pill, full sentence for screen readers
     function statusText() {
       if (!state.rates) return loading ? 'Loading…' : 'No rates'
-      return (state.offline ? 'Offline · ' : '') + ago(state.rates.updatedAt)
+      // No "on" before a date: "Offline · 20 Dec" has to fit next to the name at 360 px
+      return (state.offline ? 'Offline · ' : '') + ago(state.rates.updatedAt).replace(/^on /, '')
     }
     function statusLabel() {
       if (!state.rates) return loading ? 'Loading rates' : 'No rates yet, check connection. Refresh rates'
@@ -1761,7 +1762,7 @@
       els.settingsBtn.focus({ preventScroll: true })
     }
 
-    // The name in the header: the settings screen on the phone, the dialog on
+    // The gear in the header: the settings screen on the phone, the dialog on
     // the desktop (until the desktop gets its own settings block)
     function syncSettingsBtn() {
       const b = els.settingsBtn
