@@ -38,4 +38,17 @@
 
   /* Overlay */
   --color-overlay: rgb(8 7 8 / 42%);
+
+  /* Icons (Tabler) */
+  --icon-size: 24px;
+  --icon-stroke: 1.5;
+}
+
+/* Defaults for every Tabler icon. :where() has no specificity, so a component class can
+   resize an icon; color comes from the text (currentColor). */
+:where(.tabler-icon) {
+  flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  stroke-width: var(--icon-stroke);
 }

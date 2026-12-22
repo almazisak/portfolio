@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import IcArrow from '../../assets/icons/ic-arrow.svg?react'
-import IcChevronLeft from '../../assets/icons/ic-chevron-left.svg?react'
+import { IconChevronLeft, IconCircleArrowDownFilled } from '@tabler/icons-react'
 import './HeroBar.css'
 
 // Home: avatar + name. Pass `onBack` for inner pages: the back chevron takes the
@@ -22,7 +21,7 @@ export default function HeroBar({ onContactClick, onBack, title, showTitle = fal
           {onBack ? (
             <>
               <button className="hero-bar__back" onClick={onBack} aria-label="Go back">
-                <IcChevronLeft aria-hidden="true" />
+                <IconChevronLeft aria-hidden="true" />
               </button>
               <span
                 className={`hero-bar__name hero-bar__name--title${showTitle ? ' hero-bar__name--visible' : ''}`}
@@ -45,7 +44,7 @@ export default function HeroBar({ onContactClick, onBack, title, showTitle = fal
               download="Almaz_Isakov_CV.pdf"
               className="hero-bar__btn hero-bar__btn--cv"
             >
-              <IcArrow className="hero-bar__btn-icon" aria-hidden="true" />
+              <IconCircleArrowDownFilled className="hero-bar__btn-icon" aria-hidden="true" />
               <span>Get CV</span>
             </a>
             <button

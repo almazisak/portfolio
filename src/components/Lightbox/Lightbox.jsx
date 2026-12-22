@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import IcClose from '../../assets/icons/ic-close.svg?react'
-import IcChevron from '../../assets/icons/ic-chevron-left.svg?react'
+import { IconChevronLeft, IconChevronRight, IconX } from '@tabler/icons-react'
 import './Lightbox.css'
 
 const SWIPE_DISTANCE = 48 // px a horizontal drag has to cover to count as a swipe
@@ -127,7 +126,7 @@ function Viewer({ images, startIndex, onClose }) {
         onClick={() => onClose(lastInput.current === 'keyboard')}
         aria-label="Close"
       >
-        <IcClose aria-hidden="true" />
+        <IconX aria-hidden="true" />
       </button>
 
       <div
@@ -155,7 +154,7 @@ function Viewer({ images, startIndex, onClose }) {
           onClick={() => go(v - 1)}
           aria-label="Previous photo"
         >
-          <IcChevron aria-hidden="true" />
+          <IconChevronLeft aria-hidden="true" />
         </button>
 
         <button
@@ -164,7 +163,7 @@ function Viewer({ images, startIndex, onClose }) {
           onClick={() => go(v + 1)}
           aria-label="Next photo"
         >
-          <IcChevron aria-hidden="true" />
+          <IconChevronRight aria-hidden="true" />
         </button>
       </div>
 

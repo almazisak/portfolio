@@ -99,7 +99,7 @@ Derived in the deck without new hex values: `--color-accent-border` = `--color-a
 4. A value that exists in code but not here is a bug in this file: add it, do not ignore it.
 
 ## 5. Not tokens
-- Icon fills in `src/assets/icons/*.svg`: `#3D3D3A` (`ic-collapse`, `ic-expand`), `#323232` (`ic-arrow-up-right-sm`, `ic-close-circle`), `#F29559` (`ic-download`), `#FF8811` (`ic-arrow`). Should become `currentColor` or tokens; only `ic-chevron-left` uses `currentColor` today.
+- UI icons are Tabler and always take the text color (`currentColor`). Size and stroke are tokens too: `--icon-size`, `--icon-stroke` in `tokens.css`. Old hardcoded fills remain only in unused files: `ic-collapse`, `ic-expand` (`#3D3D3A`), `ic-download` (`#F29559`).
 - Blue glyph/brand fills: `#1789FC` (`ic-linkedin`, `ic-mail`, `ic-telegram`), `#29A9EB` (`ic-telegram-circle`), and in the sprite `public/icons.svg`: `#0A66C2` (LinkedIn), `#2AABEE` (Telegram), `#3B82F6`. Brand colors of third-party logos can stay hardcoded; the generic blue `#1789FC` on mail/links is a candidate for `--color-primary`.
 
 ## 6. Rules for Claude Code
