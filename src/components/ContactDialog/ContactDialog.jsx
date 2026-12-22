@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import IcClose from '../../assets/icons/ic-close-circle.svg?react'
-import IcArrow from '../../assets/icons/ic-arrow-up-right-sm.svg?react'
+import { IconArrowUpRight, IconCircleXFilled } from '@tabler/icons-react'
 import './ContactDialog.css'
 
 // Dialog with the ways to reach me. Built on the native <dialog>, which
@@ -39,7 +38,7 @@ export default function ContactDialog({ open, onClose, title, description }) {
       </div>
 
       <button type="button" className="contact-dialog__close" onClick={onClose} aria-label="Close">
-        <IcClose aria-hidden="true" />
+        <IconCircleXFilled aria-hidden="true" />
       </button>
 
       <ul className="contact-dialog__list">
@@ -50,7 +49,7 @@ export default function ContactDialog({ open, onClose, title, description }) {
             rel="noopener noreferrer"
             className="contact-dialog__link"
           >
-            <IcArrow aria-hidden="true" />
+            <IconArrowUpRight aria-hidden="true" />
             <span className="contact-dialog__label">Telegram</span>
             <span className="contact-dialog__tag">fastest</span>
           </a>
@@ -62,13 +61,13 @@ export default function ContactDialog({ open, onClose, title, description }) {
             rel="noopener noreferrer"
             className="contact-dialog__link"
           >
-            <IcArrow aria-hidden="true" />
+            <IconArrowUpRight aria-hidden="true" />
             <span className="contact-dialog__label">LinkedIn</span>
           </a>
         </li>
         <li className="contact-dialog__item">
           <a href="mailto:almazisakoff@gmail.com" className="contact-dialog__link">
-            <IcArrow aria-hidden="true" />
+            <IconArrowUpRight aria-hidden="true" />
             <span className="contact-dialog__label">almazisakoff@gmail.com</span>
           </a>
         </li>

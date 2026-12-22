@@ -148,7 +148,6 @@ body:has(.lightbox[open]) { overflow: hidden; }
 
 .lightbox__nav--prev { left: max(0px, calc(50% - 480px - 60px)); }
 .lightbox__nav--next { right: max(0px, calc(50% - 480px - 60px)); }
-.lightbox__nav--next svg { transform: scaleX(-1); }
 
 /* ── Thumbnails ──────────────────────────────────────────── */
 .lightbox__thumbs {

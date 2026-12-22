@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro'
 import ContactButton from '../components/ContactButton/ContactButton.jsx'
 import BalatyCard from '../components/BalatyCard/BalatyCard.jsx'
 import QaryzCard from '../components/QaryzCard/QaryzCard.jsx'
-import IconArrowCircleDown from '../assets/icons/ic-arrow-circle-down.svg?react'
+import { IconCircleArrowDown } from '@tabler/icons-react'
 import avatarCard from '../assets/avatar-card.jpg'
 import '../views/HomePage/HomePage.css'
 
@@ -45,7 +45,7 @@ const personJsonLd = {
             download="Almaz_Isakov_CV.pdf"
             class="intro-card__btn intro-card__btn--secondary"
           >
-            <IconArrowCircleDown class="intro-card__btn-icon" aria-hidden="true" />
+            <IconCircleArrowDown className="intro-card__btn-icon" aria-hidden="true" />
             Get CV
           </a>
           <ContactButton

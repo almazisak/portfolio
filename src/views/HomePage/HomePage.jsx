@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import ContactDialog from '../../components/ContactDialog/ContactDialog'
-import IconArrowCircleDown from '../../assets/icons/ic-arrow-circle-down.svg?react'
+import { IconCircleArrowDown } from '@tabler/icons-react'
 import avatarCard from '../../assets/avatar-card.jpg'
 import './HomePage.css'
 
@@ -34,7 +34,7 @@ export default function HomePage() {
             download="Almaz_Isakov_CV.pdf"
             className="intro-card__btn intro-card__btn--secondary"
           >
-            <IconArrowCircleDown className="intro-card__btn-icon" aria-hidden="true" />
+            <IconCircleArrowDown className="intro-card__btn-icon" aria-hidden="true" />
             Get CV
           </a>
           <button

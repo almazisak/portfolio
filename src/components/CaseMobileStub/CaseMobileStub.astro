@@ -2,7 +2,7 @@
 // Phone placeholder (<768px) for case pages that need a larger screen (Figma: Case-mobile-placeholder).
 // Place it as the FIRST element of the page body: on phones every following sibling is hidden.
 // Copy comes from `lang`; any line can be overridden with a prop.
-import IconArrowCircleDown from '../../assets/icons/ic-arrow-circle-down.svg?react'
+import { IconCircleArrowDown } from '@tabler/icons-react'
 import './CaseMobileStub.css'
 
 const COPY = {
@@ -35,7 +35,7 @@ const copy = { ...(COPY[lang] ?? COPY.en), ...overrides }
     <div class="case-stub__actions">
       <a class="case-stub__btn case-stub__btn--primary" href={homeHref}>{copy.home}</a>
       <a class="case-stub__btn case-stub__btn--secondary" href={cvHref} download="Almaz_Isakov_CV.pdf">
-        <IconArrowCircleDown className="case-stub__btn-icon" width="24" height="24" aria-hidden="true" />
+        <IconCircleArrowDown className="case-stub__btn-icon" aria-hidden="true" />
         {copy.cv}
       </a>
     </div>

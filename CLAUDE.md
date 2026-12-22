@@ -52,23 +52,22 @@ Astro 7 (static output) + React 19 islands, SVGR. Plain CSS files per component 
 
 ## Icons
 
-### UI icons (`src/assets/icons/`)
-Functional icons exported from Figma live here.
-
-**How to use in a component:**
+**Tabler Icons are the default set** (https://tabler.io/icons, package `@tabler/icons-react`, MIT). Take every new UI icon from there; do not draw or export custom ones if Tabler has a match.
 
 ```jsx
-import IconDownload from './assets/icons/ic-download.svg?react'
+import { IconArrowRight } from '@tabler/icons-react'
 
-<IconDownload aria-hidden="true" />
+<IconArrowRight aria-hidden="true" />
 ```
 
-**When replacing icons:** drop the new SVG into `src/assets/icons/` keeping the same filename (`ic-download.svg`, `ic-mail.svg`, etc.) and the existing imports will pick them up automatically.
+- Works in React components and in `.astro` files (static SVG, no client JS). Only imported icons get into the build.
+- Use named imports from the package root, no wrapper component.
+- Size and line weight come from `--icon-size` (24px) and `--icon-stroke` (1.5) in `src/styles/tokens.css`. Do not pass the `size`, `stroke` or `color` props: the CSS defaults win over `size` and `stroke`.
+- To resize one icon, set `width`/`height` in its component class. Color is the text color (`currentColor`).
+- Outline style by default. `Filled` variants only for a solid round button (dialog close, "Get CV" in the hero bar).
+- Decorative icons get `aria-hidden="true"`; an icon-only button gets an `aria-label`.
 
-### Social / brand icon sprite (`public/icons.svg`)
-Used via `<svg><use href="/icons.svg#icon-id" /></svg>`. To add a new social icon, append a new `<symbol>` to this file.
-
-### Conventions
-- Icon filenames use `ic-` prefix and kebab-case: `ic-arrow-right.svg`, `ic-close.svg`
-- Icons in `src/assets/icons/` are imported as React components (`?react`)
-- Icons in `public/icons.svg` are referenced via the SVG sprite pattern
+### Exceptions
+- Brand logos in brand colors (e.g. Telegram on Balaty) stay as SVG files in `src/assets/icons/`, imported with `?react`, or as a `<symbol>` in `public/icons.svg`.
+- The case decks (`src/views/Deck/`) still use inline SVG copies of the old icons; not migrated yet.
+- FXPAD-89 has its own icons, matching the hardware.

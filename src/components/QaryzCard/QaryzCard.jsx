@@ -1,4 +1,4 @@
-import IconArrowRight from '../../assets/icons/ic-arrow-right.svg?react'
+import { IconArrowRight } from '@tabler/icons-react'
 import './QaryzCard.css'
 
 // Centerline of the Figma "noodling" vector (420×19.54, 2px stroke).
