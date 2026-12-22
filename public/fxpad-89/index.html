@@ -165,11 +165,10 @@
     .round-btn svg { width: 20px; height: 20px; }
     .refresh-btn[aria-busy="true"] svg { animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    /* Logo: the app icon and the name, opens the settings */
+    /* Name and byline (no logo since r13), opens the settings */
     .logo-btn {
       display: flex;
       align-items: center;
-      gap: 10px;
       height: 40px;
       padding: 0 8px 0 4px;
       border-radius: 12px;
@@ -177,22 +176,6 @@
       font-weight: 600;
       white-space: nowrap;
       flex: none;
-    }
-    .logo-btn__icon {
-      position: relative;
-      width: 32px;
-      height: 32px;
-      flex: none;
-      border-radius: 7.2px;
-      overflow: hidden;
-    }
-    .logo-btn__icon img { display: block; width: 32px; height: 32px; }
-    .logo-btn__icon::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border: 1px solid rgb(255 255 255 / 14%);
-      border-radius: inherit;
     }
     .logo-btn__text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
     .logo-btn__name { line-height: 20px; }
@@ -214,7 +197,7 @@
       gap: 4px;
       min-width: 0;
       height: 32px;
-      padding: 0 12px;
+      padding: 0 8px 0 12px;
       border-radius: 20px;
       background: var(--scr-btn);
       color: var(--scr-text);
@@ -320,7 +303,13 @@
     .row__amt span { overflow: hidden; text-overflow: ellipsis; }
     .row--active .row__amt { color: var(--scr-text); font-weight: 500; }
     @media (hover: hover) {
-      .row__cur:hover, .row:not(.row--active) .row__amt:hover { background: var(--scr-hover); }
+      .row__cur:hover { background: var(--scr-hover); }
+      /* Hovering an amount previews the input row: the whole row lights up in
+         the band shape (currency side included), its dividers hide as on the
+         active row */
+      .row:not(.row--active):has(.row__amt:hover) { background: var(--scr-hover); border-radius: 28px; }
+      .row:has(.row__amt:hover)::after, .row:has(+ .row:not(.row--active) .row__amt:hover)::after { display: none; }
+      .row:has(.row__amt:hover) .row__cur:not(:hover) { background: none; }
     }
 
     /* ---------- Numpad sheet ---------- */
@@ -637,13 +626,19 @@
        keep the same layout as on the phone. Assembly as in the side view: lower
        housing, a black acrylic lens over the screen, and the numpad slab as a
        separate part that sits above the lens. Sizes are device pixels; the
-       script zooms the whole device to fit the window (--dz). */
+       script scales the whole device to fit the window (--dz). */
     .screen { display: contents; }
-    .device-led, .device-plate, .device-print, .device-hint { display: none; }
+    .device-hint { display: none; }
 
     @media (min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) {
-      html { height: auto; background: var(--sheet-bottom); }
+      /* The numpad slab slides below the device while the currency picker is
+         open. A transformed element still counts as scrollable overflow, so
+         body clips it at its own edge (the window bottom) and the page never
+         gets taller. html takes the viewport scrolling, so body's overflow is
+         not propagated to the viewport. */
+      html { height: auto; overflow-y: auto; background: var(--sheet-bottom); }
       body {
+        overflow: clip;
         height: auto;
         min-height: 100vh;
         display: flex;
@@ -655,13 +650,18 @@
         background: radial-gradient(90% 70% at 50% 38%, var(--sheet-top), var(--sheet-bottom));
       }
       .app {
-        zoom: var(--dz, 1);
+        /* Scaled to fit the window with a transform, not zoom: after the slab's
+           slide, Safari composited the zoomed device without its shadow outsets
+           and cut the shadow to a box at the corners. The margins give the
+           layout box the scaled size (centred horizontally by the flex body). */
+        transform: scale(var(--dz, 1));
+        transform-origin: 50% 0;
+        margin: 0 calc(201px * (var(--dz, 1) - 1)) calc(874px * (var(--dz, 1) - 1));
         flex: none;
         width: 402px;
         height: 874px;
         max-width: none;
-        margin: 0;
-        overflow: hidden;
+        overflow: visible; /* the slab slides out of the housing */
         border-radius: 62px;
         background: linear-gradient(#d6cebe, #c4bba9);
         box-shadow:
@@ -680,25 +680,19 @@
         border-radius: 55px 55px 0 0;
         pointer-events: none;
       }
+      /* The lens runs almost the full height of the device, under the slab;
+         it shows when the slab slides away for the currency picker */
       .app::before {
+        height: 858px;
+        border-radius: 55px;
         background: #050505;
         box-shadow: inset 0 1px 2px rgb(0 0 0 / 80%), 0 -1px 0 rgb(255 255 255 / 50%);
       }
       .app::after {
         z-index: 4;
-        background: linear-gradient(rgb(255 255 255 / 13%), rgb(255 255 255 / 4%) 42%, transparent 43%);
-      }
-      .device-led {
-        display: block;
-        position: absolute;
-        top: 22px;
-        left: 198px;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: #7be36a;
-        box-shadow: 0 0 6px rgb(123 227 106 / 80%);
-        z-index: 3;
+        /* Soft sheen that fades out with no hard edge: a step here cut across
+           the second row and made its hover and input band look clipped */
+        background: linear-gradient(rgb(255 255 255 / 10%), rgb(255 255 255 / 3%) 160px, transparent 360px);
       }
 
       /* Screen under the lens: the phone layout, 362 px wide */
@@ -709,21 +703,43 @@
         top: 40px;
         left: 20px;
         width: 362px;
-        height: 388px;
+        height: 444px;
         overflow: hidden;
+        border-radius: 16px; /* soft corners on the display under the lens */
         background: var(--scr-bg);
         z-index: 2;
+        transition: height .38s var(--ease);
       }
+      /* Rows keep their size while the screen grows (they sit under the picker) */
+      .rows { flex: none; height: 392px; }
+      /* Picker open: the slab slides down by --slab-shift (259) and still covers
+         the bottom ~10% of the lens. The screen fills the whole lens (794, down
+         to 834) and runs under the slab, so no lens or content shows between
+         them. The search bar's bottom padding grows from 0 to 91 (834 - 755
+         + 12) on the same curve, so the field rides down with the slab and
+         stays 12 px above it all the way. */
+      .app { --slab-shift: 259px; }
+      .app.is-picking .screen { height: 794px; }
+      .app.is-picking .search { padding-bottom: 91px; }
+      .app.is-picking .picker__list { padding-bottom: 168px; }
+      /* The converter rows stay out of sight under the picker */
+      .app.is-picking .rows { visibility: hidden; transition: visibility 0s .2s; }
       .bar { padding: 6px 8px; }
       .row__cur { padding-left: 10px; }
       .row__amt, .row--active .row__amt { padding-right: 10px; }
 
-      /* Currency picker: covers the screen only, the numpad slab stays */
+      /* Currency picker: covers the screen, which grows to the full lens */
       .picker__bar { padding: 6px 8px 10px; }
       .picker__list { padding-bottom: 88px; }
-      .search { padding: 12px 10px 12px; }
-      .app.is-picking .sheet { transform: none; }
-      /* The device is zoomed to a fractional size: overlap the mask tiles more so no seam shows */
+      .search { padding: 12px 10px 0; transition: padding-bottom .38s var(--ease); }
+      /* The field is 20 px narrower than on the phone and the 16 px placeholder
+         got cut; 15 px fits (16+ is only needed against iOS focus zoom) */
+      .search input { font-size: 15px; padding: 0; }
+      /* The numpad slab slides down, partly out of the device */
+      .app.is-picking .sheet { transform: translateY(var(--slab-shift)); }
+      .device-hint { transition: opacity .2s; }
+      body:has(.app.is-picking) .device-hint { opacity: 0; }
+      /* The device is scaled to a fractional size: overlap the mask tiles more so no seam shows */
       .search label::before, .search label::after {
         -webkit-mask-size: var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), 100% calc(100% - 2 * var(--r) + 6px), calc(100% - 2 * var(--r) + 6px) 100%;
         mask-size: var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), 100% calc(100% - 2 * var(--r) + 6px), calc(100% - 2 * var(--r) + 6px) 100%;
@@ -732,12 +748,13 @@
       /* Numpad slab: a separate part above the lens, same keys as on the phone */
       .sheet {
         position: absolute;
-        top: 440px;
+        top: 496px;
         left: 0;
         width: 402px;
-        height: 434px;
+        height: 378px;
         margin: 0;
-        padding: 56px 20px 0;
+        /* Keys 20 px from the top, as from the sides, and 28 px (two 4 px steps more) from the bottom: 20 + 330 + 28 */
+        padding: 20px 20px 28px;
         border-radius: 28px 28px 62px 62px;
         box-shadow:
           inset 0 2px 1px var(--sheet-rim),
@@ -746,32 +763,9 @@
           0 2px 2px rgb(0 0 0 / 12%);
         z-index: 5;
       }
-      .device-plate {
-        display: block;
-        position: absolute;
-        top: 16px;
-        left: 22px;
-        width: 108px;
-        height: 30px;
-      }
       /* Fixed sizes: the device does not follow the window height like the phone layout */
       :root { --key-h: 58px; --key-gap-y: 10px; }
       .row__amt { font-size: 32px; }
-      .device-print {
-        display: block;
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 404px;
-        margin: 0;
-        text-align: center;
-        font-size: 7.5px;
-        font-weight: 700;
-        letter-spacing: .16em;
-        text-transform: uppercase;
-        color: var(--sheet-label);
-      }
-
       .device-hint {
         display: block;
         margin: 0;
@@ -788,11 +782,9 @@
 <body>
   <div class="tint" aria-hidden="true"></div>
   <div class="app" id="app">
-    <span class="device-led" aria-hidden="true"></span>
     <div class="screen">
       <header class="bar">
         <button class="logo-btn" id="settingsBtn" type="button" aria-label="fxPad-89 settings" aria-haspopup="dialog">
-          <span class="logo-btn__icon"><img src="/fxpad-89/logo-t2.png" width="32" height="32" alt=""></span>
           <span class="logo-btn__text">
             <span class="logo-btn__name">fxPad-89</span>
             <span class="logo-btn__by">almaz.design</span>
@@ -800,7 +792,7 @@
         </button>
         <button class="refresh-btn" id="refreshBtn" type="button" aria-label="Refresh rates">
           <span class="refresh-btn__status" id="status" aria-hidden="true">Loading…</span>
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.3333 7.33333C13.3324 6.09949 12.9036 4.90415 12.1202 3.95097C11.3367 2.99779 10.247 2.34574 9.03667 2.10592C7.82636 1.86609 6.57034 2.05332 5.48259 2.63571C4.39485 3.2181 3.54268 4.15962 3.07128 5.29986C2.59987 6.44009 2.53839 7.70851 2.89732 8.88899C3.25624 10.0695 4.01336 11.089 5.03968 11.7738C6.066 12.4587 7.29803 12.7665 8.52586 12.6449C9.75369 12.5232 10.9014 11.9796 11.7733 11.1067"/><path d="M13.3333 2.66667V7.33333H8.66667"/></svg>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.141 7.978C3.141 6.028 4.307 4.267 6.101 3.505C7.896 2.744 9.973 3.128 11.375 4.483L12.093 4.848M11.655 2.222L12.093 4.848L9.51 5.33M12.859 7.978C12.859 9.99 11.619 11.793 9.741 12.514C7.863 13.235 5.735 12.724 4.389 11.229L3.863 10.933M6.446 10.451L3.863 10.933L4.389 13.778"/></svg>
         </button>
       </header>
 
@@ -826,7 +818,6 @@
     </div>
 
     <section class="sheet" id="sheet" aria-label="Keypad">
-      <img class="device-plate" src="/fxpad-89/nameplate-n1.svg" width="94" height="26" alt="" aria-hidden="true">
       <div class="keypad" id="keypad">
         <button class="key key--clear" data-k="C" type="button" aria-label="Clear"><span class="key__cap"><span>C</span></span></button>
         <button class="key key--fn" data-k="back" type="button" aria-label="Delete"><span class="key__cap"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2.58398" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19.25 10.4375H7.25M12.2293 15.4375L7.25 10.4375L12.2293 5.4375"/></svg></span></button>
@@ -848,7 +839,6 @@
         <button class="key key--num" data-k="." type="button" aria-label="Decimal comma"><span class="key__cap"><span>,</span></span></button>
         <button class="key key--eq" data-k="=" type="button" aria-label="Equals"><span class="key__cap"><svg class="key__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8H19" stroke-width="2.58"/><path d="M5 16H19" stroke-width="2.58"/></svg></span></button>
       </div>
-      <p class="device-print" aria-hidden="true">Currency converter · ESP32-S3</p>
     </section>
   </div>
   <p class="device-hint">Your keyboard works too: digits, + − * /, Enter, Backspace, Esc.</p>
@@ -1257,8 +1247,8 @@
       els.rows.inert = true
       history.pushState({ picker: true }, '')
       els.pickerList.scrollTop = 0
-      // Desktop device: a hardware keyboard is there, so search right away
-      setTimeout(() => (deviceMode.matches ? els.search : $('pickerBack')).focus(), 50)
+      // Focus Back, not the search: the field is focused only when clicked or tabbed to
+      setTimeout(() => $('pickerBack').focus(), 50)
     }
     function closePicker(fromHistory) {
       if (state.picking < 0) return
@@ -1493,7 +1483,7 @@
     if (navigator.standalone) {
       addEventListener('scroll', () => { if (scrollY) scrollTo(0, 0) }, { passive: true })
     }
-    // Desktop device: zoom it to fit the window (402 × 874 device px + the hint below)
+    // Desktop device: scale it to fit the window (402 × 874 device px + the hint below)
     const deviceMode = matchMedia('(min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine)')
     function fitDevice() {
       const dz = deviceMode.matches ? Math.min((innerHeight - 110) / 874, (innerWidth - 64) / 402, 1.2) : 1
