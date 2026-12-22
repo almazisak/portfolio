@@ -1780,36 +1780,84 @@
     }
 
     // ---------- Sound and haptics ----------
-    let ctx
-    function click() {
-      if (navigator.vibrate) navigator.vibrate(6)
+    // Synthesized rubber-dome key, tuned by ear in the click lab: a soft edge,
+    // a band of noise for the body, a faint plastic ring and a low knock.
+    // The release is the same sound, quieter and lower. Each press shifts
+    // the pitch a little so fast typing does not sound like a loop.
+    const CLICK = {
+      master: 0.4, vary: 0.08,
+      // Softness: a slower attack rounds the hit, the low-pass takes off the dry top
+      attack: 2.1, lowpass: 3700,
+      tick: { level: 0.03, hp: 1300, ms: 1.5 },
+      body: { level: 0.21, freq: 1800, q: 0.9, ms: 11 },
+      ring: { level: 0.1, freq: 900, ms: 18 },
+      thock: { level: 0.45, from: 160, to: 80, ms: 45 },
+      release: { level: 0.3, pitch: 0.8 },
+    }
+    let ctx, noiseBuf
+    function envelope(gain, t, level, ms, attack = CLICK.attack / 1000) {
+      gain.gain.setValueAtTime(0.0001, t)
+      gain.gain.linearRampToValueAtTime(level, t + attack)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + attack + ms / 1000)
+    }
+    function keySound(levelMul, pitchMul) {
       if (!state.sound) return
       try {
         ctx = ctx || new (window.AudioContext || window.webkitAudioContext)()
         if (ctx.state === 'suspended') ctx.resume()
-        const t = ctx.currentTime
-        // Short filtered noise for the "tick" plus a low body for the "thock"
-        const len = Math.floor(ctx.sampleRate * 0.018)
-        const buf = ctx.createBuffer(1, len, ctx.sampleRate)
-        const data = buf.getChannelData(0)
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3)
-        const noise = ctx.createBufferSource()
-        noise.buffer = buf
+        if (!noiseBuf) {
+          const len = Math.floor(ctx.sampleRate * 0.2)
+          noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate)
+          const d = noiseBuf.getChannelData(0)
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1
+        }
+        const t = ctx.currentTime + 0.002
+        const v = 1 + (Math.random() * 2 - 1) * CLICK.vary
+        const f = pitchMul * v
+        const out = ctx.createGain()
+        out.gain.value = CLICK.master * levelMul
+        const lp = ctx.createBiquadFilter()
+        lp.type = 'lowpass'; lp.frequency.value = CLICK.lowpass; lp.Q.value = 0.5
+        out.connect(lp).connect(ctx.destination)
+        const noise = (filter, { level, ms }) => {
+          const src = ctx.createBufferSource()
+          src.buffer = noiseBuf
+          src.playbackRate.value = v
+          const g = ctx.createGain()
+          envelope(g, t, level, ms)
+          src.connect(filter).connect(g).connect(out)
+          src.start(t, Math.random() * 0.1)
+          src.stop(t + ms / 1000 + 0.02)
+        }
+        const hp = ctx.createBiquadFilter()
+        hp.type = 'highpass'; hp.frequency.value = CLICK.tick.hp * f
+        noise(hp, CLICK.tick)
         const bp = ctx.createBiquadFilter()
-        bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 0.8
-        const g1 = ctx.createGain(); g1.gain.value = 0.35
-        noise.connect(bp).connect(g1).connect(ctx.destination)
-        noise.start(t)
-        const osc = ctx.createOscillator()
-        osc.frequency.setValueAtTime(190, t)
-        osc.frequency.exponentialRampToValueAtTime(90, t + 0.05)
-        const g2 = ctx.createGain()
-        g2.gain.setValueAtTime(0.22, t)
-        g2.gain.exponentialRampToValueAtTime(0.001, t + 0.06)
-        osc.connect(g2).connect(ctx.destination)
-        osc.start(t); osc.stop(t + 0.07)
+        bp.type = 'bandpass'; bp.frequency.value = CLICK.body.freq * f; bp.Q.value = CLICK.body.q
+        noise(bp, CLICK.body)
+        // Plastic ring: three damped partials of a small plate
+        ;[[1, 1], [2.32, 0.6], [4.25, 0.35]].forEach(([ratio, amp]) => {
+          const o = ctx.createOscillator()
+          o.frequency.value = CLICK.ring.freq * ratio * f
+          const g = ctx.createGain()
+          envelope(g, t, CLICK.ring.level * amp, CLICK.ring.ms / Math.sqrt(ratio))
+          o.connect(g).connect(out)
+          o.start(t); o.stop(t + CLICK.ring.ms / 1000 + 0.05)
+        })
+        const o = ctx.createOscillator()
+        o.frequency.setValueAtTime(CLICK.thock.from * f, t)
+        o.frequency.exponentialRampToValueAtTime(CLICK.thock.to * f, t + CLICK.thock.ms / 1000)
+        const g = ctx.createGain()
+        envelope(g, t, CLICK.thock.level, CLICK.thock.ms, Math.max(0.001, CLICK.attack / 1000))
+        o.connect(g).connect(out)
+        o.start(t); o.stop(t + CLICK.thock.ms / 1000 + 0.05)
       } catch {}
     }
+    function click() {
+      if (navigator.vibrate) navigator.vibrate(6)
+      keySound(1, 1)
+    }
+    const release = () => keySound(CLICK.release.level, CLICK.release.pitch)
 
     // ---------- Events ----------
     els.keypad.addEventListener('pointerdown', (e) => {
@@ -1818,7 +1866,11 @@
       key.classList.add('is-down')
       click()
     })
-    const up = () => els.keypad.querySelectorAll('.is-down').forEach((k) => k.classList.remove('is-down'))
+    const up = () => {
+      const down = els.keypad.querySelectorAll('.is-down')
+      if (down.length) release()
+      down.forEach((k) => k.classList.remove('is-down'))
+    }
     ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => els.keypad.addEventListener(t, up))
     // Settings keys press like the numpad's. The click is heard on the way
     // down; turning the clicks on plays one more after the switch (below).
@@ -1828,7 +1880,11 @@
       btn.querySelector('.key').classList.add('is-down')
       click()
     })
-    const setUp = () => els.settings.querySelectorAll('.is-down').forEach((k) => k.classList.remove('is-down'))
+    const setUp = () => {
+      const down = els.settings.querySelectorAll('.is-down')
+      if (down.length) release()
+      down.forEach((k) => k.classList.remove('is-down'))
+    }
     ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => els.settings.addEventListener(t, setUp))
     els.keypad.addEventListener('click', (e) => {
       const key = e.target.closest('.key')
@@ -1910,7 +1966,7 @@
       const btn = els.keypad.querySelector(`[data-k="${CSS.escape(k)}"]`)
       if (btn) {
         btn.classList.add('is-down')
-        setTimeout(() => btn.classList.remove('is-down'), 90)
+        setTimeout(() => { btn.classList.remove('is-down'); release() }, 90)
       }
       click()
       press(k)
