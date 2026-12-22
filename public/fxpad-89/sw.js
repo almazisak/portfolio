@@ -1,13 +1,14 @@
 // FXPAD-89 service worker: keeps the converter working offline.
 // The app shell is precached; flags are cached the first time they show up.
 // Rates are not cached here: the page keeps the last rates in localStorage.
-const VERSION = 'fxpad89-v15'
+const VERSION = 'fxpad89-v16'
 const SHELL = [
   '/fxpad-89/',
   '/fxpad-89/manifest.webmanifest',
   '/fxpad-89/fonts/geist-wght.woff2',
   '/fxpad-89/fonts/geist-mono-wght.woff2',
   '/fxpad-89/icons/icon-192.png',
+  '/fxpad-89/img/avatar.webp',
   '/fxpad-89/flags/european_union.svg',
   '/fxpad-89/flags/kg.svg',
   '/fxpad-89/flags/ru.svg',
