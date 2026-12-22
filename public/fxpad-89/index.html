@@ -455,8 +455,7 @@
 
     .key--num { --cap-top: #f5f1ea; --cap-bottom: #e2dacd; --cap-hl: rgb(255 255 255 / 90%); --sheen: 55%; }
     .key--num .key__cap { font-weight: 600; font-size: clamp(24px, calc(var(--key-h) * .44), 29px); }
-    .key--fn { --cap-top: #46453f; --cap-bottom: #2b2a27; --cap-hl: rgb(255 255 255 / 14%); --cap-ink: var(--ink-light); --sheen: 12%; }
-    /* Operators (÷ × − +) share the light number cap, as on the app icon */
+    /* Operators (÷ × − +), Delete and % share the light number cap, as on the app icon */
     .key--op { --cap-top: #f5f1ea; --cap-bottom: #e2dacd; --cap-hl: rgb(255 255 255 / 90%); --sheen: 55%; }
     .key--clear { --cap-top: #f9e8ae; --cap-bottom: #ebd07f; --cap-hl: rgb(255 255 255 / 60%); --sheen: 40%; }
     .key--eq  { --cap-top: #ffb547; --cap-bottom: #f28c00; --cap-hl: rgb(255 255 255 / 45%); }
@@ -820,8 +819,8 @@
     <section class="sheet" id="sheet" aria-label="Keypad">
       <div class="keypad" id="keypad">
         <button class="key key--clear" data-k="C" type="button" aria-label="Clear"><span class="key__cap"><span>C</span></span></button>
-        <button class="key key--fn" data-k="back" type="button" aria-label="Delete"><span class="key__cap"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2.58398" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19.25 10.4375H7.25M12.2293 15.4375L7.25 10.4375L12.2293 5.4375"/></svg></span></button>
-        <button class="key key--fn" data-k="%" type="button" aria-label="Percent"><span class="key__cap"><svg class="key__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.50058 17.3617L16.4996 6.63712" stroke-width="2.58"/><path d="M6 6H6.1" stroke-width="3"/><path d="M18 18H18.1" stroke-width="3"/></svg></span></button>
+        <button class="key key--op" data-k="back" type="button" aria-label="Delete"><span class="key__cap"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2.58398" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19.25 10.4375H7.25M12.2293 15.4375L7.25 10.4375L12.2293 5.4375"/></svg></span></button>
+        <button class="key key--op" data-k="%" type="button" aria-label="Percent"><span class="key__cap"><svg class="key__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.50058 17.3617L16.4996 6.63712" stroke-width="2.58"/><path d="M6 6H6.1" stroke-width="3"/><path d="M18 18H18.1" stroke-width="3"/></svg></span></button>
         <button class="key key--op" data-k="/" type="button" aria-label="Divide"><span class="key__cap"><svg class="key__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12H19" stroke-width="2.58"/><path d="M12 6H12.1" stroke-width="3"/><path d="M12 18H12.1" stroke-width="3"/></svg></span></button>
         <button class="key key--num" data-k="7" type="button"><span class="key__cap"><span>7</span></span></button>
         <button class="key key--num" data-k="8" type="button"><span class="key__cap"><span>8</span></span></button>
