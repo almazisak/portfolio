@@ -84,7 +84,7 @@
       /* Settings screen (phone): the table the device lies on */
       --set-card: rgb(255 255 255 / 60%);    /* pressed nameplate row */
       --set-text-2: rgb(28 27 25 / 72%);
-      --set-line: rgb(28 27 25 / 12%);       /* divider, plate rows */
+      --set-line: rgb(28 27 25 / 12%);       /* nameplate row dividers */
       --set-plate-line: rgb(28 27 25 / 30%); /* nameplate outline */
       --set-led: #2c9e3f;
       --set-led-glow: rgb(72 240 139 / 70%);
@@ -878,8 +878,6 @@
       [aria-checked="true"] .set-key__on { display: inline; }
       .key--blue { --cap-top: #5583d6; --cap-bottom: #2f5baf; --cap-hl: rgb(255 255 255 / 45%); --sheen: 28%; --cap-ink: #fff; }
 
-      .set-divider { --lag: 20px; height: 1px; margin: 0; border: 0; background: var(--set-line); }
-
       /* Nameplate: the spec plate on the back of the device */
       .set-plate {
         --lag: 45px;
@@ -1171,7 +1169,6 @@
           <span>Report a bug</span>
         </button>
       </div>
-      <hr class="set-divider settings__block">
       <ul class="set-plate settings__block" aria-label="About">
         <li><div class="set-spec"><span class="set-spec__k">model</span><span class="set-spec__v">fxPad-89</span></div></li>
         <li><div class="set-spec"><span class="set-spec__k">price</span><span class="set-spec__v">free &amp; no ads</span></div></li>
@@ -1712,10 +1709,10 @@
     // Geometry from Figma (390 × 844): the device (the window) scales to (W − 46) / W,
     // so the margins are 23 at any width. Its slab top lands on y 134, which
     // keeps the input row in sight above it; on short screens the device rises
-    // so the 331 px of settings below it (28 gap + keys 80 + 20 + divider 1 +
-    // 20 + nameplate 182) still fit above the bottom padding. If even that is
-    // not enough, the settings scroll.
-    const SET_MARGIN = 23, SET_GAP_BELOW = 331, SLAB_TOP = 134, SLAB_TOP_MIN = 24
+    // so the 310 px of settings below it (28 gap + keys 80 + 20 + nameplate
+    // 182) still fit above the bottom padding. If even that is not enough,
+    // the settings scroll.
+    const SET_MARGIN = 23, SET_GAP_BELOW = 310, SLAB_TOP = 134, SLAB_TOP_MIN = 24
     function layoutSettings() {
       if (deviceMode.matches) return
       const st = els.app.style
