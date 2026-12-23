@@ -908,9 +908,9 @@
       [aria-checked="true"] .set-key__on { display: inline; }
       .key--blue { --cap-top: #5583d6; --cap-bottom: #2f5baf; --cap-hl: rgb(255 255 255 / 45%); --sheen: 28%; --cap-ink: #fff; }
 
-      /* Between the keys and the nameplate: a divider with the way back in the
+      /* Between the keys and the nameplate: a divider with Close in the
          middle. The tap and swipe area is 58 px tall, the full width. */
-      .set-hint {
+      .set-close {
         --lag: 25px;
         position: relative;
         display: flex;
@@ -919,27 +919,17 @@
         width: 100%;
         height: 18px;
         border-radius: 9px;
-        color: var(--set-text-2);
+        color: var(--ink);
         font-family: var(--font-num);
         font-size: 13px;
         line-height: 18px;
         white-space: nowrap;
       }
-      .settings .set-hint, .settings .set-hint * { touch-action: pinch-zoom; }
-      .set-hint::before, .set-hint::after { content: ''; flex: 1 1 0; height: 1px; background: var(--set-line); }
-      .set-hint__label { display: flex; align-items: center; gap: 6px; }
-      .set-hint__label::after { content: ''; position: absolute; inset: -20px 0; }
-      .set-hint svg { width: 14px; height: 14px; }
-      /* The chevron drops three times once the settings are in place */
-      .app.is-settings .set-hint svg { animation: hint-drop 1.4s ease-in-out .8s 3; }
-      @keyframes hint-drop {
-        0%, 100% { transform: none; opacity: 1; }
-        45% { transform: translateY(5px); opacity: .35; }
-        46% { transform: translateY(-4px); opacity: 0; }
-        80% { transform: none; opacity: 1; }
-      }
-
-      /* Nameplate: the spec plate on the back of the device */
+      .settings .set-close, .settings .set-close * { touch-action: pinch-zoom; }
+      .set-close::before, .set-close::after { content: ''; flex: 1 1 0; height: 1px; background: var(--set-line); }
+      .set-close__label { display: flex; align-items: center; gap: 6px; }
+      .set-close__label::after { content: ''; position: absolute; inset: -20px 0; }
+      .set-close svg { width: 14px; height: 14px; }
       .set-plates { --lag: 45px; display: grid; }
       .set-plate {
         grid-area: 1 / 1;
@@ -1256,7 +1246,7 @@
           <span>Report a bug</span>
         </button>
       </div>
-      <button class="set-hint settings__block" id="settingsHint" type="button"><span class="set-hint__label">swipe down to close <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.25L7 8.75L10.5 5.25"/></svg></span></button>
+      <button class="set-close settings__block" id="settingsDone" type="button"><span class="set-close__label">Close <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5"/></svg></span></button>
       <div class="set-plates settings__block">
         <ul class="set-plate" id="aboutPlate" aria-label="About">
           <li><div class="set-spec"><span class="set-spec__k">model</span><span class="set-spec__v">fxPad-89</span></div></li>
@@ -1819,7 +1809,7 @@
     // Geometry from Figma (390 × 844): the device (the window) scales to (W − 46) / W,
     // so the margins are 23 at any width. Its slab top lands on y 134, which
     // keeps the input row in sight above it; on short screens the device rises
-    // so the 364 px of settings below it (28 gap + keys 80 + 28 + hint 18 +
+    // so the 364 px of settings below it (28 gap + keys 80 + 28 + Close 18 +
     // 28 + nameplate 182) still fit above the bottom padding. If even that is not enough,
     // the settings scroll.
     const SET_MARGIN = 23, SET_GAP_BELOW = 364, SLAB_TOP = 134, SLAB_TOP_MIN = 24
@@ -2071,18 +2061,18 @@
       const b = e.target.closest('[data-os-tab]')
       if (b) showInstallOs(b.dataset.osTab)
     })
-    // Back to the converter: tap the device or the hint, or swipe down. The
-    // swipe works on the device, the hint and anywhere between the settings;
+    // Back to the converter: tap the device or Close, or swipe down. The
+    // swipe works on the device, on Close and anywhere between the settings;
     // the zoom back follows the finger. When the settings have to scroll, a
-    // swipe on them scrolls, and only the device and the hint close.
+    // swipe on them scrolls, and only the device and Close react.
     els.settingsBack.addEventListener('click', () => closeSettings())
-    $('settingsHint').addEventListener('click', () => closeSettings())
+    $('settingsDone').addEventListener('click', () => closeSettings())
     let swipe = null, swiped = false
     els.app.addEventListener('pointerdown', (e) => {
       swiped = false
       if (!e.isPrimary) { endSwipe(false); return } // a second finger: pinch zoom
       if (!state.settings || e.button) return
-      if (els.settings.classList.contains('is-scrollable') && !e.target.closest('#settingsBack, #settingsHint')) return
+      if (els.settings.classList.contains('is-scrollable') && !e.target.closest('#settingsBack, #settingsDone')) return
       swipe = { id: e.pointerId, y: e.clientY, x: e.clientX, on: false, lastY: e.clientY, lastT: e.timeStamp, v: 0 }
     })
     addEventListener('pointermove', (e) => {
