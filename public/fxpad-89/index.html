@@ -1013,13 +1013,13 @@
         max-width: none;
         max-height: none;
         margin: 0;
-        padding: 0 0 var(--kb-form, 0px);
+        padding: 0;
         border: 0;
         overflow: hidden;
         color: var(--ink);
         background: rgb(0 0 0 / 0%);
-        transition: background .3s, padding .25s var(--ease);
-        transition: background .3s, padding .25s var(--ease), display .3s allow-discrete, overlay .3s allow-discrete;
+        transition: background .3s;
+        transition: background .3s, display .3s allow-discrete, overlay .3s allow-discrete;
       }
       .fb-sheet::backdrop { background: none; }
       .fb-sheet[open] { display: flex; flex-direction: column; justify-content: flex-end; background: rgb(0 0 0 / 45%); }
@@ -1027,8 +1027,12 @@
         display: flex;
         flex-direction: column;
         flex: none;
-        /* Never under the status bar, also with the keyboard open */
-        height: min(560px, calc(100% - env(safe-area-inset-top, 0px) - 10px));
+        /* --top: clear of the status bar and of the blur iOS draws below it (about
+           half the bar's height more). The sheet goes on behind the keyboard, which is
+           see-through around its corners and its bar with the arrows. */
+        --top: max(10px, calc(env(safe-area-inset-top, 0px) * 1.75));
+        --kb-in: var(--kb-form, 0px);
+        height: min(560px + var(--kb-in), 100% - var(--top));
         width: 100%;
         max-width: 440px;
         margin: 0 auto;
@@ -1037,7 +1041,7 @@
         background: linear-gradient(var(--sheet-top), var(--sheet-bottom));
         box-shadow: inset 0 2px 1px var(--sheet-rim), 0 -4px 16px rgb(0 0 0 / 25%);
         transform: translateY(100%);
-        transition: transform .3s var(--ease);
+        transition: transform .3s var(--ease), height .25s var(--ease), padding .25s var(--ease);
       }
       .fb-sheet[open] .fb-sheet__panel { transform: translateY(var(--drag, 0px)); }
       @starting-style {
@@ -1045,7 +1049,7 @@
         .fb-sheet[open] .fb-sheet__panel { transform: translateY(100%); }
       }
       .fb-sheet.is-dragging .fb-sheet__panel { transition: none; }
-      .fb-sheet.is-typing .fb-sheet__panel { padding-bottom: 0; }
+      .fb-sheet.is-typing .fb-sheet__panel { padding-bottom: var(--kb-in); }
       .fb-sheet :focus-visible { outline-color: var(--ink); }
       /* Cancel, title, Send, as in a new letter. Swipe this part down to close. */
       .fb-sheet__top { position: relative; flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 72px; padding-top: 14px; touch-action: none; user-select: none; -webkit-user-select: none; }
