@@ -535,6 +535,7 @@
     }
     .opt__text { flex: 1; min-width: 0; }
     .opt__text .cur__name { overflow: hidden; text-overflow: ellipsis; }
+    .opt__check { flex: none; width: 20px; height: 20px; margin-right: 8px; color: var(--scr-caret); }
     /* Nothing found: one line, then similar names or a way back to the whole list */
     .picker__empty { margin: 12px 8px 8px; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
     .picker__all {
@@ -1379,7 +1380,7 @@
       TVD: 'доллар тувалу',
     }
     // Shown first in "All currencies", the rest go A–Z.
-    const POPULAR = ['USD', 'EUR', 'KZT', 'KGS', 'RUB', 'CNY', 'TRY', 'GBP', 'AED', 'UZS', 'GEL', 'JPY', 'CHF', 'KRW', 'THB', 'INR', 'AMD', 'AZN', 'TJS', 'UAH', 'BYN', 'PLN', 'CAD', 'AUD']
+    const POPULAR = ['USD', 'EUR', 'KZT', 'KGS', 'RUB', 'CNY', 'TRY', 'GBP']
     const DEFAULT_ROWS = ['EUR', 'KGS', 'RUB', 'KZT', 'USD'] // last row is the input row
     const RATES_URLS = ['/api/fxpad-89/rates', 'https://open.er-api.com/v6/latest/USD']
     const STORE = 'fxpad89.'
@@ -1732,6 +1733,11 @@
       t.className = 'opt__text'
       t.append(curText(code))
       b.append(flagEl(code), t)
+      // A check on every currency that is on the converter's screen now
+      if (state.rows.includes(code)) {
+        // Tabler "check" (MIT)
+        b.insertAdjacentHTML('beforeend', '<svg class="opt__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><span class="sr-only">, selected</span>')
+      }
       return b
     }
 
@@ -1814,7 +1820,7 @@
       const found = all.filter((c) => matches(c, q))
       const groups = q ? [['', found]] : [
         ['POPULAR', found.filter((c) => POPULAR.includes(c))],
-        ['OTHER CURRENCIES', found.filter((c) => !POPULAR.includes(c))],
+        ['ALL CURRENCIES', found.filter((c) => !POPULAR.includes(c))],
       ]
       groups.forEach(([title, codes]) => {
         if (title && codes.length) list.append(head(title))
