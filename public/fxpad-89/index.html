@@ -919,7 +919,7 @@
         width: 100%;
         height: 18px;
         border-radius: 9px;
-        color: var(--ink);
+        color: var(--set-text-2);
         font-family: var(--font-num);
         font-size: 13px;
         line-height: 18px;
@@ -927,9 +927,11 @@
       }
       .settings .set-close, .settings .set-close * { touch-action: pinch-zoom; }
       .set-close::before, .set-close::after { content: ''; flex: 1 1 0; height: 1px; background: var(--set-line); }
-      .set-close__label { display: flex; align-items: center; gap: 6px; }
+      .set-close__label { display: flex; align-items: center; gap: 8px; }
       .set-close__label::after { content: ''; position: absolute; inset: -20px 0; }
-      .set-close svg { width: 14px; height: 14px; }
+      /* Cropped to the cross itself: empty space around it would push the pair
+         off the middle */
+      .set-close svg { width: 9px; height: 9px; }
       .set-plates { --lag: 45px; display: grid; }
       .set-plate {
         grid-area: 1 / 1;
@@ -1246,7 +1248,7 @@
           <span>Report a bug</span>
         </button>
       </div>
-      <button class="set-close settings__block" id="settingsDone" type="button"><span class="set-close__label">Close <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5"/></svg></span></button>
+      <button class="set-close settings__block" id="settingsDone" type="button"><span class="set-close__label">Close <svg viewBox="2.5 2.5 9 9" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5"/></svg></span></button>
       <div class="set-plates settings__block">
         <ul class="set-plate" id="aboutPlate" aria-label="About">
           <li><div class="set-spec"><span class="set-spec__k">model</span><span class="set-spec__v">fxPad-89</span></div></li>
