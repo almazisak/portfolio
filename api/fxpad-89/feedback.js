@@ -1,13 +1,14 @@
 // FXPAD-89 feedback endpoint: POST /api/fxpad-89/feedback
 //
-// Takes one free-form message from the converter's "Bug or idea" form and
-// passes it to a Telegram chat. Nothing is stored here.
+// Takes one free-form message from the converter's "Bug or idea" form and adds
+// it as a row to a private Google Sheet. The sheet has its own small Apps
+// Script web app (source: feedback-sheet.gs.txt next to this file) that
+// appends the row, so no Google keys live here.
 //
-// Needs two environment variables in Vercel:
-//   FXPAD_TELEGRAM_BOT_TOKEN  the token from @BotFather
-//   FXPAD_TELEGRAM_CHAT_ID    the chat the bot writes to
+// Needs one environment variable in Vercel:
+//   FXPAD_FEEDBACK_SHEET_URL  the web app's address, https://script.google.com/macros/s/…/exec
 
-const TIMEOUT_MS = 6000
+const TIMEOUT_MS = 12000 // a sleeping script takes a few seconds to start
 const MAX_BODY = 16000
 const MAX_TEXT = 2000
 const MAX_CONTACT = 120
@@ -70,42 +71,39 @@ export async function POST(request) {
   const text = clean(data.text, MAX_TEXT)
   if (!text) return reply(400, { error: 'empty' })
 
-  const token = process.env.FXPAD_TELEGRAM_BOT_TOKEN
-  const chat = process.env.FXPAD_TELEGRAM_CHAT_ID
-  if (!token || !chat) {
-    console.error('fxpad-89 feedback: Telegram is not configured')
+  const sheet = process.env.FXPAD_FEEDBACK_SHEET_URL
+  if (!sheet) {
+    console.error('fxpad-89 feedback: the sheet is not connected')
     return reply(503, { error: 'unavailable' })
   }
 
   const sender = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown'
   if (!allowed(sender)) return reply(429, { error: 'too_many' })
 
-  const contact = clean(data.contact, MAX_CONTACT).replace(/\s+/g, ' ')
-  const screen = /^\d{2,5}x\d{2,5}$/.test(data.screen) ? data.screen : 'unknown screen'
-  const message = [
+  const row = {
     text,
-    '',
-    `Reply to: ${contact || 'not given'}`,
-    `fxPad-89 · ${data.installed === true ? 'installed app' : 'browser tab'} · ${screen}`,
-    browserOf(request.headers.get('user-agent') || ''),
-  ].join('\n')
+    contact: clean(data.contact, MAX_CONTACT).replace(/\s+/g, ' '),
+    app: data.installed === true ? 'installed app' : 'browser tab',
+    screen: /^\d{2,5}x\d{2,5}$/.test(data.screen) ? data.screen : '',
+    browser: browserOf(request.headers.get('user-agent') || ''),
+  }
 
   try {
-    // Plain text, no parse_mode: whatever people type arrives as typed
-    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const res = await fetch(sheet, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chat, text: message, link_preview_options: { is_disabled: true } }),
+      body: JSON.stringify(row),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
-    if (!res.ok) {
-      const { description } = await res.json().catch(() => ({}))
-      console.error('fxpad-89 feedback: Telegram refused', res.status, description)
+    // A script that fails answers 200 with an HTML page, so ask for its own "ok"
+    const answer = await res.json().catch(() => null)
+    if (!res.ok || !answer || answer.ok !== true) {
+      console.error('fxpad-89 feedback: the sheet refused', res.status)
       return reply(502, { error: 'not_delivered' })
     }
   } catch (error) {
-    // The name only: never let the address with the token into the logs
-    console.error('fxpad-89 feedback: Telegram unreachable', error.name)
+    // The name only: never let the script's address into the logs
+    console.error('fxpad-89 feedback: the sheet is unreachable', error.name)
     return reply(502, { error: 'not_delivered' })
   }
   return reply(200, { ok: true })

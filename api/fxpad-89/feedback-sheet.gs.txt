@@ -1,0 +1,17 @@
+// Google Apps Script of the "fxPad-89 feedback" sheet (Extensions > Apps Script).
+// Kept here as a copy: the live one is pasted into the sheet and deployed as a
+// web app (Execute as: Me, Who has access: Anyone).
+function doPost(e) {
+  const lock = LockService.getScriptLock()
+  lock.waitLock(8000)
+  try {
+    const d = JSON.parse(e.postData.contents)
+    // The apostrophe keeps "=..." as text, so a message never runs as a formula
+    const t = (v) => (v ? "'" + String(v).slice(0, 2000) : '')
+    SpreadsheetApp.getActiveSpreadsheet().getSheets()[0]
+      .appendRow([new Date(), t(d.text), t(d.contact), t(d.app), t(d.screen), t(d.browser)])
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON)
+  } finally {
+    lock.releaseLock()
+  }
+}
