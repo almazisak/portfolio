@@ -529,9 +529,54 @@
       background: var(--scr-divider);
     }
     .opt:focus-visible { background: var(--scr-btn); }
+    /* ON SCREEN rows: the currency and, next to it, a handle that moves the row */
+    .slot { position: relative; display: flex; align-items: center; border-radius: 12px; }
+    .slot .opt { flex: 1; min-width: 0; }
+    .slot + .slot::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 60px;
+      right: 0;
+      height: 1px;
+      background: var(--scr-divider);
+    }
+    /* The row being replaced: a quiet fill, the title names it too */
+    .slot.is-target { background: var(--scr-btn); }
+    .slot.is-target::before, .slot.is-target + .slot::before { opacity: 0; }
+    .grip {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 56px;
+      border-radius: 12px;
+      color: var(--scr-text-2);
+      cursor: grab;
+      touch-action: none; /* the handle drags, the rest of the list scrolls */
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .grip svg { width: 24px; height: 24px; }
+    .picker__list.is-sorting .slot { transition: transform .2s var(--ease); }
+    .picker__list.is-sorting .slot::before { opacity: 0; }
+    /* One filled row at a time: the one under the finger */
+    .picker__list.is-sorting .slot { background: none; }
+    .picker__list.is-sorting .slot.is-lifted {
+      z-index: 1;
+      background: var(--scr-btn);
+      box-shadow: 0 0 0 1px var(--scr-divider), 0 8px 24px rgb(0 0 0 / 60%);
+      transition: none;
+    }
+    .is-lifted .grip { color: var(--scr-text); cursor: grabbing; }
     @media (hover: hover) {
       .opt:hover { background: var(--scr-btn); }
       .opt:hover::before, .opt:hover + .opt::before { opacity: 0; }
+      .slot .opt:hover { background: none; }
+      .slot:hover { background: var(--scr-btn); }
+      .slot:hover::before, .slot:hover + .slot::before { opacity: 0; }
+      .grip:hover { color: var(--scr-text); }
     }
     .opt__text { flex: 1; min-width: 0; }
     .opt__text .cur__name { overflow: hidden; text-overflow: ellipsis; }
@@ -1712,6 +1757,7 @@
     }
     function closePicker(fromHistory) {
       if (state.picking < 0) return
+      endDrag(false)
       const i = state.picking
       state.picking = -1
       els.app.classList.remove('is-picking')
@@ -1815,7 +1861,133 @@
         .map((s) => s.code)
     }
 
+    // ---------- ON SCREEN rows: order and the row to replace ----------
+    // A row of the converter in the picker: tap it to replace this one, drag
+    // the handle to move it. Without dragging: arrow keys on the handle, or a
+    // tap on it (also VoiceOver), which moves the row one place up.
+    function slotEl(code) {
+      const el = document.createElement('div')
+      el.className = 'slot'
+      el.dataset.code = code
+      const grip = document.createElement('button')
+      grip.type = 'button'
+      grip.className = 'grip'
+      // Tabler "grip-vertical" (MIT)
+      grip.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M8 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M8 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M14 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M14 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M14 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg>'
+      el.append(optEl(code, '', 'target'), grip)
+      return el
+    }
+    const slots = () => [...els.pickerList.querySelectorAll('.slot')]
+
+    // Marks and labels, without rebuilding the list (keeps scroll and focus)
+    function showTarget() {
+      const target = state.rows[state.picking]
+      $('pickerTitle').textContent = `Replace ${target}`
+      slots().forEach((el, i, all) => {
+        const code = el.dataset.code
+        const on = code === target
+        const opt = el.querySelector('.opt')
+        el.classList.toggle('is-target', on)
+        opt.dataset.act = on ? 'close' : 'target'
+        if (on) opt.setAttribute('aria-current', 'true')
+        else opt.removeAttribute('aria-current')
+        opt.setAttribute('aria-label', `${code}, ${nameOf(code)}. ${on ? 'Keep it and go back' : 'Replace this one instead'}`)
+        el.querySelector('.grip').setAttribute('aria-label',
+          `Move ${code} ${i ? 'up' : 'to the end'}. Position ${i + 1} of ${all.length}`)
+      })
+    }
+    function setTarget(code) {
+      state.picking = state.rows.indexOf(code)
+      showTarget()
+      els.searchStatus.textContent = `Replacing ${nameOf(code)}`
+    }
+
+    // The input row and the row to replace stay the same currencies, so the
+    // amounts do not change: only the order does.
+    function moveRow(from, to) {
+      const r = state.rows
+      if (to < 0 || to >= r.length || from === to) return
+      const input = r[state.active], target = r[state.picking]
+      const [code] = r.splice(from, 1)
+      r.splice(to, 0, code)
+      state.active = r.indexOf(input)
+      state.picking = r.indexOf(target)
+      save('rows', r)
+      save('active', state.active)
+      buildRows()
+      render()
+      const all = slots()
+      const el = all[from]
+      const focused = el.contains(document.activeElement) && document.activeElement
+      if (to > from) all[to].after(el)
+      else all[to].before(el)
+      if (focused) focused.focus({ preventScroll: true })
+      el.scrollIntoView({ block: 'nearest' })
+      showTarget()
+      els.searchStatus.textContent = `${nameOf(code)}, position ${to + 1} of ${r.length}`
+    }
+
+    let drag = null, dragged = false
+    els.pickerList.addEventListener('pointerdown', (e) => {
+      dragged = false
+      const grip = e.target.closest('.grip')
+      if (!grip || drag || !e.isPrimary || e.button) return
+      const el = grip.parentElement
+      const all = slots()
+      drag = {
+        id: e.pointerId, el, all, from: all.indexOf(el), to: all.indexOf(el), y: e.clientY, on: false,
+        scroll: els.pickerList.scrollTop,
+        tops: all.map((s) => s.offsetTop), h: el.offsetHeight,
+        scale: el.getBoundingClientRect().height / el.offsetHeight, // the desktop device is scaled
+      }
+      grip.setPointerCapture(e.pointerId)
+    })
+    els.pickerList.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return
+      const d = drag
+      if (!d.on) {
+        if (Math.abs(e.clientY - d.y) < 4) return
+        d.on = dragged = true
+        els.pickerList.classList.add('is-sorting')
+        d.el.classList.add('is-lifted')
+      }
+      // The list was scrolled and the finger is at its top: bring the first rows back
+      if (e.clientY < els.pickerList.getBoundingClientRect().top + 28) els.pickerList.scrollTop -= 8
+      const last = d.tops.length - 1
+      const dy = (e.clientY - d.y) / d.scale + els.pickerList.scrollTop - d.scroll
+      const top = Math.max(d.tops[0], Math.min(d.tops[last], d.tops[d.from] + dy))
+      d.to = Math.max(0, Math.min(last, Math.round((top - d.tops[0]) / d.h)))
+      d.all.forEach((el, i) => {
+        const shift = el === d.el ? top - d.tops[d.from]
+          : i > d.from && i <= d.to ? -d.h
+            : i < d.from && i >= d.to ? d.h : 0
+        el.style.transform = shift ? `translateY(${shift}px)` : ''
+      })
+    })
+    function endDrag(drop) {
+      if (!drag) return
+      const d = drag
+      drag = null
+      if (!d.on) return
+      els.pickerList.classList.remove('is-sorting')
+      d.el.classList.remove('is-lifted')
+      d.all.forEach((el) => { el.style.transform = '' })
+      if (drop) moveRow(d.from, d.to)
+    }
+    els.pickerList.addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.id) endDrag(true) })
+    ;['pointercancel', 'lostpointercapture'].forEach((t) => els.pickerList.addEventListener(t, (e) => {
+      if (drag && e.pointerId === drag.id) endDrag(false)
+    }))
+    els.pickerList.addEventListener('keydown', (e) => {
+      const grip = e.target.closest('.grip')
+      if (!grip || drag || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
+      e.preventDefault()
+      const i = slots().indexOf(grip.parentElement)
+      moveRow(i, i + (e.key === 'ArrowUp' ? -1 : 1))
+    })
+
     function buildPicker() {
+      endDrag(false)
       const q = normalize(els.search.value.trim())
       const list = els.pickerList
       list.textContent = ''
@@ -1826,8 +1998,9 @@
       const onScreen = state.rows.filter((c) => matches(c, q))
       if (onScreen.length) {
         list.append(head('ON SCREEN'))
-        // Current currency first, then the rest in screen order
-        ;[current, ...state.rows.filter((c) => c !== current)].filter((c) => onScreen.includes(c)).forEach((c) => list.append(row(c)))
+        // The whole list in screen order can be sorted. Search results cannot:
+        // there a tap puts the found currency in the row being replaced.
+        onScreen.forEach((c) => list.append(q ? row(c) : slotEl(c)))
       }
       const known = Object.keys(NAMES).filter((c) => !state.rates || rateOf(c))
       const rest = [...POPULAR, ...known.sort()]
@@ -1859,6 +2032,7 @@
           list.append(b)
         }
       }
+      showTarget()
       els.searchStatus.textContent = status
     }
 
@@ -2108,14 +2282,23 @@
         $('pickerBack').focus() // closes the phone keyboard, the whole list is visible
         return
       }
+      const grip = e.target.closest('.grip')
+      if (grip) {
+        if (dragged) { dragged = false; return } // the click that follows a drag
+        const all = slots()
+        const i = all.indexOf(grip.parentElement)
+        moveRow(i, i ? i - 1 : all.length - 1)
+        return
+      }
       const b = e.target.closest('.opt')
       if (!b) return
       if (b.dataset.act === 'close') closePicker()
+      else if (b.dataset.act === 'target') setTarget(b.dataset.code)
       else choose(b.dataset.code, b.dataset.act)
     })
     els.search.addEventListener('input', buildPicker)
     els.search.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && els.search.value.trim()) {
         const first = els.pickerList.querySelector('.opt[data-act="set"], .opt[data-act="swap"]')
         if (!first) return
         if ('similar' in first.dataset) {
@@ -2223,7 +2406,7 @@
         return
       }
       if (state.picking >= 0) {
-        if (e.key === 'Escape') closePicker()
+        if (e.key === 'Escape') { if (drag) endDrag(false); else closePicker() }
         return
       }
       const k = /^\d$/.test(e.key) ? e.key : KEYMAP[e.key]
