@@ -2208,8 +2208,8 @@
     })
 
     // ---------- Bug or idea ----------
-    // One free-form message, sent to api/fxpad-89/feedback.js. A draft stays in
-    // the form until it is sent, whatever is closed in between.
+    // One free-form message, sent to api/fxpad-89/feedback.js. A draft stays on
+    // this device until it is sent, whatever is closed in between.
     const NOTE = 'Sent with your browser and screen size.'
     let sending = false
     function formNote(text, error) {
@@ -2226,7 +2226,13 @@
       toPlate()
       els.formText.focus({ preventScroll: true })
     })
-    els.formText.addEventListener('input', () => { if (!sending) formNote(NOTE) })
+    els.formText.value = load('draft', '')
+    $('feedbackContact').value = load('draftContact', '')
+    els.form.addEventListener('input', () => {
+      save('draft', els.formText.value)
+      save('draftContact', $('feedbackContact').value)
+      if (!sending) formNote(NOTE)
+    })
     els.form.addEventListener('submit', async (e) => {
       e.preventDefault()
       if (sending) return
@@ -2256,14 +2262,17 @@
         if (!res.ok) throw new Error(res.status)
         const hadFocus = els.form.contains(document.activeElement)
         els.form.reset()
+        save('draft', '')
+        save('draftContact', '')
         formNote(NOTE)
         els.form.hidden = true
         $('feedbackDone').hidden = false
         if (hadFocus && isOn(els.feedbackBtn)) $('feedbackDone').focus({ preventScroll: true })
       } catch (error) {
         formNote(!navigator.onLine ? 'You are offline. Your text stays here.'
+          : error.message === '503' ? 'Not open for messages yet. Your text is saved here.'
           : error.message === '429' ? 'Too many messages. Try again in 10 minutes.'
-            : 'Not sent. Your text stays here, try again.', true)
+          : 'Not sent. Your text stays here, try again.', true)
       }
       sending = false
       send.removeAttribute('aria-disabled')
