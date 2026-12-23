@@ -1374,13 +1374,51 @@
       CHF: 'switzerland liechtenstein',
       AUD: 'australia', NZD: 'new zealand',
     }
+    // Russian search words. Currency and country names in Russian come from the
+    // browser (Intl); here is only what it lacks: everyday names, adjectives,
+    // shared currencies and codes it does not know. Search only, never shown.
+    const KEYWORDS_RU = {
+      USD: 'сша америка американский штаты бакс баксы эквадор панама сальвадор',
+      EUR: 'европа европейский еврозона германия франция италия испания нидерланды голландия австрия бельгия финляндия греция ирландия португалия хорватия эстония латвия литва словакия словения кипр мальта люксембург черногория косово болгария',
+      KZT: 'казахстанский тг',
+      KGS: 'кыргызский кыргызстанский кыргызстан',
+      RUB: 'рф',
+      GBP: 'англия английский британия шотландия уэльс',
+      AED: 'эмираты арабские объединенные',
+      BYN: 'беларусский белоруссия',
+      TMT: 'туркмения',
+      MDL: 'молдавия',
+      CZK: 'чехия чешский',
+      JPY: 'йена',
+      KRW: 'южная корея корейский',
+      INR: 'рупии',
+      TRY: 'турецкий',
+      ZAR: 'юар ранд',
+      CHF: 'лихтенштейн',
+      ANG: 'кюрасао синт-мартен',
+      XCG: 'карибский гульден кюрасао синт-мартен',
+      XOF: 'западная африка западноафриканский сенегал кот-дивуар мали бенин буркина-фасо того нигер гвинея-бисау',
+      XAF: 'центральная африка центральноафриканский камерун габон чад конго экваториальная гвинея',
+      XCD: 'карибы антигуа доминика гренада сент-люсия сент-китс сент-винсент ангилья монтсеррат',
+      XPF: 'французская полинезия новая каледония',
+      SLE: 'сьерра-леонский леоне',
+      FOK: 'фарерская крона фареры фарерские острова',
+      GGP: 'гернсийский фунт гернси',
+      IMP: 'мэнский фунт остров мэн',
+      JEP: 'джерсийский фунт джерси',
+      KID: 'доллар кирибати',
+      TVD: 'доллар тувалу',
+    }
     // Shown first in "All currencies", the rest go A–Z.
     const POPULAR = ['USD', 'EUR', 'KZT', 'KGS', 'RUB', 'CNY', 'TRY', 'GBP', 'AED', 'UZS', 'GEL', 'JPY', 'CHF', 'KRW', 'THB', 'INR', 'AMD', 'AZN', 'TJS', 'UAH', 'BYN', 'PLN', 'CAD', 'AUD']
     const DEFAULT_ROWS = ['EUR', 'KGS', 'RUB', 'KZT', 'USD'] // last row is the input row
     const RATES_URLS = ['/api/fxpad-89/rates', 'https://open.er-api.com/v6/latest/USD']
     const STORE = 'fxpad89.'
 
-    const regionNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }) } catch { return null } })()
+    const displayNames = (lang, type) => { try { return new Intl.DisplayNames([lang], { type, fallback: 'none' }) } catch { return null } }
+    const regionNames = displayNames('en', 'region')
+    const regionNamesRu = displayNames('ru', 'region')
+    const currencyNamesRu = displayNames('ru', 'currency')
     const flagFile = (c) => FLAG[c] || c.slice(0, 2).toLowerCase()
     const nameOf = (c) => NAMES[c] || c
 
@@ -1746,10 +1784,18 @@
       return h
     }
 
+    // ё and е are the same letter for search
+    const normalize = (s) => s.toLowerCase().replace(/ё/g, 'е')
+    // Everything a currency can be found by, in English and Russian
+    const searchTexts = {}
     function searchText(code) {
-      let country = ''
-      try { if (regionNames && !FLAG[code]) country = regionNames.of(code.slice(0, 2)) || '' } catch {}
-      return `${code} ${nameOf(code)} ${country} ${KEYWORDS[code] || ''}`.toLowerCase()
+      if (searchTexts[code]) return searchTexts[code]
+      const say = (names, c) => { try { return (names && names.of(c)) || '' } catch { return '' } }
+      const region = FLAG[code] ? '' : code.slice(0, 2) // shared currencies have no country of their own
+      return (searchTexts[code] = normalize([
+        code, nameOf(code), region && say(regionNames, region), KEYWORDS[code] || '',
+        say(currencyNamesRu, code), region && say(regionNamesRu, region), KEYWORDS_RU[code] || '',
+      ].join(' ')))
     }
 
     function matches(code, q) {
@@ -1799,7 +1845,7 @@
     }
 
     function buildPicker() {
-      const q = els.search.value.trim().toLowerCase()
+      const q = normalize(els.search.value.trim())
       const list = els.pickerList
       list.textContent = ''
       const current = state.rows[state.picking]
