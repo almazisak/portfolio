@@ -689,7 +689,7 @@
         border-radius: 0;
         box-shadow: 0 0 0 rgb(0 0 0 / 0%), 0 0 0 rgb(0 0 0 / 0%);
         transform-origin: 0 0;
-        transition: transform .45s var(--ease), border-radius .45s var(--ease), box-shadow .45s var(--ease), translate .25s var(--ease);
+        transition: transform .45s var(--ease), border-radius .45s var(--ease), box-shadow .45s var(--ease);
       }
       .app.is-settings .device {
         --back: calc(1 - var(--p, 0)); /* 1 = settings, 0 = converter */
@@ -698,7 +698,7 @@
         transform:
           translate(calc(var(--set-x) * var(--back)), calc(var(--set-y) * var(--back)))
           scale(calc(var(--set-s) + (1 - var(--set-s)) * var(--p, 0)));
-        transition: transform .6s var(--ease-zoom), border-radius .6s var(--ease-zoom), box-shadow .6s var(--ease-zoom), translate .25s var(--ease);
+        transition: transform .6s var(--ease-zoom), border-radius .6s var(--ease-zoom), box-shadow .6s var(--ease-zoom);
       }
       /* Glare on the glass, seen only from a distance. It ends 40 px under the
          slab's top, so the slab's rounded corners sit on it. */
@@ -769,12 +769,12 @@
         overscroll-behavior: contain;
         color: var(--ink);
         visibility: hidden;
-        transition: visibility 0s .45s, translate .25s var(--ease);
+        transition: visibility 0s .45s;
         outline: none;
         user-select: none;
         -webkit-user-select: none;
       }
-      .app.is-settings .settings { visibility: visible; overflow-y: auto; transition: visibility 0s, translate .25s var(--ease); }
+      .app.is-settings .settings { visibility: visible; overflow-y: auto; transition: visibility 0s; }
       .settings__block {
         flex: none;
         transform: translateY(calc(var(--set-dy, 100vh) + var(--lag, 0px)));
@@ -905,9 +905,6 @@
       /* Install app: lit while the nameplate shows the instructions */
       .set-key--install .set-key__led { background: transparent; }
       .set-key--install[aria-expanded="true"] .set-key__led { background: var(--set-led-on-blue); box-shadow: 0 0 5px var(--set-led-glow); }
-      /* Bug or idea: lit while the nameplate shows the form */
-      .set-key--feedback .set-key__led { background: transparent; }
-      .set-key--feedback[aria-expanded="true"] .set-key__led { background: var(--set-led); box-shadow: 0 0 5px var(--set-led-glow); }
       /* Label: "Clicks on" or "Clicks off" */
       .set-key__on, [aria-checked="true"] .set-key__off { display: none; }
       [aria-checked="true"] .set-key__on { display: inline; }
@@ -1003,12 +1000,62 @@
       .set-step__look b { color: var(--set-link); font-size: 14px; font-weight: 600; }
       .set-step__look svg { width: 20px; height: 20px; }
       .set-step__look .set-step__then { width: 14px; height: 14px; opacity: .6; }
-      /* Bug or idea: one free-form field in the nameplate's place, the same
-         height (Figma "Feedback keys · r24", A). 16 px text: iOS zooms the
-         page in on a field with anything smaller. */
-      .feedback { display: grid; height: 182px; }
+      /* Bug or idea: a bottom sheet of the numpad's material over the settings
+         (Figma "Feedback sheet · r25"). The dialog itself is the dimmed screen,
+         as tall as the app: a fixed bottom edge would sit too high in the iOS
+         home-screen app (see --app-h). --kb-form: the phone keyboard's height. */
+      .fb-sheet {
+        position: fixed;
+        z-index: 10;
+        inset: 0 0 auto;
+        width: 100%;
+        height: var(--app-h);
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0 0 var(--kb-form, 0px);
+        border: 0;
+        overflow: hidden;
+        color: var(--ink);
+        background: rgb(0 0 0 / 0%);
+        transition: background .3s, padding .25s var(--ease);
+        transition: background .3s, padding .25s var(--ease), display .3s allow-discrete, overlay .3s allow-discrete;
+      }
+      .fb-sheet::backdrop { background: none; }
+      .fb-sheet[open] { display: flex; flex-direction: column; justify-content: flex-end; background: rgb(0 0 0 / 45%); }
+      .fb-sheet__panel {
+        display: flex;
+        flex-direction: column;
+        flex: 0 1 auto;
+        min-height: 0;
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+        padding: 0 23px max(24px, env(safe-area-inset-bottom, 0px));
+        border-radius: 28px 28px 0 0;
+        background: linear-gradient(var(--sheet-top), var(--sheet-bottom));
+        box-shadow: inset 0 2px 1px var(--sheet-rim), 0 -4px 16px rgb(0 0 0 / 25%);
+        transform: translateY(100%);
+        transition: transform .3s var(--ease);
+      }
+      .fb-sheet[open] .fb-sheet__panel { transform: translateY(var(--drag, 0px)); }
+      @starting-style {
+        .fb-sheet[open] { background: rgb(0 0 0 / 0%); }
+        .fb-sheet[open] .fb-sheet__panel { transform: translateY(100%); }
+      }
+      .fb-sheet.is-dragging .fb-sheet__panel { transition: none; }
+      .fb-sheet.is-typing .fb-sheet__panel { padding-bottom: 12px; }
+      .fb-sheet :focus-visible { outline-color: var(--ink); }
+      /* Grabber and title: swipe this part down to close */
+      .fb-sheet__top { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 20px 0 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
+      .fb-sheet__top::before { content: ''; position: absolute; top: 8px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--set-plate-line); }
+      .fb-sheet h2 { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; }
+      .fb-sheet__close { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; border-radius: 50%; }
+      .fb-sheet__close svg { width: 20px; height: 20px; }
+      /* 16 px text: iOS zooms the page in on a field with anything smaller */
+      .feedback { display: grid; flex: 0 1 232px; height: 232px; min-height: 140px; border: 1px solid var(--set-plate-line); border-radius: 20px; overflow: hidden; }
       .feedback > * { grid-area: 1 / 1; min-width: 0; }
-      .feedback__form { display: flex; flex-direction: column; margin: 0; }
+      .feedback__form { display: flex; flex-direction: column; min-height: 0; margin: 0; }
       .feedback :is(textarea, input) {
         display: block;
         width: 100%;
@@ -1024,10 +1071,10 @@
         -webkit-user-select: text;
       }
       /* The caret shows which field is on; the plate's outline goes dark with it */
-      .settings .feedback :is(textarea, input):focus-visible { outline: none; }
+      .feedback :is(textarea, input):focus-visible { outline: none; }
       .feedback:has(:is(textarea, input):focus) { border-color: var(--ink); }
       .feedback ::placeholder { color: var(--set-text-2); opacity: 1; }
-      .settings .feedback textarea { flex: 1 1 0; min-height: 0; padding: 14px 16px 0; resize: none; touch-action: pan-y pinch-zoom; }
+      .feedback textarea { flex: 1 1 0; min-height: 0; padding: 14px 16px 0; resize: none; touch-action: pan-y pinch-zoom; }
       .feedback__note { margin: 0; padding: 4px 16px 8px; color: var(--set-text-2); font-size: 12px; line-height: 16px; }
       .feedback__note.is-error { color: var(--set-error); }
       .feedback__row { position: relative; flex: none; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px 0 0; }
@@ -1042,9 +1089,6 @@
       .feedback__done { align-self: center; margin: 0; padding: 0 24px; font-size: 16px; line-height: 22px; text-align: center; outline: none; }
       .feedback__done span { display: block; color: var(--set-text-2); font-size: 14px; line-height: 20px; }
       .feedback [hidden] { display: none; }
-      /* The phone keyboard is open: the device and the settings ride up until
-         the form stands right above it (fitForm) */
-      .app.is-settings :is(.device, .settings) { translate: 0 calc(-1 * var(--lift, 0px)); }
       a.set-spec { outline-offset: -3px; }
       @media (hover: hover) {
         a.set-spec:hover { background: var(--set-card); }
@@ -1287,11 +1331,10 @@
           </span></span>
           <span>Install app</span>
         </button>
-        <button class="set-key set-key--feedback" id="feedbackBtn" type="button" aria-expanded="false" aria-controls="feedbackPlate">
+        <button class="set-key set-key--feedback" id="feedbackBtn" type="button" aria-haspopup="dialog">
           <span class="key key--op" aria-hidden="true"><span class="set-key__shadow"><span></span></span><span class="key__cap">
             <!-- Tabler "message" (MIT) -->
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h8M8 13h6M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12z"/></svg>
-            <span class="set-key__led"></span>
           </span></span>
           <span>Bug or idea</span>
         </button>
@@ -1316,23 +1359,35 @@
             <li><div class="set-step"><span class="set-step__n" aria-hidden="true">3</span><span class="set-step__t">Tap Install</span><span class="set-step__look" aria-hidden="true"><b>Install</b></span></div></li>
           </ol>
         </div>
-        <div class="set-plate feedback is-off" id="feedbackPlate" role="group" aria-label="Bug or idea">
-          <form class="feedback__form" id="feedbackForm" novalidate>
-            <textarea id="feedbackText" name="text" maxlength="2000" placeholder="What broke, or what would you add?" aria-label="What broke, or what would you add?" aria-describedby="feedbackNote"></textarea>
-            <p class="feedback__note" id="feedbackNote" role="status"></p>
-            <div class="feedback__row">
-              <label><span class="sr-only">Email for a reply, optional</span><input id="feedbackContact" name="contact" type="email" maxlength="120" placeholder="Email for a reply, optional" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
-              <button class="feedback__send" id="feedbackSend" type="submit">Send</button>
-            </div>
-            <!-- Not for people: a filled-in field gives a bot away -->
-            <input class="feedback__trap" id="feedbackTrap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-          </form>
-          <p class="feedback__done" id="feedbackDone" tabindex="-1" hidden>Sent, thank you.<span>I read every message.</span></p>
-        </div>
       </div>
     </section>
   </div>
   <p class="device-hint">Your keyboard works too: digits, + − * /, Enter, Backspace, Esc.</p>
+
+  <!-- Phone: Bug or idea, a bottom sheet over the settings -->
+  <dialog class="fb-sheet" id="feedbackSheet" aria-labelledby="feedbackTitle">
+    <div class="fb-sheet__panel" id="feedbackPanel">
+      <div class="fb-sheet__top" id="feedbackTop">
+        <h2 id="feedbackTitle">Bug or idea</h2>
+        <button class="fb-sheet__close" id="feedbackClose" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="feedback">
+        <form class="feedback__form" id="feedbackForm" novalidate>
+          <textarea id="feedbackText" name="text" maxlength="2000" placeholder="What broke, or what would you add?" aria-label="What broke, or what would you add?" aria-describedby="feedbackNote"></textarea>
+          <p class="feedback__note" id="feedbackNote" role="status"></p>
+          <div class="feedback__row">
+            <label><span class="sr-only">Email for a reply, optional</span><input id="feedbackContact" name="contact" type="email" maxlength="120" placeholder="Email for a reply, optional" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+            <button class="feedback__send" id="feedbackSend" type="submit">Send</button>
+          </div>
+          <!-- Not for people: a filled-in field gives a bot away -->
+          <input class="feedback__trap" id="feedbackTrap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </form>
+        <p class="feedback__done" id="feedbackDone" tabindex="-1" hidden>Sent, thank you.<span>I read every message.</span></p>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Desktop settings, until the desktop settings block replaces it -->
   <dialog class="dialog" id="settingsDialog" aria-labelledby="settingsTitle">
@@ -1662,6 +1717,7 @@
       settingsBtn: $('settingsBtn'), settingsBack: $('settingsBack'), installBtn: $('installBtn'), device: $('device'),
       screen: $('screen'), sheet: $('sheet'),
       feedbackBtn: $('feedbackBtn'), form: $('feedbackForm'), formText: $('feedbackText'), formNote: $('feedbackNote'),
+      fb: $('feedbackSheet'),
     }
 
     function flagEl(code) {
@@ -2134,11 +2190,10 @@
       els.settingsBtn.focus({ preventScroll: true })
     }
 
-    // One plate at a time: the specs, the install steps or the feedback form
+    // One plate at a time: the specs or the install steps
     function showPlate(name) {
       els.installBtn.setAttribute('aria-expanded', String(name === 'install'))
-      els.feedbackBtn.setAttribute('aria-expanded', String(name === 'feedback'))
-      for (const n of ['about', 'install', 'feedback']) $(n + 'Plate').classList.toggle('is-off', n !== name)
+      for (const n of ['about', 'install']) $(n + 'Plate').classList.toggle('is-off', n !== name)
     }
     const isOn = (btn) => btn.getAttribute('aria-expanded') === 'true'
     // The gear in the header: the settings screen on the phone, the dialog on
@@ -2146,6 +2201,7 @@
     function syncSettingsBtn() {
       const b = els.settingsBtn
       if (deviceMode.matches) {
+        closeFeedback()
         closeSettings()
         b.setAttribute('aria-haspopup', 'dialog')
         b.removeAttribute('aria-expanded')
@@ -2305,6 +2361,7 @@
     $('pickerBack').addEventListener('click', () => closePicker())
     window.addEventListener('popstate', () => {
       if (ownPops) { ownPops--; return }
+      if (els.fb.open) { closeFeedback(true); return }
       if (state.settings) closeSettings(true)
       else closePicker(true)
     })
@@ -2343,15 +2400,44 @@
       els.formNote.classList.toggle('is-error', !!error)
     }
     formNote(NOTE)
+    // The sheet is a step in the history, so Back closes it and not the settings
     els.feedbackBtn.addEventListener('click', () => {
-      const on = !isOn(els.feedbackBtn)
-      showPlate(on ? 'feedback' : 'about')
-      if (!on) return
+      if (els.fb.open || ownPops) return
       els.form.hidden = false
       $('feedbackDone').hidden = true
-      toPlate()
+      els.fb.showModal()
+      history.pushState({ feedback: true }, '')
       els.formText.focus({ preventScroll: true })
     })
+    function closeFeedback(fromHistory) {
+      if (!els.fb.open) return
+      els.fb.close() // the focus goes back to the key
+      els.fb.classList.remove('is-dragging')
+      if (!fromHistory && history.state && history.state.feedback) goBack()
+    }
+    els.fb.addEventListener('cancel', (e) => { e.preventDefault(); closeFeedback() }) // Esc
+    els.fb.addEventListener('click', (e) => { if (e.target === els.fb) closeFeedback() })
+    $('feedbackClose').addEventListener('click', () => closeFeedback())
+    // Swipe the top of the sheet down to close it
+    let pull = null
+    $('feedbackTop').addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button || e.target.closest('button')) return
+      pull = { id: e.pointerId, y: e.clientY }
+      e.currentTarget.setPointerCapture(e.pointerId)
+      els.fb.classList.add('is-dragging')
+    })
+    $('feedbackTop').addEventListener('pointermove', (e) => {
+      if (pull && e.pointerId === pull.id) els.fb.style.setProperty('--drag', Math.max(0, e.clientY - pull.y) + 'px')
+    })
+    const pullEnd = (e) => {
+      if (!pull || e.pointerId !== pull.id) return
+      const far = e.type === 'pointerup' && e.clientY - pull.y > 60
+      pull = null
+      els.fb.classList.remove('is-dragging')
+      if (far) closeFeedback()
+      els.fb.style.removeProperty('--drag')
+    }
+    for (const t of ['pointerup', 'pointercancel']) $('feedbackTop').addEventListener(t, pullEnd)
     els.formText.value = load('draft', '')
     $('feedbackContact').value = load('draftContact', '')
     els.form.addEventListener('input', () => {
@@ -2393,7 +2479,7 @@
         formNote(NOTE)
         els.form.hidden = true
         $('feedbackDone').hidden = false
-        if (hadFocus && isOn(els.feedbackBtn)) $('feedbackDone').focus({ preventScroll: true })
+        if (hadFocus && els.fb.open) $('feedbackDone').focus({ preventScroll: true })
       } catch (error) {
         formNote(!navigator.onLine ? 'You are offline. Your text stays here.'
           : error.message === '503' ? 'Not open for messages yet. Your text is saved here.'
@@ -2413,7 +2499,7 @@
     els.app.addEventListener('pointerdown', (e) => {
       swiped = false
       if (!e.isPrimary) { endSwipe(false); endDrag(false); return } // a second finger: pinch zoom
-      if (!state.settings || e.button || e.target.closest('#feedbackPlate')) return // the form selects and scrolls text
+      if (!state.settings || e.button) return
       if (els.settings.classList.contains('is-scrollable') && !e.target.closest('#settingsBack, #settingsDone')) return
       swipe = { id: e.pointerId, y: e.clientY, x: e.clientX, on: false, lastY: e.clientY, lastT: e.timeStamp, v: 0 }
     })
@@ -2465,7 +2551,7 @@
     // Hardware keyboard on desktop
     const KEYMAP = { Enter: '=', '=': '=', Backspace: 'back', Delete: 'C', Escape: 'C', ',': '.', '.': '.', '+': '+', '-': '-', '*': '*', x: '*', '/': '/', '%': '%' }
     document.addEventListener('keydown', (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || els.dialog.open) return
+      if (e.metaKey || e.ctrlKey || e.altKey || els.dialog.open || els.fb.open) return
       if (drag && e.key === 'Escape') {
         e.preventDefault()
         const { moved } = drag
@@ -2559,24 +2645,15 @@
       els.app.style.setProperty('--kb', kb + 'px')
       els.app.classList.toggle('is-typing', kb > 0)
     }
-    // The same for the feedback form: lift the settings until the form is above the keyboard
-    let lift = 0
+    // The same for the feedback sheet: it stands on the keyboard
     function fitForm() {
-      let next = 0
-      if (vv && !deviceMode.matches && state.settings && els.form.contains(document.activeElement)) {
-        const appBottom = els.app.getBoundingClientRect().bottom
-        const visible = vv.offsetTop + vv.height
-        if (appBottom - visible > 80) {
-          // Where the form stands without the lift (offsets ignore transforms)
-          const plate = $('feedbackPlate')
-          let bottom = els.app.getBoundingClientRect().top + plate.offsetHeight - els.settings.scrollTop
-          for (let n = plate; n && n !== els.app; n = n.offsetParent) bottom += n.offsetTop
-          next = Math.max(0, Math.round(bottom + 12 - visible))
-        }
+      let kb = 0
+      if (vv && els.fb.open) {
+        const hidden = els.fb.getBoundingClientRect().bottom - (vv.offsetTop + vv.height)
+        if (hidden > 80 && els.form.contains(document.activeElement)) kb = Math.round(hidden)
       }
-      if (next === lift) return
-      lift = next
-      els.app.style.setProperty('--lift', lift + 'px')
+      els.fb.style.setProperty('--kb-form', kb + 'px')
+      els.fb.classList.toggle('is-typing', kb > 0)
     }
     if (vv) {
       for (const t of ['resize', 'scroll']) {
@@ -2586,7 +2663,6 @@
     }
     els.form.addEventListener('focusin', () => { fitForm(); setTimeout(fitForm, 300); setTimeout(fitForm, 700) })
     els.form.addEventListener('focusout', () => setTimeout(fitForm, 0))
-    els.settings.addEventListener('scroll', fitForm)
     els.search.addEventListener('focus', () => {
       fitKeyboard()
       // The keyboard slides in after focus; catch up if no resize event comes
