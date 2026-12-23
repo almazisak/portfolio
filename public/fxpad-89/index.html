@@ -90,7 +90,8 @@
       --set-led-glow: rgb(72 240 139 / 70%);
       --set-led-off: rgb(28 27 25 / 22%);
       --set-led-on-blue: #48f08b;
-      --set-link: #2e5cb0; /* Add / Install in the steps, as the system shows them */
+      --set-link: #2e5cb0; /* Add / Install in the steps, as the system shows them; Send */
+      --set-error: #a3231b;
     }
 
     * { box-sizing: border-box; }
@@ -672,7 +673,7 @@
         border-radius: 0;
         box-shadow: 0 0 0 rgb(0 0 0 / 0%), 0 0 0 rgb(0 0 0 / 0%);
         transform-origin: 0 0;
-        transition: transform .45s var(--ease), border-radius .45s var(--ease), box-shadow .45s var(--ease);
+        transition: transform .45s var(--ease), border-radius .45s var(--ease), box-shadow .45s var(--ease), translate .25s var(--ease);
       }
       .app.is-settings .device {
         --back: calc(1 - var(--p, 0)); /* 1 = settings, 0 = converter */
@@ -681,7 +682,7 @@
         transform:
           translate(calc(var(--set-x) * var(--back)), calc(var(--set-y) * var(--back)))
           scale(calc(var(--set-s) + (1 - var(--set-s)) * var(--p, 0)));
-        transition: transform .6s var(--ease-zoom), border-radius .6s var(--ease-zoom), box-shadow .6s var(--ease-zoom);
+        transition: transform .6s var(--ease-zoom), border-radius .6s var(--ease-zoom), box-shadow .6s var(--ease-zoom), translate .25s var(--ease);
       }
       /* Glare on the glass, seen only from a distance. It ends 40 px under the
          slab's top, so the slab's rounded corners sit on it. */
@@ -752,12 +753,12 @@
         overscroll-behavior: contain;
         color: var(--ink);
         visibility: hidden;
-        transition: visibility 0s .45s;
+        transition: visibility 0s .45s, translate .25s var(--ease);
         outline: none;
         user-select: none;
         -webkit-user-select: none;
       }
-      .app.is-settings .settings { visibility: visible; overflow-y: auto; transition: visibility 0s; }
+      .app.is-settings .settings { visibility: visible; overflow-y: auto; transition: visibility 0s, translate .25s var(--ease); }
       .settings__block {
         flex: none;
         transform: translateY(calc(var(--set-dy, 100vh) + var(--lag, 0px)));
@@ -873,7 +874,6 @@
       }
       .set-key .key.is-down .key__cap::before, .set-key:active .key__cap::before,
       .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key__cap::before { opacity: 1; }
-      .set-key[aria-disabled="true"] { cursor: default; }
       /* Key clicks: a green LED next to the speaker, dark when off */
       .set-key .set-key__led {
         position: absolute;
@@ -889,6 +889,9 @@
       /* Install app: lit while the nameplate shows the instructions */
       .set-key--install .set-key__led { background: transparent; }
       .set-key--install[aria-expanded="true"] .set-key__led { background: var(--set-led-on-blue); box-shadow: 0 0 5px var(--set-led-glow); }
+      /* Bug or idea: lit while the nameplate shows the form */
+      .set-key--feedback .set-key__led { background: transparent; }
+      .set-key--feedback[aria-expanded="true"] .set-key__led { background: var(--set-led); box-shadow: 0 0 5px var(--set-led-glow); }
       /* Label: "Clicks on" or "Clicks off" */
       .set-key__on, [aria-checked="true"] .set-key__off { display: none; }
       [aria-checked="true"] .set-key__on { display: inline; }
@@ -984,6 +987,48 @@
       .set-step__look b { color: var(--set-link); font-size: 14px; font-weight: 600; }
       .set-step__look svg { width: 20px; height: 20px; }
       .set-step__look .set-step__then { width: 14px; height: 14px; opacity: .6; }
+      /* Bug or idea: one free-form field in the nameplate's place, the same
+         height (Figma "Feedback keys · r24", A). 16 px text: iOS zooms the
+         page in on a field with anything smaller. */
+      .feedback { display: grid; height: 182px; }
+      .feedback > * { grid-area: 1 / 1; min-width: 0; }
+      .feedback__form { display: flex; flex-direction: column; margin: 0; }
+      .feedback :is(textarea, input) {
+        display: block;
+        width: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        color: var(--ink);
+        font: 400 16px/22px var(--font-ui);
+        -webkit-appearance: none;
+        appearance: none;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      /* The caret shows which field is on; the plate's outline goes dark with it */
+      .settings .feedback :is(textarea, input):focus-visible { outline: none; }
+      .feedback:has(:is(textarea, input):focus) { border-color: var(--ink); }
+      .feedback ::placeholder { color: var(--set-text-2); opacity: 1; }
+      .settings .feedback textarea { flex: 1 1 0; min-height: 0; padding: 14px 16px 0; resize: none; touch-action: pan-y pinch-zoom; }
+      .feedback__note { margin: 0; padding: 4px 16px 8px; color: var(--set-text-2); font-size: 12px; line-height: 16px; }
+      .feedback__note.is-error { color: var(--set-error); }
+      .feedback__row { position: relative; flex: none; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px 0 0; }
+      .feedback__row::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--set-line); }
+      .feedback__row label { flex: 1 1 0; min-width: 0; }
+      .feedback__row input { height: 55px; padding: 0 0 0 16px; }
+      .feedback__send { position: relative; flex: none; height: 36px; padding: 0 18px; border-radius: 18px; background: var(--set-link); color: #fff; font-size: 14px; font-weight: 600; }
+      .feedback__send::after { content: ''; position: absolute; inset: -4px 0; }
+      .feedback__send:active { filter: brightness(.92); }
+      .feedback__send[aria-disabled="true"] { opacity: .6; }
+      .feedback__trap { position: absolute; left: -9999px; }
+      .feedback__done { align-self: center; margin: 0; padding: 0 24px; font-size: 16px; line-height: 22px; text-align: center; outline: none; }
+      .feedback__done span { display: block; color: var(--set-text-2); font-size: 14px; line-height: 20px; }
+      .feedback [hidden] { display: none; }
+      /* The phone keyboard is open: the device and the settings ride up until
+         the form stands right above it (fitForm) */
+      .app.is-settings :is(.device, .settings) { translate: 0 calc(-1 * var(--lift, 0px)); }
       a.set-spec { outline-offset: -3px; }
       @media (hover: hover) {
         a.set-spec:hover { background: var(--set-card); }
@@ -1225,13 +1270,13 @@
           </span></span>
           <span>Install app</span>
         </button>
-        <!-- Not wired up yet: the bug report comes later. aria-disabled, not
-             disabled: the key still presses like a real key -->
-        <button class="set-key" type="button" aria-disabled="true">
+        <button class="set-key set-key--feedback" id="feedbackBtn" type="button" aria-expanded="false" aria-controls="feedbackPlate">
           <span class="key key--op" aria-hidden="true"><span class="set-key__shadow"><span></span></span><span class="key__cap">
-            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9V7.5C12 6.70435 11.6839 5.94129 11.1213 5.37868C10.5587 4.81607 9.79565 4.5 9 4.5C8.20435 4.5 7.44129 4.81607 6.87868 5.37868C6.31607 5.94129 6 6.70435 6 7.5V9M12 9V11.25C12 11.6562 11.9176 12.0538 11.7621 12.4207M12 9H15M11.7621 12.4207C11.6131 12.7725 11.3967 13.0959 11.1213 13.3713C10.5587 13.9339 9.79565 14.25 9 14.25M11.7621 12.4207L11.7 12.375M11.7621 12.4207L14.25 14.25M9 14.25C8.20435 14.25 7.44129 13.9339 6.87868 13.3713C6.60327 13.0959 6.38695 12.7725 6.23785 12.4207M9 14.25V8.25M6.23785 12.4207C6.08237 12.0538 6 11.6562 6 11.25V9M6.23785 12.4207L6.3 12.375M6.23785 12.4207L3.75 14.25M6 9H3M6.3 6L4.125 4.125M11.7 6L13.875 4.125"/></svg>
+            <!-- Tabler "message" (MIT) -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h8M8 13h6M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12z"/></svg>
+            <span class="set-key__led"></span>
           </span></span>
-          <span>Report a bug</span>
+          <span>Bug or idea</span>
         </button>
       </div>
       <button class="set-close settings__block" id="settingsDone" type="button"><span class="set-close__label">Close <svg viewBox="2.5 2.5 9 9" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5"/></svg></span></button>
@@ -1253,6 +1298,19 @@
             <li><div class="set-step"><span class="set-step__n" aria-hidden="true">2</span><span class="set-step__t">Add to Home screen</span><span class="set-step__look" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="3.3"/><path d="M10 7V13M7 10H13"/></svg></span></div></li>
             <li><div class="set-step"><span class="set-step__n" aria-hidden="true">3</span><span class="set-step__t">Tap Install</span><span class="set-step__look" aria-hidden="true"><b>Install</b></span></div></li>
           </ol>
+        </div>
+        <div class="set-plate feedback is-off" id="feedbackPlate" role="group" aria-label="Bug or idea">
+          <form class="feedback__form" id="feedbackForm" novalidate>
+            <textarea id="feedbackText" name="text" maxlength="2000" placeholder="What broke, or what would you add?" aria-label="What broke, or what would you add?" aria-describedby="feedbackNote"></textarea>
+            <p class="feedback__note" id="feedbackNote" role="status"></p>
+            <div class="feedback__row">
+              <label><span class="sr-only">Email for a reply, optional</span><input id="feedbackContact" name="contact" type="email" maxlength="120" placeholder="Email for a reply, optional" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+              <button class="feedback__send" id="feedbackSend" type="submit">Send</button>
+            </div>
+            <!-- Not for people: a filled-in field gives a bot away -->
+            <input class="feedback__trap" id="feedbackTrap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+          </form>
+          <p class="feedback__done" id="feedbackDone" tabindex="-1" hidden>Sent, thank you.<span>I read every message.</span></p>
         </div>
       </div>
     </section>
@@ -1586,6 +1644,7 @@
       search: $('search'), searchStatus: $('searchStatus'), dialog: $('settingsDialog'), settings: $('settings'),
       settingsBtn: $('settingsBtn'), settingsBack: $('settingsBack'), installBtn: $('installBtn'), device: $('device'),
       screen: $('screen'), sheet: $('sheet'),
+      feedbackBtn: $('feedbackBtn'), form: $('feedbackForm'), formText: $('feedbackText'), formNote: $('feedbackNote'),
     }
 
     function flagEl(code) {
@@ -1924,7 +1983,7 @@
     function openSettings() {
       if (state.settings || state.picking >= 0 || ownPops || deviceMode.matches) return
       layoutSettings()
-      showInstall(false)
+      showPlate('about')
       state.settings = true
       els.app.classList.add('is-settings')
       els.screen.inert = true
@@ -1949,12 +2008,13 @@
       els.settingsBtn.focus({ preventScroll: true })
     }
 
-    // Install app: the nameplate shows the steps instead of the specs
-    function showInstall(on) {
-      els.installBtn.setAttribute('aria-expanded', String(on))
-      $('aboutPlate').classList.toggle('is-off', on)
-      $('installPlate').classList.toggle('is-off', !on)
+    // One plate at a time: the specs, the install steps or the feedback form
+    function showPlate(name) {
+      els.installBtn.setAttribute('aria-expanded', String(name === 'install'))
+      els.feedbackBtn.setAttribute('aria-expanded', String(name === 'feedback'))
+      for (const n of ['about', 'install', 'feedback']) $(n + 'Plate').classList.toggle('is-off', n !== name)
     }
+    const isOn = (btn) => btn.getAttribute('aria-expanded') === 'true'
     // The gear in the header: the settings screen on the phone, the dialog on
     // the desktop (until the desktop gets its own settings block)
     function syncSettingsBtn() {
@@ -2139,11 +2199,83 @@
       if (deviceMode.matches) els.dialog.showModal()
       else openSettings()
     })
+    // Short screens: bring the plate into view
+    const toPlate = () => els.settings.scrollTo({ top: els.settings.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     els.installBtn.addEventListener('click', () => {
-      const on = els.installBtn.getAttribute('aria-expanded') !== 'true'
-      showInstall(on)
-      // Short screens: bring the steps into view
-      if (on) els.settings.scrollTo({ top: els.settings.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      const on = !isOn(els.installBtn)
+      showPlate(on ? 'install' : 'about')
+      if (on) toPlate()
+    })
+
+    // ---------- Bug or idea ----------
+    // One free-form message, sent to api/fxpad-89/feedback.js. A draft stays on
+    // this device until it is sent, whatever is closed in between.
+    const NOTE = 'Sent with your browser and screen size.'
+    let sending = false
+    function formNote(text, error) {
+      els.formNote.textContent = text
+      els.formNote.classList.toggle('is-error', !!error)
+    }
+    formNote(NOTE)
+    els.feedbackBtn.addEventListener('click', () => {
+      const on = !isOn(els.feedbackBtn)
+      showPlate(on ? 'feedback' : 'about')
+      if (!on) return
+      els.form.hidden = false
+      $('feedbackDone').hidden = true
+      toPlate()
+      els.formText.focus({ preventScroll: true })
+    })
+    els.formText.value = load('draft', '')
+    $('feedbackContact').value = load('draftContact', '')
+    els.form.addEventListener('input', () => {
+      save('draft', els.formText.value)
+      save('draftContact', $('feedbackContact').value)
+      if (!sending) formNote(NOTE)
+    })
+    els.form.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      if (sending) return
+      const text = els.formText.value.trim()
+      if (!text) {
+        formNote('Write a few words first.', true)
+        els.formText.focus({ preventScroll: true })
+        return
+      }
+      const send = $('feedbackSend')
+      sending = true
+      send.setAttribute('aria-disabled', 'true')
+      formNote('Sending…')
+      try {
+        const res = await fetch('/api/fxpad-89/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            contact: $('feedbackContact').value,
+            website: $('feedbackTrap').value,
+            installed: !!navigator.standalone || appMode.matches,
+            screen: `${innerWidth}x${innerHeight}`,
+          }),
+          signal: AbortSignal.timeout(15000),
+        })
+        if (!res.ok) throw new Error(res.status)
+        const hadFocus = els.form.contains(document.activeElement)
+        els.form.reset()
+        save('draft', '')
+        save('draftContact', '')
+        formNote(NOTE)
+        els.form.hidden = true
+        $('feedbackDone').hidden = false
+        if (hadFocus && isOn(els.feedbackBtn)) $('feedbackDone').focus({ preventScroll: true })
+      } catch (error) {
+        formNote(!navigator.onLine ? 'You are offline. Your text stays here.'
+          : error.message === '503' ? 'Not open for messages yet. Your text is saved here.'
+          : error.message === '429' ? 'Too many messages. Try again in 10 minutes.'
+          : 'Not sent. Your text stays here, try again.', true)
+      }
+      sending = false
+      send.removeAttribute('aria-disabled')
     })
     // Back to the converter: tap the device or Close, or swipe down. The
     // swipe works on the device, on Close and anywhere between the settings;
@@ -2155,7 +2287,7 @@
     els.app.addEventListener('pointerdown', (e) => {
       swiped = false
       if (!e.isPrimary) { endSwipe(false); return } // a second finger: pinch zoom
-      if (!state.settings || e.button) return
+      if (!state.settings || e.button || e.target.closest('#feedbackPlate')) return // the form selects and scrolls text
       if (els.settings.classList.contains('is-scrollable') && !e.target.closest('#settingsBack, #settingsDone')) return
       swipe = { id: e.pointerId, y: e.clientY, x: e.clientX, on: false, lastY: e.clientY, lastT: e.timeStamp, v: 0 }
     })
@@ -2249,7 +2381,7 @@
     }
     showInstalled()
     appMode.addEventListener('change', showInstalled)
-    addEventListener('appinstalled', () => { root.classList.add('is-installed'); showInstall(false) })
+    addEventListener('appinstalled', () => { root.classList.add('is-installed'); if (isOn(els.installBtn)) showPlate('about') })
     // Chrome on Android can tell in a tab too (needs related_applications in the manifest)
     if (navigator.getInstalledRelatedApps) {
       navigator.getInstalledRelatedApps()
@@ -2293,10 +2425,34 @@
       els.app.style.setProperty('--kb', kb + 'px')
       els.app.classList.toggle('is-typing', kb > 0)
     }
-    if (vv) {
-      vv.addEventListener('resize', fitKeyboard)
-      vv.addEventListener('scroll', fitKeyboard)
+    // The same for the feedback form: lift the settings until the form is above the keyboard
+    let lift = 0
+    function fitForm() {
+      let next = 0
+      if (vv && !deviceMode.matches && state.settings && els.form.contains(document.activeElement)) {
+        const appBottom = els.app.getBoundingClientRect().bottom
+        const visible = vv.offsetTop + vv.height
+        if (appBottom - visible > 80) {
+          // Where the form stands without the lift (offsets ignore transforms)
+          const plate = $('feedbackPlate')
+          let bottom = els.app.getBoundingClientRect().top + plate.offsetHeight - els.settings.scrollTop
+          for (let n = plate; n && n !== els.app; n = n.offsetParent) bottom += n.offsetTop
+          next = Math.max(0, Math.round(bottom + 12 - visible))
+        }
+      }
+      if (next === lift) return
+      lift = next
+      els.app.style.setProperty('--lift', lift + 'px')
     }
+    if (vv) {
+      for (const t of ['resize', 'scroll']) {
+        vv.addEventListener(t, fitKeyboard)
+        vv.addEventListener(t, fitForm)
+      }
+    }
+    els.form.addEventListener('focusin', () => { fitForm(); setTimeout(fitForm, 300); setTimeout(fitForm, 700) })
+    els.form.addEventListener('focusout', () => setTimeout(fitForm, 0))
+    els.settings.addEventListener('scroll', fitForm)
     els.search.addEventListener('focus', () => {
       fitKeyboard()
       // The keyboard slides in after focus; catch up if no resize event comes
