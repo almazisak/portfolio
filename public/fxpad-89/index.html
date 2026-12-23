@@ -596,6 +596,14 @@
       -webkit-user-select: text;
     }
     .search input::placeholder { color: var(--scr-text-2); }
+    /* Keyboard up (phone): iOS does not shrink the page for the keyboard, so the
+       field would stay under it. The script sets --kb to the part of the app the
+       keyboard covers (from visualViewport) and the field rides on top of it. */
+    .app.is-typing .search {
+      bottom: var(--kb, 0px);
+      padding-bottom: 12px;
+    }
+    .app.is-typing .picker__list { padding-bottom: calc(var(--kb, 0px) + 96px); }
 
     /* ---------- Settings dialog ---------- */
     .dialog {
@@ -1996,6 +2004,31 @@
     if (navigator.standalone) {
       addEventListener('scroll', () => { if (scrollY) scrollTo(0, 0) }, { passive: true })
     }
+    // Keyboard: lift the search field above it. The app is as tall as the screen
+    // and iOS keeps the layout viewport when the keyboard opens, so measure how
+    // much of the app falls below the visible area (the visual viewport).
+    const vv = window.visualViewport
+    function fitKeyboard() {
+      let kb = 0
+      if (vv && !deviceMode.matches && state.picking >= 0 && document.activeElement === els.search) {
+        const hidden = els.app.getBoundingClientRect().bottom - (vv.offsetTop + vv.height)
+        // Ignore small gaps (status bar rounding) and anything too big to be a keyboard
+        if (hidden > 80 && hidden < els.app.offsetHeight * 0.7) kb = Math.round(hidden)
+      }
+      els.app.style.setProperty('--kb', kb + 'px')
+      els.app.classList.toggle('is-typing', kb > 0)
+    }
+    if (vv) {
+      vv.addEventListener('resize', fitKeyboard)
+      vv.addEventListener('scroll', fitKeyboard)
+    }
+    els.search.addEventListener('focus', () => {
+      fitKeyboard()
+      // The keyboard slides in after focus; catch up if no resize event comes
+      setTimeout(fitKeyboard, 300)
+      setTimeout(fitKeyboard, 700)
+    })
+    els.search.addEventListener('blur', () => setTimeout(fitKeyboard, 0))
     // Desktop device: scale it to fit the window (402 × 874 device px + the hint below)
     function fitDevice() {
       const dz = deviceMode.matches ? Math.min((innerHeight - 110) / 874, (innerWidth - 64) / 402, 1.2) : 1
