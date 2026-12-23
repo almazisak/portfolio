@@ -660,7 +660,11 @@
         overflow: clip;
         background: radial-gradient(90% 70% at 50% 38%, var(--sheet-top), var(--sheet-bottom));
       }
-      body:has(.app.is-settings) { background: var(--sheet-bottom); }
+      /* Browser only. In the home-screen app iOS 26 blurs the page under the
+         status bar and tints that blur with the page background: beige looked
+         muddy over the black glass, so there the page stays black. The app
+         covers the whole page, so the background shows nowhere else. */
+      html:not(.is-standalone) body:has(.app.is-settings) { background: var(--sheet-bottom); }
       /* The device is the window. Its corners round off as it moves away; the
          clip keeps the glass and the slab inside one outline. */
       .device {
