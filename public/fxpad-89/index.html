@@ -266,6 +266,22 @@
     /* No line on the last row: it would clash with the sheet's rounded top */
     .row:last-child::after { display: none; }
 
+    /* Rows are sorted by dragging (see "Row order"). Nothing scrolls here, so
+       only pinch zoom is left to the browser. */
+    .rows, .rows * { touch-action: pinch-zoom; }
+    .rows { -webkit-touch-callout: none; }
+    .rows img { pointer-events: none; }
+    .rows.is-sorting { cursor: grabbing; }
+    .rows.is-sorting .row { transition: transform .2s var(--ease); }
+    .rows.is-sorting .row::after { display: none; }
+    .rows .row.is-lifted {
+      z-index: 1;
+      border-radius: 28px;
+      background: var(--scr-btn);
+      box-shadow: 0 0 0 1px var(--scr-divider), 0 8px 24px rgb(0 0 0 / 60%);
+      transition: none;
+    }
+
     .row__cur {
       flex: none;
       display: flex;
@@ -1205,6 +1221,7 @@
       </header>
 
       <ul class="rows" id="rows" aria-label="Currencies"></ul>
+      <p class="sr-only" id="rowsStatus" role="status"></p>
 
       <section class="picker" id="picker" aria-labelledby="pickerTitle" aria-hidden="true">
         <div class="picker__bar">
@@ -1682,6 +1699,7 @@
         cur.dataset.act = 'pick'
         cur.dataset.i = i
         cur.setAttribute('aria-label', `${nameOf(code)}, change currency`)
+        cur.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown')
         const txt = document.createElement('span')
         txt.className = 'row__code'
         txt.textContent = code
@@ -1752,6 +1770,114 @@
       buildRows()
       render()
     }
+
+    // ---------- Row order ----------
+    // The input row stays the same currency, so the amounts do not change.
+    // The rows are moved, not rebuilt, and slide from where they are now.
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+    function moveRow(from, to) {
+      const items = [...els.rows.children]
+      const el = items[from]
+      const top = (li) => li.getBoundingClientRect().top
+      const scale = el.getBoundingClientRect().height / el.offsetHeight // the desktop device is scaled
+      const before = items.map(top)
+      els.rows.classList.remove('is-sorting')
+      items.forEach((li) => { li.style.transform = '' })
+
+      if (from !== to) {
+        const r = state.rows
+        const input = r[state.active]
+        r.splice(to, 0, r.splice(from, 1)[0])
+        state.active = r.indexOf(input)
+        save('rows', r)
+        save('active', state.active)
+        const focused = el.contains(document.activeElement) && document.activeElement
+        if (to > from) items[to].after(el)
+        else items[to].before(el)
+        if (focused) focused.focus({ preventScroll: true })
+        ;[...els.rows.children].forEach((li, i) => {
+          li.querySelectorAll('[data-i]').forEach((b) => { b.dataset.i = i })
+        })
+        $('rowsStatus').textContent = `${nameOf(r[to])}, position ${to + 1} of ${r.length}`
+      }
+
+      const settled = () => { if (!drag || drag.el !== el) el.classList.remove('is-lifted') }
+      if (reducedMotion.matches) { settled(); return }
+      items.forEach((li, i) => {
+        const dy = (before[i] - top(li)) / scale
+        const a = dy && li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' })
+        if (li !== el) return
+        if (a) a.onfinish = a.oncancel = settled
+        else settled()
+      })
+    }
+
+    // Drag a row up or down with a finger or the mouse. It lifts after 8 px, or
+    // after a short hold to show that it can move. A hold with no move is still
+    // a tap, so slow taps keep working.
+    let drag = null
+    els.rows.addEventListener('pointerdown', (e) => {
+      const el = e.target.closest('.row')
+      if (!el || drag || !e.isPrimary || e.button) return
+      const all = [...els.rows.children]
+      const from = all.indexOf(el)
+      drag = {
+        id: e.pointerId, el, all, from, to: from, x: e.clientX, y: e.clientY, moved: false,
+        tops: all.map((li) => li.offsetTop), h: el.offsetHeight,
+        scale: el.getBoundingClientRect().height / el.offsetHeight,
+        hold: setTimeout(liftRow, 350),
+      }
+    })
+    function liftRow() {
+      clearTimeout(drag.hold)
+      if (drag.el.classList.contains('is-lifted')) return
+      els.rows.classList.add('is-sorting')
+      drag.el.classList.add('is-lifted')
+      if (navigator.vibrate) navigator.vibrate(6)
+    }
+    addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return
+      const d = drag
+      if (!d.moved) {
+        const dy = e.clientY - d.y, dx = Math.abs(e.clientX - d.x)
+        if (Math.abs(dy) < 8 && dx < 8) return
+        if (dx > Math.abs(dy) && !d.el.classList.contains('is-lifted')) { endDrag(false); return } // sideways: not ours
+        d.moved = swiped = true // the click that follows does nothing
+        d.y += Math.sign(dy) * Math.min(8, Math.abs(dy)) // no jump when the drag starts
+        els.rows.setPointerCapture(d.id)
+        liftRow()
+      }
+      const last = d.tops.length - 1
+      const y = Math.max(d.tops[0], Math.min(d.tops[last], d.tops[d.from] + (e.clientY - d.y) / d.scale))
+      const to = Math.round((y - d.tops[0]) / d.h)
+      if (to !== d.to && navigator.vibrate) navigator.vibrate(6)
+      d.to = to
+      d.all.forEach((li, i) => {
+        const shift = li === d.el ? y - d.tops[d.from]
+          : i > d.from && i <= to ? -d.h
+            : i < d.from && i >= to ? d.h : 0
+        li.style.transform = shift ? `translateY(${shift}px)` : ''
+      })
+    })
+    function endDrag(drop) {
+      if (!drag) return
+      const d = drag
+      drag = null
+      clearTimeout(d.hold)
+      if (d.moved) setTimeout(() => { swiped = false }, 50) // past the click that may follow
+      if (d.el.classList.contains('is-lifted')) moveRow(d.from, drop ? d.to : d.from)
+    }
+    addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.id) endDrag(true) })
+    addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.id) endDrag(false) })
+    els.rows.addEventListener('contextmenu', (e) => { if (drag) e.preventDefault() }) // Android: long press
+    // Keyboard: Alt + arrows move the focused row
+    els.rows.addEventListener('keydown', (e) => {
+      if (!e.altKey || drag || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
+      const from = [...els.rows.children].indexOf(e.target.closest('.row'))
+      const to = from + (e.key === 'ArrowUp' ? -1 : 1)
+      e.preventDefault()
+      if (from >= 0 && to >= 0 && to < state.rows.length) moveRow(from, to)
+    })
 
     // ---------- Picker ----------
     function openPicker(i) {
@@ -2286,7 +2412,7 @@
     let swipe = null, swiped = false
     els.app.addEventListener('pointerdown', (e) => {
       swiped = false
-      if (!e.isPrimary) { endSwipe(false); return } // a second finger: pinch zoom
+      if (!e.isPrimary) { endSwipe(false); endDrag(false); return } // a second finger: pinch zoom
       if (!state.settings || e.button || e.target.closest('#feedbackPlate')) return // the form selects and scrolls text
       if (els.settings.classList.contains('is-scrollable') && !e.target.closest('#settingsBack, #settingsDone')) return
       swipe = { id: e.pointerId, y: e.clientY, x: e.clientX, on: false, lastY: e.clientY, lastT: e.timeStamp, v: 0 }
@@ -2340,6 +2466,14 @@
     const KEYMAP = { Enter: '=', '=': '=', Backspace: 'back', Delete: 'C', Escape: 'C', ',': '.', '.': '.', '+': '+', '-': '-', '*': '*', x: '*', '/': '/', '%': '%' }
     document.addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || els.dialog.open) return
+      if (drag && e.key === 'Escape') {
+        e.preventDefault()
+        const { moved } = drag
+        endDrag(false)
+        // The button is still down: letting go of it must not press the row
+        if (moved) setTimeout(() => { swiped = true; addEventListener('pointerup', () => setTimeout(() => { swiped = false }, 50), { once: true }) }, 60)
+        return
+      }
       // Settings: the keys do not reach the converter; Esc goes back to it
       if (state.settings) {
         if (e.key === 'Escape') { e.preventDefault(); closeSettings() }
