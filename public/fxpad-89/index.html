@@ -1807,11 +1807,19 @@
       const list = els.pickerList
       list.textContent = ''
       let status = ''
-      // One list: the popular currencies first, then the rest by code
+      // The popular currencies first, then the rest by code. Search results are
+      // one short list in the same order, without the group headings.
       const known = Object.keys(NAMES).filter((c) => !state.rates || rateOf(c)).sort()
       const all = [...new Set([...POPULAR, ...known])].filter((c) => known.includes(c))
       const found = all.filter((c) => matches(c, q))
-      found.forEach((c) => list.append(optEl(c)))
+      const groups = q ? [['', found]] : [
+        ['POPULAR', found.filter((c) => POPULAR.includes(c))],
+        ['OTHER CURRENCIES', found.filter((c) => !POPULAR.includes(c))],
+      ]
+      groups.forEach(([title, codes]) => {
+        if (title && codes.length) list.append(head(title))
+        codes.forEach((c) => list.append(optEl(c)))
+      })
       if (!found.length) {
         const near = similar(all, q)
         const p = document.createElement('p')
