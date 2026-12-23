@@ -89,6 +89,7 @@
       --set-led: #2c9e3f;
       --set-led-glow: rgb(72 240 139 / 70%);
       --set-led-off: rgb(28 27 25 / 22%);
+      --set-led-on-blue: #48f08b;
     }
 
     * { box-sizing: border-box; }
@@ -688,9 +689,12 @@
         transition: transform .45s var(--ease), border-radius .45s var(--ease), box-shadow .45s var(--ease);
       }
       .app.is-settings .device {
-        border-radius: 48px;
+        --back: calc(1 - var(--p, 0)); /* 1 = settings, 0 = converter */
+        border-radius: calc(48px * var(--back));
         box-shadow: 0 2px 3px rgb(0 0 0 / 12%), 0 18px 36px rgb(0 0 0 / 18%);
-        transform: translate(var(--set-x), var(--set-y)) scale(var(--set-s));
+        transform:
+          translate(calc(var(--set-x) * var(--back)), calc(var(--set-y) * var(--back)))
+          scale(calc(var(--set-s) + (1 - var(--set-s)) * var(--p, 0)));
         transition: transform .6s var(--ease-zoom), border-radius .6s var(--ease-zoom), box-shadow .6s var(--ease-zoom);
       }
       /* Glare on the glass, seen only from a distance. It ends 40 px under the
@@ -741,7 +745,7 @@
         z-index: 4;
         inset: 0;
         border-radius: 48px;
-        touch-action: none;
+        touch-action: pinch-zoom;
         cursor: zoom-in;
       }
 
@@ -750,7 +754,7 @@
       .settings {
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        gap: 28px;
         position: absolute;
         top: var(--set-top, 100%);
         left: 0;
@@ -773,7 +777,17 @@
         transform: translateY(calc(var(--set-dy, 100vh) + var(--lag, 0px)));
         transition: transform .45s var(--ease);
       }
-      .app.is-settings .settings__block { transform: none; transition: transform .6s var(--ease-zoom); }
+      .app.is-settings .settings__block {
+        transform: translateY(calc((var(--set-dy, 100vh) + var(--lag, 0px)) * var(--p, 0)));
+        transition: transform .6s var(--ease-zoom);
+      }
+      /* Swiping down: --p (0 to 1) runs the zoom back under the finger. Let go
+         too early and it returns (is-settling). */
+      .app.is-dragging :is(.device, .settings__block) { transition: none; will-change: transform; }
+      .app.is-settling :is(.device, .settings__block) { transition-duration: .3s; transition-timing-function: var(--ease); }
+      /* The swipe works anywhere on the screen unless the settings have to scroll;
+         pinch zoom stays on */
+      .settings:not(.is-scrollable), .settings:not(.is-scrollable) * { touch-action: pinch-zoom; }
       .settings :focus-visible { outline-color: var(--ink); }
       .app.is-settings .device__back:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
@@ -839,17 +853,17 @@
         -webkit-mask-repeat: no-repeat;
         mask-repeat: no-repeat;
       }
-      /* Down: pressed, or Key clicks latched on (a latching push button: it
+      /* Down: pressed, or a key latched on (Clicks, Install app) (a latching push button: it
          stays down with the LED lit; a press pushes it a little further, the
          release lets it pop back up and the LED goes out) */
       .set-key .key.is-down .key__cap, .set-key:active .key__cap,
-      .set-key[aria-checked="true"] .key__cap { transform: translateY(1.5px); }
+      .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key__cap { transform: translateY(1.5px); }
       .set-key .key.is-down .set-key__shadow, .set-key:active .set-key__shadow,
-      .set-key[aria-checked="true"] .set-key__shadow { transform: translateY(1.5px); opacity: .35; }
-      .set-key[aria-checked="true"] .key.is-down .key__cap,
-      .set-key[aria-checked="true"]:active .key__cap { transform: translateY(2.5px); }
-      .set-key[aria-checked="true"] .key.is-down .set-key__shadow,
-      .set-key[aria-checked="true"]:active .set-key__shadow { transform: translateY(2.5px); opacity: .2; }
+      .set-key:is([aria-checked="true"], [aria-expanded="true"]) .set-key__shadow { transform: translateY(1.5px); opacity: .35; }
+      .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key.is-down .key__cap,
+      .set-key:is([aria-checked="true"], [aria-expanded="true"]):active .key__cap { transform: translateY(2.5px); }
+      .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key.is-down .set-key__shadow,
+      .set-key:is([aria-checked="true"], [aria-expanded="true"]):active .set-key__shadow { transform: translateY(2.5px); opacity: .2; }
       /* The cap darkens a little when down, as brightness(.96) does on the
          numpad, but as an overlay that only fades */
       .set-key .key__cap::before {
@@ -872,7 +886,7 @@
         transition: opacity .06s;
       }
       .set-key .key.is-down .key__cap::before, .set-key:active .key__cap::before,
-      .set-key[aria-checked="true"] .key__cap::before { opacity: 1; }
+      .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key__cap::before { opacity: 1; }
       .set-key[aria-disabled="true"] { cursor: default; }
       /* Key clicks: a green LED next to the speaker, dark when off */
       .set-key .set-key__led {
@@ -886,27 +900,63 @@
         transition: background .2s, box-shadow .2s;
       }
       [aria-checked="true"] .set-key__led { background: var(--set-led); box-shadow: 0 0 5px var(--set-led-glow); }
+      /* Install app: lit while the nameplate shows the instructions */
+      .set-key--install .set-key__led { background: transparent; }
+      .set-key--install[aria-expanded="true"] .set-key__led { background: var(--set-led-on-blue); box-shadow: 0 0 5px var(--set-led-glow); }
       /* Label: "Clicks on" or "Clicks off" */
       .set-key__on, [aria-checked="true"] .set-key__off { display: none; }
       [aria-checked="true"] .set-key__on { display: inline; }
       .key--blue { --cap-top: #5583d6; --cap-bottom: #2f5baf; --cap-hl: rgb(255 255 255 / 45%); --sheen: 28%; --cap-ink: #fff; }
 
-      /* Between the keys and the nameplate */
-      .set-divider { --lag: 25px; height: 1px; background: var(--set-line); }
+      /* Between the keys and the nameplate: a divider with the way back in the
+         middle. The tap and swipe area is 58 px tall, the full width. */
+      .set-hint {
+        --lag: 25px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        height: 18px;
+        border-radius: 9px;
+        color: var(--set-text-2);
+        font-family: var(--font-num);
+        font-size: 13px;
+        line-height: 18px;
+        white-space: nowrap;
+      }
+      .settings .set-hint, .settings .set-hint * { touch-action: pinch-zoom; }
+      .set-hint::before, .set-hint::after { content: ''; flex: 1 1 0; height: 1px; background: var(--set-line); }
+      .set-hint__label { display: flex; align-items: center; gap: 6px; }
+      .set-hint__label::after { content: ''; position: absolute; inset: -20px 0; }
+      .set-hint svg { width: 14px; height: 14px; }
+      /* The chevron drops three times once the settings are in place */
+      .app.is-settings .set-hint svg { animation: hint-drop 1.4s ease-in-out .8s 3; }
+      @keyframes hint-drop {
+        0%, 100% { transform: none; opacity: 1; }
+        45% { transform: translateY(5px); opacity: .35; }
+        46% { transform: translateY(-4px); opacity: 0; }
+        80% { transform: none; opacity: 1; }
+      }
 
       /* Nameplate: the spec plate on the back of the device */
+      .set-plates { --lag: 45px; display: grid; }
       .set-plate {
-        --lag: 45px;
+        grid-area: 1 / 1;
         margin: 0;
         padding: 0;
         list-style: none;
         border: 1px solid var(--set-plate-line);
         border-radius: 20px;
         overflow: hidden;
+        transition: opacity .2s, visibility 0s;
       }
+      /* Install app turns the nameplate over: the specs give way to the steps */
+      .set-plate.is-off { opacity: 0; visibility: hidden; transition-delay: 0s, .2s; }
+      .set-plate ol { margin: 0; padding: 0; list-style: none; }
       .set-plate li { position: relative; }
       /* Dividers stop 16 px short of the plate's edges */
-      .set-plate li + li::before {
+      .set-plate li + li::before, .set-plate ol li:first-child::before {
         content: '';
         position: absolute;
         top: -1px;
@@ -915,7 +965,7 @@
         height: 1px;
         background: var(--set-line);
       }
-      .set-plate li + li { margin-top: 1px; }
+      .set-plate li + li, .set-plate ol li:first-child { margin-top: 1px; }
       .set-spec {
         display: flex;
         align-items: center;
@@ -933,6 +983,25 @@
       .set-spec__k { color: var(--set-text-2); font-size: 13px; line-height: 18px; }
       .set-spec__v { display: flex; align-items: center; gap: 4px; min-width: 0; }
       .set-spec__v svg { width: 18px; height: 18px; flex: none; }
+      .set-step { gap: 8px; }
+      .set-step .set-spec__v { gap: 8px; }
+      .set-step__n { font-weight: 500; }
+      /* iOS or Android: the lit one is on */
+      .set-os { display: flex; margin-right: -12px; }
+      .set-os button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 44px;
+        min-width: 44px;
+        padding: 0 12px;
+        color: var(--set-text-2);
+        font: inherit;
+        outline-offset: -3px;
+      }
+      .set-os button::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--set-led-off); }
+      .set-os [aria-pressed="true"] { color: var(--ink); font-weight: 500; }
+      .set-os [aria-pressed="true"]::before { background: var(--set-led); box-shadow: 0 0 5px var(--set-led-glow); }
       a.set-spec { outline-offset: -3px; }
       @media (hover: hover) {
         a.set-spec:hover { background: var(--set-card); }
@@ -1171,14 +1240,15 @@
           </span></span>
           <span>Clicks <span class="set-key__on">on</span><span class="set-key__off">off</span></span>
         </button>
-        <!-- Not wired up yet: the install sheet and the bug report come later.
-             aria-disabled, not disabled: the keys still press like real keys -->
-        <button class="set-key set-key--install" type="button" aria-disabled="true">
+        <button class="set-key set-key--install" id="installBtn" type="button" aria-expanded="false" aria-controls="installPlate">
           <span class="key key--blue" aria-hidden="true"><span class="set-key__shadow"><span></span></span><span class="key__cap">
             <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3V11.25M12.375 7.875L9 11.25L5.625 7.875M3.75 14.625H14.25"/></svg>
+            <span class="set-key__led"></span>
           </span></span>
           <span>Install app</span>
         </button>
+        <!-- Not wired up yet: the bug report comes later. aria-disabled, not
+             disabled: the key still presses like a real key -->
         <button class="set-key" type="button" aria-disabled="true">
           <span class="key key--op" aria-hidden="true"><span class="set-key__shadow"><span></span></span><span class="key__cap">
             <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9V7.5C12 6.70435 11.6839 5.94129 11.1213 5.37868C10.5587 4.81607 9.79565 4.5 9 4.5C8.20435 4.5 7.44129 4.81607 6.87868 5.37868C6.31607 5.94129 6 6.70435 6 7.5V9M12 9V11.25C12 11.6562 11.9176 12.0538 11.7621 12.4207M12 9H15M11.7621 12.4207C11.6131 12.7725 11.3967 13.0959 11.1213 13.3713C10.5587 13.9339 9.79565 14.25 9 14.25M11.7621 12.4207L11.7 12.375M11.7621 12.4207L14.25 14.25M9 14.25C8.20435 14.25 7.44129 13.9339 6.87868 13.3713C6.60327 13.0959 6.38695 12.7725 6.23785 12.4207M9 14.25V8.25M6.23785 12.4207C6.08237 12.0538 6 11.6562 6 11.25V9M6.23785 12.4207L6.3 12.375M6.23785 12.4207L3.75 14.25M6 9H3M6.3 6L4.125 4.125M11.7 6L13.875 4.125"/></svg>
@@ -1186,13 +1256,34 @@
           <span>Report a bug</span>
         </button>
       </div>
-      <div class="set-divider settings__block"></div>
-      <ul class="set-plate settings__block" aria-label="About">
-        <li><div class="set-spec"><span class="set-spec__k">model</span><span class="set-spec__v">fxPad-89</span></div></li>
-        <li><div class="set-spec"><span class="set-spec__k">price</span><span class="set-spec__v">free &amp; no ads</span></div></li>
-        <li><a class="set-spec" href="https://almaz.design" target="_blank" rel="noopener"><span class="set-spec__k">made by</span><span class="set-spec__v">almaz.design <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5L12.5 5.5M12.5 11V5.5H7"/></svg></span></a></li>
-        <li><a class="set-spec" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer"><span class="set-spec__k">rates by</span><span class="set-spec__v">Exchange Rate API <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5L12.5 5.5M12.5 11V5.5H7"/></svg></span></a></li>
-      </ul>
+      <button class="set-hint settings__block" id="settingsHint" type="button"><span class="set-hint__label">swipe down to close <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.25L7 8.75L10.5 5.25"/></svg></span></button>
+      <div class="set-plates settings__block">
+        <ul class="set-plate" id="aboutPlate" aria-label="About">
+          <li><div class="set-spec"><span class="set-spec__k">model</span><span class="set-spec__v">fxPad-89</span></div></li>
+          <li><div class="set-spec"><span class="set-spec__k">price</span><span class="set-spec__v">free &amp; no ads</span></div></li>
+          <li><a class="set-spec" href="https://almaz.design" target="_blank" rel="noopener"><span class="set-spec__k">made by</span><span class="set-spec__v">almaz.design <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5L12.5 5.5M12.5 11V5.5H7"/></svg></span></a></li>
+          <li><a class="set-spec" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer"><span class="set-spec__k">rates by</span><span class="set-spec__v">Exchange Rate API <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5L12.5 5.5M12.5 11V5.5H7"/></svg></span></a></li>
+        </ul>
+        <div class="set-plate is-off" id="installPlate" role="group" aria-label="How to install">
+          <div class="set-spec">
+            <span class="set-spec__k" id="installOn">install on</span>
+            <div class="set-os" role="group" aria-labelledby="installOn">
+              <button type="button" data-os-tab="ios" aria-pressed="true">iOS</button>
+              <button type="button" data-os-tab="android" aria-pressed="false">Android</button>
+            </div>
+          </div>
+          <ol data-steps="ios">
+            <li><div class="set-spec set-step"><span class="set-step__n" aria-hidden="true">1</span><span class="set-spec__v">More, then Share <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="3.6" cy="9" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="9" r="1.4" fill="currentColor" stroke="none"/><circle cx="14.4" cy="9" r="1.4" fill="currentColor" stroke="none"/></svg><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7.2H5.4C4.65 7.2 4.05 7.8 4.05 8.55V14.4C4.05 15.15 4.65 15.75 5.4 15.75H12.6C13.35 15.75 13.95 15.15 13.95 14.4V8.55C13.95 7.8 13.35 7.2 12.6 7.2H12M9 11.25V2.25M6.3 4.95L9 2.25L11.7 4.95"/></svg></span></div></li>
+            <li><div class="set-spec set-step"><span class="set-step__n" aria-hidden="true">2</span><span class="set-spec__v">Add to Home Screen <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.7" y="2.7" width="12.6" height="12.6" rx="3"/><path d="M9 6.3V11.7M6.3 9H11.7"/></svg></span></div></li>
+            <li><div class="set-spec set-step"><span class="set-step__n" aria-hidden="true">3</span><span class="set-spec__v">Tap Add <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.05 9.6L7.2 12.78L13.95 5.58"/></svg></span></div></li>
+          </ol>
+          <ol data-steps="android">
+            <li><div class="set-spec set-step"><span class="set-step__n" aria-hidden="true">1</span><span class="set-spec__v">Tap More <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="3.6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="9" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="14.4" r="1.4" fill="currentColor" stroke="none"/></svg></span></div></li>
+            <li><div class="set-spec set-step"><span class="set-step__n" aria-hidden="true">2</span><span class="set-spec__v">Add to Home screen <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.7" y="2.7" width="12.6" height="12.6" rx="3"/><path d="M9 6.3V11.7M6.3 9H11.7"/></svg></span></div></li>
+            <li><div class="set-spec set-step"><span class="set-step__n" aria-hidden="true">3</span><span class="set-spec__v">Tap Install <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.05 9.6L7.2 12.78L13.95 5.58"/></svg></span></div></li>
+          </ol>
+        </div>
+      </div>
     </section>
   </div>
   <p class="device-hint">Your keyboard works too: digits, + − * /, Enter, Backspace, Esc.</p>
@@ -1484,7 +1575,7 @@
       app: $('app'), rows: $('rows'), status: $('status'), refreshBtn: $('refreshBtn'),
       soundBtn: $('soundBtn'), keypad: $('keypad'), picker: $('picker'), pickerList: $('pickerList'),
       search: $('search'), dialog: $('settingsDialog'), settings: $('settings'),
-      settingsBtn: $('settingsBtn'), settingsBack: $('settingsBack'), device: $('device'),
+      settingsBtn: $('settingsBtn'), settingsBack: $('settingsBack'), installBtn: $('installBtn'), device: $('device'),
       screen: $('screen'), sheet: $('sheet'),
     }
 
@@ -1728,10 +1819,11 @@
     // Geometry from Figma (390 × 844): the device (the window) scales to (W − 46) / W,
     // so the margins are 23 at any width. Its slab top lands on y 134, which
     // keeps the input row in sight above it; on short screens the device rises
-    // so the 331 px of settings below it (28 gap + keys 80 + 20 + divider 1 +
-    // 20 + nameplate 182) still fit above the bottom padding. If even that is not enough,
+    // so the 364 px of settings below it (28 gap + keys 80 + 28 + hint 18 +
+    // 28 + nameplate 182) still fit above the bottom padding. If even that is not enough,
     // the settings scroll.
-    const SET_MARGIN = 23, SET_GAP_BELOW = 331, SLAB_TOP = 134, SLAB_TOP_MIN = 24
+    const SET_MARGIN = 23, SET_GAP_BELOW = 364, SLAB_TOP = 134, SLAB_TOP_MIN = 24
+    let setDy = 1 // how far the device's bottom edge travels between the two states
     function layoutSettings() {
       if (deviceMode.matches) return
       const st = els.app.style
@@ -1750,12 +1842,16 @@
       st.setProperty('--set-y', top.toFixed(2) + 'px')
       st.setProperty('--set-top', bottom.toFixed(2) + 'px')
       // The blocks start as far below as the device's bottom edge moves
-      st.setProperty('--set-dy', (H - bottom).toFixed(2) + 'px')
+      setDy = H - bottom
+      st.setProperty('--set-dy', setDy.toFixed(2) + 'px')
+      // By numbers: scrollHeight counts the blocks waiting below the window
+      els.settings.classList.toggle('is-scrollable', SET_GAP_BELOW + pad > setDy + 1)
     }
 
     function openSettings() {
       if (state.settings || state.picking >= 0 || ownPops || deviceMode.matches) return
       layoutSettings()
+      showInstall(false)
       state.settings = true
       els.app.classList.add('is-settings')
       els.screen.inert = true
@@ -1770,7 +1866,7 @@
     function closeSettings(fromHistory) {
       if (!state.settings) return
       state.settings = false
-      els.app.classList.remove('is-settings')
+      els.app.classList.remove('is-settings', 'is-dragging', 'is-settling')
       els.screen.inert = false
       els.sheet.inert = false
       els.settings.inert = true
@@ -1778,6 +1874,18 @@
       els.settingsBtn.setAttribute('aria-expanded', 'false')
       if (!fromHistory && history.state && history.state.settings) goBack()
       els.settingsBtn.focus({ preventScroll: true })
+    }
+
+    // Install app: the nameplate shows the steps instead of the specs, for the
+    // phone's own system first
+    function showInstall(on) {
+      els.installBtn.setAttribute('aria-expanded', String(on))
+      $('aboutPlate').classList.toggle('is-off', on)
+      $('installPlate').classList.toggle('is-off', !on)
+    }
+    function showInstallOs(os) {
+      document.querySelectorAll('[data-os-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.osTab === os)))
+      document.querySelectorAll('[data-steps]').forEach((l) => { l.hidden = l.dataset.steps !== os })
     }
 
     // The gear in the header: the settings screen on the phone, the dialog on
@@ -1953,15 +2061,72 @@
       if (deviceMode.matches) els.dialog.showModal()
       else openSettings()
     })
-    // Back to the converter: tap the device, or swipe it down (where it came from)
-    let swipeY = null
-    els.settingsBack.addEventListener('click', () => closeSettings())
-    els.settingsBack.addEventListener('pointerdown', (e) => { swipeY = e.clientY })
-    els.settingsBack.addEventListener('pointercancel', () => { swipeY = null })
-    els.settingsBack.addEventListener('pointerup', (e) => {
-      if (swipeY != null && e.clientY - swipeY > 24) closeSettings()
-      swipeY = null
+    els.installBtn.addEventListener('click', () => {
+      const on = els.installBtn.getAttribute('aria-expanded') !== 'true'
+      showInstall(on)
+      // Short screens: bring the steps into view
+      if (on) els.settings.scrollTo({ top: els.settings.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     })
+    $('installPlate').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-os-tab]')
+      if (b) showInstallOs(b.dataset.osTab)
+    })
+    // Back to the converter: tap the device or the hint, or swipe down. The
+    // swipe works on the device, the hint and anywhere between the settings;
+    // the zoom back follows the finger. When the settings have to scroll, a
+    // swipe on them scrolls, and only the device and the hint close.
+    els.settingsBack.addEventListener('click', () => closeSettings())
+    $('settingsHint').addEventListener('click', () => closeSettings())
+    let swipe = null, swiped = false
+    els.app.addEventListener('pointerdown', (e) => {
+      swiped = false
+      if (!e.isPrimary) { endSwipe(false); return } // a second finger: pinch zoom
+      if (!state.settings || e.button) return
+      if (els.settings.classList.contains('is-scrollable') && !e.target.closest('#settingsBack, #settingsHint')) return
+      swipe = { id: e.pointerId, y: e.clientY, x: e.clientX, on: false, lastY: e.clientY, lastT: e.timeStamp, v: 0 }
+    })
+    addEventListener('pointermove', (e) => {
+      if (!swipe || e.pointerId !== swipe.id) return
+      const dy = e.clientY - swipe.y
+      if (!swipe.on) {
+        if (dy < 8 || dy < Math.abs(e.clientX - swipe.x)) return
+        swipe.on = swiped = true
+        swipe.y += 8 // no jump when the drag starts
+        setUp()
+        els.app.classList.remove('is-settling')
+        els.app.classList.add('is-dragging')
+      }
+      const dt = e.timeStamp - swipe.lastT
+      if (dt > 0) swipe.v = (e.clientY - swipe.lastY) / dt // px per ms
+      swipe.lastY = e.clientY
+      swipe.lastT = e.timeStamp
+      els.app.style.setProperty('--p', Math.max(0, Math.min(1, (e.clientY - swipe.y) / setDy)).toFixed(4))
+    })
+    function endSwipe(close) {
+      if (!swipe) return
+      const on = swipe.on
+      swipe = null
+      if (!on) return
+      setTimeout(() => { swiped = false }, 50) // past the click that may follow
+      els.app.classList.remove('is-dragging')
+      els.app.classList.add('is-settling')
+      void els.device.offsetWidth // start the way back from under the finger
+      els.app.style.removeProperty('--p')
+      if (close) closeSettings()
+    }
+    addEventListener('pointerup', (e) => {
+      if (!swipe || e.pointerId !== swipe.id) return
+      const held = e.timeStamp - swipe.lastT > 80 // stopped before letting go
+      endSwipe(e.clientY - swipe.y > 40 || (!held && swipe.v > .4))
+    })
+    addEventListener('pointercancel', (e) => { if (swipe && e.pointerId === swipe.id) endSwipe(false) })
+    // A swipe that started on a key or a link does not press it
+    els.app.addEventListener('click', (e) => {
+      if (!swiped) return
+      swiped = false
+      e.preventDefault()
+      e.stopPropagation()
+    }, true)
     $('settingsClose').addEventListener('click', () => els.dialog.close())
     els.dialog.addEventListener('click', (e) => { if (e.target === els.dialog) els.dialog.close() })
 
@@ -2010,7 +2175,7 @@
     }
     showInstalled()
     appMode.addEventListener('change', showInstalled)
-    addEventListener('appinstalled', () => root.classList.add('is-installed'))
+    addEventListener('appinstalled', () => { root.classList.add('is-installed'); showInstall(false) })
     // Chrome on Android can tell in a tab too (needs related_applications in the manifest)
     if (navigator.getInstalledRelatedApps) {
       navigator.getInstalledRelatedApps()
@@ -2023,6 +2188,7 @@
     const ua = navigator.userAgent
     if (/Android/.test(ua)) root.dataset.os = 'android'
     else if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) root.dataset.os = 'ios'
+    showInstallOs(root.dataset.os || 'ios')
 
     // ---------- Start ----------
     // iOS home-screen app: the window is the whole screen, but 100dvh comes out
