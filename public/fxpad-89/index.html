@@ -549,10 +549,6 @@
       font-weight: 600;
     }
     .search {
-      --sq-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M0.0000 1.0000 L0.0006 0.7785 L0.0024 0.6869 L0.0054 0.6169 L0.0097 0.5583 L0.0151 0.5071 L0.0218 0.4612 L0.0297 0.4196 L0.0388 0.3814 L0.0492 0.3461 L0.0609 0.3134 L0.0739 0.2830 L0.0882 0.2546 L0.1038 0.2282 L0.1208 0.2035 L0.1392 0.1805 L0.1591 0.1591 L0.1805 0.1392 L0.2035 0.1208 L0.2282 0.1038 L0.2546 0.0882 L0.2830 0.0739 L0.3134 0.0609 L0.3461 0.0492 L0.3814 0.0388 L0.4196 0.0297 L0.4612 0.0218 L0.5071 0.0151 L0.5583 0.0097 L0.6169 0.0054 L0.6869 0.0024 L0.7785 0.0006 L1.0000 0.0000 L1 1Z'/%3E%3C/svg%3E");
-      --sq-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M1.0000 1.0000 L0.9994 0.7785 L0.9976 0.6869 L0.9946 0.6169 L0.9903 0.5583 L0.9849 0.5071 L0.9782 0.4612 L0.9703 0.4196 L0.9612 0.3814 L0.9508 0.3461 L0.9391 0.3134 L0.9261 0.2830 L0.9118 0.2546 L0.8962 0.2282 L0.8792 0.2035 L0.8608 0.1805 L0.8409 0.1591 L0.8195 0.1392 L0.7965 0.1208 L0.7718 0.1038 L0.7454 0.0882 L0.7170 0.0739 L0.6866 0.0609 L0.6539 0.0492 L0.6186 0.0388 L0.5804 0.0297 L0.5388 0.0218 L0.4929 0.0151 L0.4417 0.0097 L0.3831 0.0054 L0.3131 0.0024 L0.2215 0.0006 L0.0000 0.0000 L0 1Z'/%3E%3C/svg%3E");
-      --sq-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M0.0000 0.0000 L0.0006 0.2215 L0.0024 0.3131 L0.0054 0.3831 L0.0097 0.4417 L0.0151 0.4929 L0.0218 0.5388 L0.0297 0.5804 L0.0388 0.6186 L0.0492 0.6539 L0.0609 0.6866 L0.0739 0.7170 L0.0882 0.7454 L0.1038 0.7718 L0.1208 0.7965 L0.1392 0.8195 L0.1591 0.8409 L0.1805 0.8608 L0.2035 0.8792 L0.2282 0.8962 L0.2546 0.9118 L0.2830 0.9261 L0.3134 0.9391 L0.3461 0.9508 L0.3814 0.9612 L0.4196 0.9703 L0.4612 0.9782 L0.5071 0.9849 L0.5583 0.9903 L0.6169 0.9946 L0.6869 0.9976 L0.7785 0.9994 L1.0000 1.0000 L1 0Z'/%3E%3C/svg%3E");
-      --sq-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M1.0000 0.0000 L0.9994 0.2215 L0.9976 0.3131 L0.9946 0.3831 L0.9903 0.4417 L0.9849 0.4929 L0.9782 0.5388 L0.9703 0.5804 L0.9612 0.6186 L0.9508 0.6539 L0.9391 0.6866 L0.9261 0.7170 L0.9118 0.7454 L0.8962 0.7718 L0.8792 0.7965 L0.8608 0.8195 L0.8409 0.8409 L0.8195 0.8608 L0.7965 0.8792 L0.7718 0.8962 L0.7454 0.9118 L0.7170 0.9261 L0.6866 0.9391 L0.6539 0.9508 L0.6186 0.9612 L0.5804 0.9703 L0.5388 0.9782 L0.4929 0.9849 L0.4417 0.9903 L0.3831 0.9946 L0.3131 0.9976 L0.2215 0.9994 L0.0000 1.0000 L0 0Z'/%3E%3C/svg%3E");
       position: absolute;
       left: 0;
       right: 0;
@@ -560,39 +556,19 @@
       padding: 16px 16px calc(max(env(safe-area-inset-bottom, 0px), 12px) + 14px);
       background: linear-gradient(transparent, var(--scr-bg) 30%);
     }
-    /* Field shape: rounded rectangle with superellipse corners (n = 4), drawn
-       as a mask of four corner tiles and two rectangles. Masks clip box-shadow,
-       so the fill and the focus ring are masked layers behind the content. */
+    /* Field shape: a pill */
     .search label {
-      --r: 24px;
-      position: relative;
-      isolation: isolate;
       display: flex;
       align-items: center;
       gap: 8px;
       height: 56px;
-      padding: 0 16px;
+      padding: 0 20px;
+      border-radius: 28px;
+      background: var(--scr-btn);
       color: var(--scr-text-2);
     }
-    .search label::before, .search label::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      -webkit-mask-image: var(--sq-tl), var(--sq-tr), var(--sq-bl), var(--sq-br), linear-gradient(#000, #000), linear-gradient(#000, #000);
-      mask-image: var(--sq-tl), var(--sq-tr), var(--sq-bl), var(--sq-br), linear-gradient(#000, #000), linear-gradient(#000, #000);
-      -webkit-mask-size: var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), 100% calc(100% - 2 * var(--r) + 2px), calc(100% - 2 * var(--r) + 2px) 100%;
-      mask-size: var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), 100% calc(100% - 2 * var(--r) + 2px), calc(100% - 2 * var(--r) + 2px) 100%;
-      -webkit-mask-position: left top, right top, left bottom, right bottom, center, center;
-      mask-position: left top, right top, left bottom, right bottom, center, center;
-      -webkit-mask-repeat: no-repeat;
-      mask-repeat: no-repeat;
-    }
-    .search label::before { background: var(--scr-btn); }
-    /* Focus ring: the same shape 2px larger, lit only while the field has focus */
-    .search label::after { --r: 26px; inset: -2px; z-index: -2; }
-    .search label:focus-within::after { background: var(--scr-caret); }
+    /* Focus ring, lit only while the field has focus */
+    .search label:focus-within { box-shadow: 0 0 0 2px var(--scr-caret); }
     .search svg { width: 24px; height: 24px; flex: none; }
     .search input {
       flex: 1;
@@ -1130,11 +1106,6 @@
       .app.is-picking .sheet { transform: translateY(var(--slab-shift)); }
       .device-hint { transition: opacity .2s; }
       body:has(.app.is-picking) .device-hint { opacity: 0; }
-      /* The device is scaled to a fractional size: overlap the mask tiles more so no seam shows */
-      .search label::before, .search label::after {
-        -webkit-mask-size: var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), 100% calc(100% - 2 * var(--r) + 6px), calc(100% - 2 * var(--r) + 6px) 100%;
-        mask-size: var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), 100% calc(100% - 2 * var(--r) + 6px), calc(100% - 2 * var(--r) + 6px) 100%;
-      }
 
       /* Numpad slab: a separate part above the lens, same keys as on the phone */
       .sheet {
