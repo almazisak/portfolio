@@ -779,7 +779,9 @@
 
       /* Keys: the same keys as on the numpad, 52 px tall, with a label under
          each. The whole column is the button (106 × 80 tap area). */
-      .set-keys { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 13px; }
+      .set-keys { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 13px; }
+      /* Already installed: no Install key, the other two share the width */
+      html.is-installed .set-key--install { display: none; }
       .set-key {
         --key-h: 52px;
         display: flex;
@@ -888,6 +890,9 @@
       .set-key__on, [aria-checked="true"] .set-key__off { display: none; }
       [aria-checked="true"] .set-key__on { display: inline; }
       .key--blue { --cap-top: #5583d6; --cap-bottom: #2f5baf; --cap-hl: rgb(255 255 255 / 45%); --sheen: 28%; --cap-ink: #fff; }
+
+      /* Between the keys and the nameplate */
+      .set-divider { --lag: 25px; height: 1px; background: var(--set-line); }
 
       /* Nameplate: the spec plate on the back of the device */
       .set-plate {
@@ -1168,7 +1173,7 @@
         </button>
         <!-- Not wired up yet: the install sheet and the bug report come later.
              aria-disabled, not disabled: the keys still press like real keys -->
-        <button class="set-key" type="button" aria-disabled="true">
+        <button class="set-key set-key--install" type="button" aria-disabled="true">
           <span class="key key--blue" aria-hidden="true"><span class="set-key__shadow"><span></span></span><span class="key__cap">
             <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3V11.25M12.375 7.875L9 11.25L5.625 7.875M3.75 14.625H14.25"/></svg>
           </span></span>
@@ -1181,6 +1186,7 @@
           <span>Report a bug</span>
         </button>
       </div>
+      <div class="set-divider settings__block"></div>
       <ul class="set-plate settings__block" aria-label="About">
         <li><div class="set-spec"><span class="set-spec__k">model</span><span class="set-spec__v">fxPad-89</span></div></li>
         <li><div class="set-spec"><span class="set-spec__k">price</span><span class="set-spec__v">free &amp; no ads</span></div></li>
@@ -1722,10 +1728,10 @@
     // Geometry from Figma (390 × 844): the device (the window) scales to (W − 46) / W,
     // so the margins are 23 at any width. Its slab top lands on y 134, which
     // keeps the input row in sight above it; on short screens the device rises
-    // so the 310 px of settings below it (28 gap + keys 80 + 20 + nameplate
-    // 182) still fit above the bottom padding. If even that is not enough,
+    // so the 331 px of settings below it (28 gap + keys 80 + 20 + divider 1 +
+    // 20 + nameplate 182) still fit above the bottom padding. If even that is not enough,
     // the settings scroll.
-    const SET_MARGIN = 23, SET_GAP_BELOW = 310, SLAB_TOP = 134, SLAB_TOP_MIN = 24
+    const SET_MARGIN = 23, SET_GAP_BELOW = 331, SLAB_TOP = 134, SLAB_TOP_MIN = 24
     function layoutSettings() {
       if (deviceMode.matches) return
       const st = els.app.style
@@ -1992,6 +1998,31 @@
     window.addEventListener('online', refresh)
     window.addEventListener('offline', () => { state.offline = true; render() })
     setInterval(showStatus, 30000)
+
+    // ---------- Installed or not, iOS or Android ----------
+    // Launched from the home screen: iOS has its own flag, the rest report the
+    // display mode. An iPhone browser tab cannot know that the app is installed
+    // (Safari has no such check), so there the Install key stays.
+    const root = document.documentElement
+    const appMode = matchMedia('(display-mode: standalone)')
+    function showInstalled() {
+      if (navigator.standalone || appMode.matches) root.classList.add('is-installed')
+    }
+    showInstalled()
+    appMode.addEventListener('change', showInstalled)
+    addEventListener('appinstalled', () => root.classList.add('is-installed'))
+    // Chrome on Android can tell in a tab too (needs related_applications in the manifest)
+    if (navigator.getInstalledRelatedApps) {
+      navigator.getInstalledRelatedApps()
+        .then((apps) => { if (apps.length) root.classList.add('is-installed') })
+        .catch(() => {})
+    }
+    // The system, by name: "WebKit" is in every mobile browser's user agent,
+    // Chrome on Android included. An iPad says it is a Mac, touch gives it away.
+    // The install instructions open on this platform.
+    const ua = navigator.userAgent
+    if (/Android/.test(ua)) root.dataset.os = 'android'
+    else if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) root.dataset.os = 'ios'
 
     // ---------- Start ----------
     // iOS home-screen app: the window is the whole screen, but 100dvh comes out

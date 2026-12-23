@@ -9,6 +9,9 @@
   "orientation": "portrait",
   "background_color": "#000000",
   "theme_color": "#000000",
+  "related_applications": [
+    { "platform": "webapp", "url": "https://almaz.design/fxpad-89/manifest.webmanifest" }
+  ],
   "icons": [
     { "src": "/fxpad-89/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/fxpad-89/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
