@@ -537,7 +537,17 @@
     .opt__text .cur__name { overflow: hidden; text-overflow: ellipsis; }
     .opt__aside { font-size: 15px; color: var(--scr-text-2); }
     .opt__aside svg { width: 18px; height: 18px; color: var(--scr-caret); display: block; }
-    .picker__empty { padding: 24px 8px; color: var(--scr-text-2); font-size: 15px; }
+    /* Nothing found: one line, then similar names or a way back to the whole list */
+    .picker__empty { margin: 12px 8px 8px; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+    .picker__all {
+      height: 44px;
+      margin: 8px 8px 0;
+      padding: 0 20px;
+      border-radius: 22px;
+      background: var(--scr-btn);
+      font-size: 15px;
+      font-weight: 600;
+    }
     .search {
       --sq-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M0.0000 1.0000 L0.0006 0.7785 L0.0024 0.6869 L0.0054 0.6169 L0.0097 0.5583 L0.0151 0.5071 L0.0218 0.4612 L0.0297 0.4196 L0.0388 0.3814 L0.0492 0.3461 L0.0609 0.3134 L0.0739 0.2830 L0.0882 0.2546 L0.1038 0.2282 L0.1208 0.2035 L0.1392 0.1805 L0.1591 0.1591 L0.1805 0.1392 L0.2035 0.1208 L0.2282 0.1038 L0.2546 0.0882 L0.2830 0.0739 L0.3134 0.0609 L0.3461 0.0492 L0.3814 0.0388 L0.4196 0.0297 L0.4612 0.0218 L0.5071 0.0151 L0.5583 0.0097 L0.6169 0.0054 L0.6869 0.0024 L0.7785 0.0006 L1.0000 0.0000 L1 1Z'/%3E%3C/svg%3E");
       --sq-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M1.0000 1.0000 L0.9994 0.7785 L0.9976 0.6869 L0.9946 0.6169 L0.9903 0.5583 L0.9849 0.5071 L0.9782 0.4612 L0.9703 0.4196 L0.9612 0.3814 L0.9508 0.3461 L0.9391 0.3134 L0.9261 0.2830 L0.9118 0.2546 L0.8962 0.2282 L0.8792 0.2035 L0.8608 0.1805 L0.8409 0.1591 L0.8195 0.1392 L0.7965 0.1208 L0.7718 0.1038 L0.7454 0.0882 L0.7170 0.0739 L0.6866 0.0609 L0.6539 0.0492 L0.6186 0.0388 L0.5804 0.0297 L0.5388 0.0218 L0.4929 0.0151 L0.4417 0.0097 L0.3831 0.0054 L0.3131 0.0024 L0.2215 0.0006 L0.0000 0.0000 L0 1Z'/%3E%3C/svg%3E");
@@ -1190,6 +1200,7 @@
           <span></span>
         </div>
         <div class="picker__list" id="pickerList"></div>
+        <p class="sr-only" id="searchStatus" role="status"></p>
         <div class="search">
           <label>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1564,7 +1575,7 @@
     const els = {
       app: $('app'), rows: $('rows'), status: $('status'), refreshBtn: $('refreshBtn'),
       soundBtn: $('soundBtn'), keypad: $('keypad'), picker: $('picker'), pickerList: $('pickerList'),
-      search: $('search'), dialog: $('settingsDialog'), settings: $('settings'),
+      search: $('search'), searchStatus: $('searchStatus'), dialog: $('settingsDialog'), settings: $('settings'),
       settingsBtn: $('settingsBtn'), settingsBack: $('settingsBack'), installBtn: $('installBtn'), device: $('device'),
       screen: $('screen'), sheet: $('sheet'),
     }
@@ -1735,12 +1746,56 @@
       return h
     }
 
-    function matches(code, q) {
-      if (!q) return true
+    function searchText(code) {
       let country = ''
       try { if (regionNames && !FLAG[code]) country = regionNames.of(code.slice(0, 2)) || '' } catch {}
-      const hay = `${code} ${nameOf(code)} ${country} ${KEYWORDS[code] || ''}`.toLowerCase()
+      return `${code} ${nameOf(code)} ${country} ${KEYWORDS[code] || ''}`.toLowerCase()
+    }
+
+    function matches(code, q) {
+      if (!q) return true
+      const hay = searchText(code)
       return q.split(/\s+/).every((w) => hay.includes(w))
+    }
+
+    // Typos (add, drop, replace or swap a letter) between what was typed and the
+    // start of a word, so "kazahs" is already close to "kazakhstan". Up to 4
+    // letters are compared with the whole word: "gold" is not "Moldova".
+    function typos(typed, word) {
+      const d = [Array.from({ length: word.length + 1 }, (_, j) => j)]
+      for (let i = 1; i <= typed.length; i++) {
+        d[i] = [i]
+        for (let j = 1; j <= word.length; j++) {
+          d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (typed[i - 1] === word[j - 1] ? 0 : 1))
+          if (i > 1 && j > 1 && typed[i - 1] === word[j - 2] && typed[i - 2] === word[j - 1]) {
+            d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1)
+          }
+        }
+      }
+      const last = d[typed.length]
+      return typed.length < 5 ? last[word.length] : Math.min(...last)
+    }
+
+    // "Did you mean": up to 3 currencies with the fewest typos. One typo is
+    // allowed in words of 4–5 letters, two in longer ones; shorter words are
+    // too close to everything.
+    function similar(codes, q) {
+      const typed = q.split(/\s+/)
+      return codes
+        .map((code) => {
+          const words = searchText(code).split(/[\s-]+/).filter(Boolean)
+          let score = 0
+          for (const t of typed) {
+            const n = Math.min(...words.map((w) => typos(t, w)))
+            if (n > (t.length < 4 ? 0 : t.length < 6 ? 1 : 2)) return null
+            score += n
+          }
+          return { code, score }
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.score - b.score) // stable: equal scores keep the list order
+        .slice(0, 3)
+        .map((s) => s.code)
     }
 
     function buildPicker() {
@@ -1748,27 +1803,46 @@
       const list = els.pickerList
       list.textContent = ''
       const current = state.rows[state.picking]
+      const row = (c) => c === current ? optEl(c, 'check', 'close')
+        : state.rows.includes(c) ? optEl(c, 'Swap', 'swap') : optEl(c, '', 'set')
+      let status = ''
       const onScreen = state.rows.filter((c) => matches(c, q))
       if (onScreen.length) {
         list.append(head('ON SCREEN'))
         // Current currency first, then the rest in screen order
-        ;[current, ...state.rows.filter((c) => c !== current)].filter((c) => onScreen.includes(c)).forEach((c) => {
-          list.append(c === current ? optEl(c, 'check', 'close') : optEl(c, 'Swap', 'swap'))
-        })
+        ;[current, ...state.rows.filter((c) => c !== current)].filter((c) => onScreen.includes(c)).forEach((c) => list.append(row(c)))
       }
       const known = Object.keys(NAMES).filter((c) => !state.rates || rateOf(c))
       const rest = [...POPULAR, ...known.sort()]
         .filter((c, i, a) => a.indexOf(c) === i && known.includes(c) && !state.rows.includes(c) && matches(c, q))
       if (rest.length) {
         list.append(head('ALL CURRENCIES'))
-        rest.forEach((c) => list.append(optEl(c, '', 'set')))
+        rest.forEach((c) => list.append(row(c)))
       }
       if (!onScreen.length && !rest.length) {
+        const near = similar([...new Set([...state.rows, ...POPULAR, ...known])].filter((c) => known.includes(c)), q)
         const p = document.createElement('p')
         p.className = 'picker__empty'
-        p.textContent = `Nothing found for “${els.search.value.trim()}”.`
+        p.textContent = `Nothing found for “${els.search.value.trim()}”.${near.length ? '' : ' No similar names.'}`
         list.append(p)
+        status = p.textContent
+        if (near.length) {
+          list.append(head('DID YOU MEAN'))
+          near.forEach((c) => {
+            const b = row(c)
+            b.dataset.similar = ''
+            list.append(b)
+          })
+          status += ` Did you mean ${near.map(nameOf).join(', ')}?`
+        } else {
+          const b = document.createElement('button')
+          b.type = 'button'
+          b.className = 'picker__all'
+          b.textContent = 'Show all currencies'
+          list.append(b)
+        }
       }
+      els.searchStatus.textContent = status
     }
 
     function choose(code, act) {
@@ -2010,6 +2084,13 @@
     })
 
     els.pickerList.addEventListener('click', (e) => {
+      if (e.target.closest('.picker__all')) {
+        els.search.value = ''
+        buildPicker()
+        els.pickerList.scrollTop = 0
+        $('pickerBack').focus() // closes the phone keyboard, the whole list is visible
+        return
+      }
       const b = e.target.closest('.opt')
       if (!b) return
       if (b.dataset.act === 'close') closePicker()
@@ -2019,7 +2100,12 @@
     els.search.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         const first = els.pickerList.querySelector('.opt[data-act="set"], .opt[data-act="swap"]')
-        if (first) first.click()
+        if (!first) return
+        if ('similar' in first.dataset) {
+          // A guess, not a match: Enter moves to it, the second Enter picks it
+          e.preventDefault()
+          first.focus()
+        } else first.click()
       }
     })
     $('pickerBack').addEventListener('click', () => closePicker())
