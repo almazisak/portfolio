@@ -1,0 +1,37 @@
+/* Interview deck, RU: styles for the slides that exist only here (About, DCB PIM, Leadership, Qaryz).
+   Loaded after deck.css and checkout-ru.css, scoped to .deck-iv. Tokens only, no new colors. */
+
+/* About: three career stops in a row, newest first; the oldest one is outlined, not filled */
+.deck-iv .s-about .vis{align-items:flex-start}
+.deck-iv .ab-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;width:100%}
+.deck-iv .ab-card{box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-height:420px;padding:44px 40px;
+  background:var(--color-surface);border-radius:40px}
+.deck-iv .ab-card--past{background:none;border:1.5px solid var(--line)}
+.deck-iv .ab-card p{margin:0}
+.deck-iv .ab-when{font-family:var(--font-mono);font-size:20px;line-height:26px;letter-spacing:.6px;color:var(--color-ink-light)}
+.deck-iv .ab-org{margin-top:8px!important;font-size:40px;line-height:1.15;font-weight:600;letter-spacing:-.01em;color:var(--color-ink)}
+.deck-iv .ab-role{font-size:24px;line-height:1.32;color:var(--color-ink-soft)}
+.deck-iv .ab-text{margin-top:auto!important;font-size:22px;line-height:30px;color:var(--color-ink-light)}
+
+/* DCB PIM: two metric cards (the hook's row card) stacked in the visual column, a note under them */
+.deck-iv .s-pim .vis{align-items:center}
+.deck-iv .pm-col{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.deck-iv .pm-col .rc--row{margin-top:0}
+.deck-iv .pm-note{margin:16px 0 0;max-width:640px;font-size:24px;line-height:1.32;color:var(--color-ink-light)}
+
+/* Leadership: the Result card grid, text-only cards (no picture), so they hug their content */
+.deck-iv .s-lead .vis{align-items:flex-start}
+.deck-iv .ld-card{aspect-ratio:auto;min-height:380px;padding:56px 32px 40px}
+.deck-iv .ld-card .rc-num{font-size:64px;line-height:72px;letter-spacing:-1.8px}
+.deck-iv .ld-text{margin:auto 0 0;padding-top:24px;font-size:22px;line-height:30px;color:var(--color-ink-soft);max-width:400px}
+
+/* Qaryz: points reuse the Decision checklist, the photo is the interview shot from the public worklog */
+.deck-iv .s-now .vis{align-items:center}
+.deck-iv .nw-list{max-width:600px}
+.deck-iv .nw-side{margin:0;font-size:22px;line-height:30px;color:var(--color-ink-light);max-width:560px}
+.deck-iv .nw-photo{margin:0;width:100%}
+.deck-iv .nw-photo img{display:block;width:100%;height:auto;border-radius:32px}
+.deck-iv .nw-photo figcaption{margin-top:16px;font-family:var(--font-mono);font-size:18px;line-height:24px;letter-spacing:.6px;color:var(--color-ink-light)}
+
+/* Outro: the heading gets the Playfair accent like every other slide */
+.deck-iv .ct-title .serif{font-weight:600}

@@ -1,0 +1,27 @@
+---
+// Interview deck, Russian: a ~10 minute self-intro for a first-stage call.
+// intro → about → Checkout (4 slides) → DCB PIM → leadership → Qaryz → contacts.
+// Unlisted: noindex, not linked from home, shared by direct link only.
+// Reuses the RU Checkout deck: deck.css + checkout-ru.css + deck.js and its images; own slides in interview-ru.css.
+import Base from '../layouts/Base.astro'
+import markup from '../views/Deck/interview-ru.html?raw'
+import '../views/Deck/deck.css'
+import '../views/Deck/checkout-ru.css'
+import '../views/Deck/interview-ru.css'
+import CaseMobileStub from '../components/CaseMobileStub/CaseMobileStub.astro'
+import PageLoader from '../components/PageLoader/PageLoader.astro'
+---
+
+<Base
+  title="Алмаз Исаков – Lead Product Designer"
+  description="Короткая презентация: опыт, кейсы и как я веду команду."
+  lang="ru"
+  noindex
+>
+  <CaseMobileStub lang="ru" />
+  <PageLoader lang="ru" />
+  <Fragment set:html={markup} />
+  <script>
+    import '../views/Deck/deck.js'
+  </script>
+</Base>

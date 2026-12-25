@@ -1,0 +1,337 @@
+<!-- Interview deck, RU: intro → about → Checkout (4 slides) → DCB PIM → leadership → Qaryz → contacts.
+     Built from checkout-ru.html (same slides, styles and images); Research and Craft are left out to keep it ~10 min. -->
+<div id="track" aria-hidden="true"></div>
+
+<div class="chrome" id="chrome">
+  <span class="me">Алмаз Исаков</span>
+  <!-- No chapter nav in this one-case deck: pagination ← 1 / 10 → instead -->
+  <span class="chrome-hint"><button type="button" class="key-btn" data-step="-1" aria-label="Предыдущий слайд"><svg class="ar ar--left" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 7.5L18 12L13.5 16.5M18 12H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="count" id="count" aria-hidden="true">1 / 10</span><button type="button" class="key-btn" data-step="1" aria-label="Следующий слайд"><svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 7.5L18 12L13.5 16.5M18 12H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>
+</div>
+<div class="progress" id="progress"></div>
+<aside class="tune" id="tune" hidden aria-label="Design controls">
+  <div class="tune-h"><b>Design controls</b><span>T to hide</span></div>
+  <div id="tuneBody"></div>
+  <div class="tune-f"><button type="button" id="tuneCopy">Copy changes</button><button type="button" id="tuneReset">Reset all</button></div>
+  <textarea id="tuneOut" readonly rows="3" aria-label="Changed values"></textarea>
+</aside>
+<div class="sr" aria-live="polite" id="live" data-slide="Слайд" data-of="из"></div>
+
+<!-- Shown once on first visit: this deck moves by arrow keys only (data-nav="keys" turns scroll navigation off) -->
+<!-- icon: src/assets/icons/ic-arrow-right.svg, mirrored for left -->
+<dialog class="nav-intro" id="navIntro" aria-labelledby="navIntroTitle" tabindex="-1">
+  <div class="nav-intro__head">
+    <kbd class="nav-intro__key" aria-hidden="true"><svg class="ar ar--left" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 7.5L18 12L13.5 16.5M18 12H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></kbd>
+    <h2 class="nav-intro__title" id="navIntroTitle">Листайте стрелками</h2>
+    <kbd class="nav-intro__key" aria-hidden="true"><svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 7.5L18 12L13.5 16.5M18 12H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></kbd>
+  </div>
+  <p class="nav-intro__text">На клавиатуре или кнопками в правом верхнем углу</p>
+  <button type="button" class="nav-intro__btn" id="navIntroOk">Понятно</button>
+</dialog>
+<main class="viewport deck-v2 deck-iv" id="viewport" data-nav="keys">
+<div class="stage" id="stage">
+<div class="safe" aria-hidden="true"></div>
+
+<!-- ================= INTRO ================= -->
+<section class="slide intro" data-ch="intro" data-steps="1" aria-roledescription="slide" aria-label="Интро">
+  <div class="txt">
+    <h1 class="hello">Привет, <span class="serif">я Алмаз</span></h1>
+    <div class="more">
+    <p class="sub">Lead Product Designer с опытом 15 лет. Работаю с e‑Commerce, Fintech и B2B. Сам проектирую ключевые сценарии и строю команды и процессы, в которых дизайн масштабируется</p>
+    </div>
+  </div>
+  <div class="vis">
+    <img class="intro-photo" src="/deck/img/intro-photo-ru.jpg" alt="Портрет Алмаза Исакова" width="960" height="960">
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<!-- Three stops of the career, newest first: product context (bank + marketplace) is the point for a payments team -->
+<section class="slide wide s-about" data-ch="about" data-steps="1" aria-roledescription="slide" aria-label="Обо мне">
+  <div class="txt"><div>
+    <div class="eyebrow">Обо мне</div>
+    <h2>Банк + маркетплейс – <span class="serif">мой контекст последние 6 лет</span></h2>
+  </div></div>
+  <div class="vis">
+    <ol class="ab-row">
+      <li class="ab-card">
+        <p class="ab-when">2024 – 2026</p>
+        <p class="ab-org">Halyk Market</p>
+        <p class="ab-role">Lead Product Designer</p>
+        <p class="ab-text">Маркетплейс в суперприложении Halyk Bank, крупнейшего банка Казахстана. Витрина, e‑Grocery и B2B, команда из 4 дизайнеров</p>
+      </li>
+      <li class="ab-card">
+        <p class="ab-when">2020 – 2024</p>
+        <p class="ab-org">Doscredobank · 360.tech</p>
+        <p class="ab-role">Product → Senior → Lead</p>
+        <p class="ab-text">Банк в Кыргызстане и его IT‑лаб: маркетплейс на рассрочке, кабинет продавца, внутренние системы, команда из 4 дизайнеров</p>
+      </li>
+      <li class="ab-card ab-card--past">
+        <p class="ab-when">2015 – 2020</p>
+        <p class="ab-org">Студия Mozgami · арт‑коллектив</p>
+        <p class="ab-role">Graphic &amp; multidisciplinary designer</p>
+        <p class="ab-text">Айдентика и коммуникации, запустил UX/UI как новую услугу студии</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= CHECKOUT ================= -->
+<section class="slide s-hook" data-ch="checkout" data-steps="3" data-step-ms="1700" aria-roledescription="slide" aria-label="Чекаут: пять экранов в один">
+  <div class="txt">
+    <div class="eyebrow">Кейс · <b>Чекаут</b></div>
+    <h2>Чекаут: <span class="serif">пять экранов в один</span></h2>
+    <p class="hk-ctx">Halyk Market – маркетплейс в экосистеме<br>Halyk Bank, у которого 8 млн+ пользователей</p>
+    <p class="hk-lead">Спроектировал и протестировал новый чекаут – от исследования до релиза</p>
+    <!-- Horizontal variant of the Result conversion card: picture left, number, label and mono detail right -->
+    <div class="rc rc--row rv" style="--at:2.45">
+      <svg class="rc-ic rc-ic--up" viewBox="0 0 160 160" width="160" height="160" aria-hidden="true">
+        <circle class="f-blue" cx="80" cy="80" r="80"/>
+        <path class="s-white" d="M80 117.647V38.588M103.529 62.118L80 38.588L56.47 62.118" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <div class="rc-body">
+        <div class="rc-num">+<span data-count data-from="0" data-to="4.6" data-dec="1" data-sep="," data-at="2.45">4,6</span> п.п.</div>
+        <p class="rc-label">Вход в чекаут → нажатие «Оформить»</p>
+        <p class="rc-meta">65,6%<svg class="rc-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 7.5L18 12L13.5 16.5M18 12H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rc-sr"> → </span>70,2%</p>
+      </div>
+    </div>
+  </div>
+  <div class="vis">
+    <!-- New checkout (Figma, 393×1124): the page scrolls under a fixed nav bar and action panel, then "Оформить заказ" is tapped -->
+    <div class="pf-phone" role="img" aria-label="Новый чекаут: одна страница с доставкой, оплатой и итогом прокручивается до кнопки «Оформить заказ», после нажатия – «Заказ оформлен»">
+      <div class="pf-screen">
+        <img class="hk-page" src="/deck/img/hook-ru-checkout.webp" alt="" width="786" height="2248">
+        <i class="hk-bar hk-top"></i>
+        <i class="hk-bar hk-bottom"></i>
+        <div class="pf-tap hk-tap" style="--t0:1;--bx:2.036%;--by:85.89%;--bw:95.93%;--bh:5.64%;--br:10px;--sb:0%" aria-hidden="true"><i class="pf-press"></i><i class="pf-blank"><i class="pf-spin"></i></i><i class="pf-finger"></i></div>
+        <img class="pf-scr" style="--at:2.15" src="/deck/img/hook-ru-success.webp" alt="" width="786" height="1704">
+        <i class="pf-island" aria-hidden="true"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s-pflow" data-ch="checkout" data-steps="6" data-step-ms="1700" aria-roledescription="slide" aria-label="Каждая смена экрана кого‑то теряет">
+  <div class="txt">
+    <div class="eyebrow">Проблема</div>
+    <h2>Каждая смена экрана <span class="serif">кого‑то теряет</span></h2>
+    <p class="pf-lead">Человек уже решил купить, а флоу растягивал это на 5 экранов – 2 из них на стороне платежной системы</p>
+    <ol class="pf-steps">
+      <li class="rv" style="--at:0"><span class="pf-n">Шаг 1</span><span class="pf-t">Способ доставки</span></li>
+      <li class="rv" style="--at:1.7"><span class="pf-n">Шаг 2</span><span class="pf-t">Оформление заказа</span></li>
+      <li class="rv" style="--at:2.7"><span class="pf-n">Шаг 3</span><span class="pf-t">Платежный шлюз</span><span class="owner ext">Платежная система</span></li>
+      <li class="rv" style="--at:3.7"><span class="pf-n">Шаг 4</span><span class="pf-t">Оплата прошла</span><span class="owner ext">Платежная система</span></li>
+      <li class="rv" style="--at:4.7"><span class="pf-n">Шаг 5</span><span class="pf-t">Заказ оплачен</span></li>
+    </ol>
+    <p class="pf-note rv" style="--at:5.5">При выборе рассрочки – еще <b>+8 экранов</b> в приложении банка до покупки</p>
+  </div>
+  <div class="vis">
+    <div class="pf-phone" role="img" aria-label="Старый чекаут, экран за экраном: способ доставки, оформление заказа, платежный шлюз, оплата прошла, заказ оплачен">
+      <div class="pf-screen">
+        <img class="pf-scr" style="--at:0" src="/deck/img/problem-ru-1.webp" alt="" width="780" height="1688">
+        <div class="pf-tap" style="--t0:0;--bx:4.103%;--by:42.654%;--bw:91.795%;--bh:6.161%;--br:10px" aria-hidden="true"><i class="pf-press"></i><i class="pf-blank"><i class="pf-spin"></i></i><i class="pf-finger"></i></div>
+        <img class="pf-scr" style="--at:1" src="/deck/img/problem-ru-2.webp" alt="" width="780" height="1688">
+        <div class="pf-tap" style="--t0:1;--bx:4.103%;--by:52.370%;--bw:91.795%;--bh:6.161%;--br:10px" aria-hidden="true"><i class="pf-press"></i><i class="pf-blank"><i class="pf-spin"></i></i><i class="pf-finger"></i></div>
+        <img class="pf-scr" style="--at:2" src="/deck/img/problem-ru-3.webp" alt="" width="780" height="1688">
+        <div class="pf-tap" style="--t0:2;--bx:8.205%;--by:67.891%;--bw:83.590%;--bh:5.687%;--br:6px" aria-hidden="true"><i class="pf-press"></i><i class="pf-blank"><i class="pf-spin"></i></i><i class="pf-finger"></i></div>
+        <img class="pf-scr" style="--at:3" src="/deck/img/problem-ru-4.webp" alt="" width="780" height="1688">
+        <div class="pf-tap" style="--t0:3;--bx:8.205%;--by:41.943%;--bw:83.590%;--bh:5.687%;--br:6px" aria-hidden="true"><i class="pf-press"></i><i class="pf-blank"><i class="pf-spin"></i></i><i class="pf-finger"></i></div>
+        <img class="pf-scr" style="--at:4" src="/deck/img/problem-ru-5.webp" alt="" width="780" height="1688">
+        <i class="pf-island" aria-hidden="true"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s-decide" data-ch="checkout" data-steps="5" data-step-ms="1700" aria-roledescription="slide" aria-label="Одна страница. Один скролл.">
+  <div class="txt">
+    <div class="eyebrow">Решение</div>
+    <h2>Одна страница<br><span class="serif">Один скролл</span></h2>
+    <!-- check: drawn to match src/assets/icons/ic-close.svg (24px, stroke 2); cross: ic-close.svg -->
+    <ul class="dc-list">
+      <li class="rv" style="--at:1.2"><svg class="dc-ic dc-ic--yes" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Блок доставки, который помогает пользователю видеть сроки и стоимость</li>
+      <li class="rv" style="--at:2.45"><svg class="dc-ic dc-ic--yes" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Карты пользователя теперь видно ему прямо на странице</li>
+    </ul>
+    <p class="dc-out-h rv" style="--at:4.7">Снаружи осталось то, чем владеем не мы:</p>
+    <ul class="dc-list dc-out">
+      <li class="rv" style="--at:4.7"><svg class="dc-ic dc-ic--no" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7L17 17M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Флоу рассрочки был вне скоупа – им владеет команда банка.</li>
+      <li class="rv" style="--at:4.7"><svg class="dc-ic dc-ic--no" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7L17 17M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Добавление новой карты – тоже не наш домен. Им владеет платежная система, поэтому новая карта ведет на ее платежную страницу.</li>
+    </ul>
+  </div>
+  <div class="vis">
+    <!-- New checkout (Figma) on a large phone, same scale and x as the Craft slide.
+         k0 top of the phone (delivery) -> k1 delivery point -> k2 the whole phone rises to the payment block, card point ->
+         k3 tap "В рассрочку", sheet with the longest term preselected -> k4 "Продолжить" closes it and the slide
+         ends on the checkout page with the installment selected; the two out-of-scope points land with it -->
+    <div class="dc-stage">
+    <div class="pf-phone dc-phone" role="img" aria-label="Новый чекаут: «В рассрочку» открывает шторку с предвыбранным сроком 24 месяца, «Продолжить» закрывает ее, и на странице оформления заказа выбрана рассрочка">
+      <div class="pf-screen">
+        <img class="pf-scr" style="--at:0" src="/deck/img/decide-ru-base.webp" alt="" width="1179" height="2556">
+        <img class="dc-swap" src="/deck/img/decide-ru-updated.webp" alt="" width="1179" height="2556">
+        <div class="pf-tap" style="--t0:2;--bx:4.07%;--by:76.06%;--bw:91.86%;--bh:6.57%;--br:10px" aria-hidden="true"><i class="pf-press"></i><i class="pf-finger"></i></div>
+        <img class="dc-dim" src="/deck/img/decide-ru-dim.webp" alt="" width="1179" height="2556">
+        <img class="dc-dim dc-swap" src="/deck/img/decide-ru-dim-updated.webp" alt="" width="1179" height="2556">
+        <img class="dc-sheet" src="/deck/img/decide-ru-sheet.webp" alt="" width="1179" height="1152">
+        <div class="pf-tap" style="--t0:3;--bx:4.07%;--by:81.92%;--bw:91.86%;--bh:5.63%;--br:10px" aria-hidden="true"><i class="pf-press"></i><i class="pf-finger"></i></div>
+        <i class="pf-island" aria-hidden="true"></i>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide wide s-result" data-ch="checkout" data-steps="3" aria-roledescription="slide" aria-label="Результат">
+  <div class="txt"><div>
+    <div class="eyebrow">Результат</div>
+    <h2>A/B‑тест 2 недели · <span class="serif">случайные 20% пользователей</span> <span class="h-medium">(~600 тыс.)</span></h2>
+  </div></div>
+  <div class="vis">
+    <!-- Three equal cards from Figma (07 · Результат · V4): picture, big number, label, mono detail -->
+    <div class="res3">
+      <div class="rc rv" style="--at:1">
+        <svg class="rc-ic rc-ic--up" viewBox="0 0 160 160" width="160" height="160" aria-hidden="true">
+          <circle class="f-blue" cx="80" cy="80" r="80"/>
+          <path class="s-white" d="M80 117.647V38.588M103.529 62.118L80 38.588L56.47 62.118" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <div class="rc-num">+4,6 п.п.</div>
+        <p class="rc-label">Вход в чекаут → нажатие «Оформить»</p>
+        <p class="rc-meta">65,6%<svg class="rc-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 7.5L18 12L13.5 16.5M18 12H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rc-sr"> → </span>70,2%</p>
+      </div>
+      <div class="rc rv" style="--at:2">
+        <svg class="rc-ic rc-ic--clock" viewBox="0 0 150 170" width="150" height="170" aria-hidden="true">
+          <rect class="f-soft" x="60.393" width="29.221" height="15.632" rx="5"/>
+          <circle class="f-warm" cx="75" cy="95" r="75"/>
+          <g class="f-light">
+            <circle cx="75" cy="31.264" r="3.41"/><circle cx="106.659" cy="39.772" r="1.95"/><circle cx="129.831" cy="63.017" r="1.95"/>
+            <circle cx="138.308" cy="94.77" r="3.41"/><circle cx="129.831" cy="126.522" r="1.95"/><circle cx="106.659" cy="149.767" r="1.95"/>
+            <circle cx="75" cy="158.275" r="3.41"/><circle cx="43.345" cy="149.767" r="1.95"/><circle cx="20.171" cy="126.522" r="1.95"/>
+            <circle cx="11.688" cy="94.77" r="3.41"/><circle cx="20.171" cy="63.017" r="1.95"/><circle cx="43.345" cy="39.772" r="1.95"/>
+          </g>
+          <circle class="f-sand" cx="75" cy="95" r="52.5"/>
+          <path class="f-blue" d="M75 42.5C86.087 42.5 96.889 46.01 105.859 52.527C114.828 59.043 121.504 68.232 124.93 78.777C128.357 89.321 128.357 100.679 124.93 111.223C121.504 121.768 114.828 130.957 105.859 137.473C96.889 143.99 86.087 147.5 75 147.5C63.913 147.5 53.111 143.99 44.141 137.473C35.172 130.957 28.496 121.768 25.07 111.223C21.644 100.679 21.644 89.321 25.07 78.777L75 95L75 42.5Z"/>
+          <circle class="f-ink" cx="75" cy="94.77" r="5.85"/>
+        </svg>
+        <div class="rc-num">−20%</div>
+        <p class="rc-label">Время оформления заказа</p>
+        <p class="rc-meta"><svg class="rc-approx" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 9.5C7.33 7.5 9.67 7.5 12 9.5S16.67 11.5 19 9.5M5 14.5C7.33 12.5 9.67 12.5 12 14.5S16.67 16.5 19 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="rc-sr">≈</span>1:15<svg class="rc-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 7.5L18 12L13.5 16.5M18 12H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rc-sr"> → </span>1:00</p>
+      </div>
+      <div class="rc rv" style="--at:2.15">
+        <svg class="rc-ic rc-ic--dots" viewBox="0 0 196 124" width="196" height="124" aria-hidden="true">
+          <g class="f-blue"><circle cx="26" cy="26" r="26"/><circle cx="98" cy="26" r="26"/><circle cx="170" cy="26" r="26"/><circle cx="26" cy="98" r="26"/><circle cx="98" cy="98" r="26"/></g>
+          <circle class="f-sand" cx="170" cy="98" r="26"/>
+        </svg>
+        <div class="rc-num">5 из 6</div>
+        <p class="rc-label">оценили новый флоу положительно</p>
+        <p class="rc-meta">телефонный опрос</p>
+      </div>
+      <p class="rc-rollout rv" style="--at:2.4">Первый этап раскатан на 100% · старая версия удалена</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DCB PIM ================= -->
+<!-- Second case, kept to one slide: B2B tool inside a bank's marketplace. Numbers: deck v1 (time) and CV (task success) -->
+<section class="slide s-pim" data-ch="pim" data-steps="2" aria-roledescription="slide" aria-label="Кейс: создание товаров в банковском маркетплейсе">
+  <div class="txt">
+    <div class="eyebrow">Кейс · <b>B2B</b></div>
+    <h2>Новый товар <span class="serif">за 10 минут, а не за 25</span></h2>
+    <p class="hk-ctx">DCB Marketplace – маркетплейс Doscredobank,<br>банка, который строится на рассрочке</p>
+    <p class="hk-lead">5 человек заводили каждый товар вручную, прайс‑листы до 1&nbsp;000 строк. Спроектировал админку для общего каталога (PIM) и запустил MVP</p>
+  </div>
+  <div class="vis">
+    <div class="pm-col">
+      <div class="rc rc--row rv" style="--at:1">
+        <svg class="rc-ic rc-ic--up" viewBox="0 0 160 160" width="160" height="160" aria-hidden="true">
+          <circle class="f-blue" cx="80" cy="80" r="80"/>
+          <path class="s-white" d="M80 38.588V117.647M103.529 94.118L80 117.647L56.47 94.118" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <div class="rc-body">
+          <div class="rc-num">~10 мин</div>
+          <p class="rc-label">Время создания одного товара</p>
+          <p class="rc-meta">было 20–25 мин</p>
+        </div>
+      </div>
+      <div class="rc rc--row rv" style="--at:1.15">
+        <svg class="rc-ic rc-ic--up" viewBox="0 0 160 160" width="160" height="160" aria-hidden="true">
+          <circle class="f-blue" cx="80" cy="80" r="80"/>
+          <path class="s-white" d="M46 82L70 106L116 58" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <div class="rc-body">
+          <div class="rc-num">90%</div>
+          <p class="rc-label">Task success на основных сценариях</p>
+          <p class="rc-meta">создание товара, атрибуты, каталог</p>
+        </div>
+      </div>
+      <p class="pm-note rv" style="--at:1.3">Недостающее значение атрибута теперь добавляют прямо в поле – 3 варианта проверили с контент‑командой</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEADERSHIP ================= -->
+<section class="slide wide s-lead" data-ch="lead" data-steps="2" aria-roledescription="slide" aria-label="Как я веду команду">
+  <div class="txt"><div>
+    <div class="eyebrow">Как я веду команду</div>
+    <h2>Процесс, в котором <span class="serif">дизайн масштабируется</span></h2>
+  </div></div>
+  <div class="vis">
+    <div class="res3">
+      <div class="rc ld-card rv" style="--at:1">
+        <div class="rc-num">1,5×</div>
+        <p class="rc-label">быстрее Time‑to‑Market</p>
+        <p class="ld-text">Общая дизайн‑система, ревью и Design QA. Фичи проходят дизайн‑ревью с одного раунда</p>
+      </div>
+      <div class="rc ld-card rv" style="--at:1.1">
+        <div class="rc-num">до +10 п.п.</div>
+        <p class="rc-label">CES после редизайнов пост‑покупки</p>
+        <p class="ld-text">Вел команду: роли и зоны ответственности по продуктовым стримам</p>
+      </div>
+      <div class="rc ld-card rv" style="--at:1.2">
+        <div class="rc-num">120+</div>
+        <p class="rc-label">изображений категорий меньше чем за месяц</p>
+        <p class="ld-text">Ввел AI‑процесс для ассетов новой вертикали e‑Grocery</p>
+      </div>
+      <p class="rc-rollout rv" style="--at:1.3">Halyk Market · собрал команду заново: найм, роли, ритуалы</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NOW: QARYZ ================= -->
+<!-- Side project, fintech-adjacent: research-first, hands-on. Copy from notes/qaryz (public worklog) -->
+<section class="slide s-now" data-ch="now" data-steps="2" aria-roledescription="slide" aria-label="Сейчас: Qaryz">
+  <div class="txt">
+    <div class="eyebrow">Сейчас · <b>Qaryz</b></div>
+    <h2>Тетрадь долгов – <span class="serif">в приложение</span></h2>
+    <p class="hk-lead">Сайд‑проект с бэкенд‑разработчиком: учет «в долг» для маленьких магазинов и кафе. Запуск – в Кыргызстане</p>
+    <ul class="dc-list nw-list">
+      <li class="rv" style="--at:1"><svg class="dc-ic dc-ic--yes" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Начал с JTBD и интервью с владельцами магазинов</li>
+      <li class="rv" style="--at:1.15"><svg class="dc-ic dc-ic--yes" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Большинство долгов возвращают в течение недели, напоминания шлют вручную по SMS</li>
+    </ul>
+    <p class="nw-side rv" style="--at:1.3">Параллельно собираю продукты сам в коде с AI: этот сайт, конвертер валют FXPAD‑89</p>
+  </div>
+  <div class="vis">
+    <figure class="nw-photo">
+      <img src="/deck/img/qaryz-notebook.webp" alt="Тетрадь долгов в магазине у дома: записи имен и сумм, зачеркнутые по мере оплаты" width="1080" height="720">
+      <figcaption>Интервью в магазине у дома, ноябрь 2026</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= OUTRO ================= -->
+<!-- Contact card: a slide-sized variation of the site's ContactDialog (title, description, arrow rows, "fastest" tag) -->
+<section class="slide s-outro" data-ch="outro" data-steps="1" aria-roledescription="slide" aria-label="Спасибо">
+  <div class="ct-card">
+    <h1 class="ct-title">Спасибо! <span class="serif">Буду рад вопросам</span></h1>
+    <ul class="ct-list">
+      <li class="ct-item"><a class="ct-link" href="https://t.me/jonelealmaz" target="_blank" rel="noopener"><svg class="ct-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16L16 8M16 14V8H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ct-label">Telegram</span><span class="ct-tag">быстрее всего</span></a></li>
+      <li class="ct-item"><a class="ct-link" href="https://www.linkedin.com/in/almazisakov/" target="_blank" rel="noopener"><svg class="ct-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16L16 8M16 14V8H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ct-label">LinkedIn</span></a></li>
+      <li class="ct-item"><a class="ct-link" href="mailto:almazisakoff@gmail.com"><svg class="ct-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16L16 8M16 14V8H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ct-label">almazisakoff@gmail.com</span></a></li>
+    </ul>
+    <!-- Same buttons as the intro card on the home page (.intro-card__btn), scaled for the stage -->
+    <div class="ct-actions">
+      <a class="ct-btn ct-btn--secondary" href="/cv.pdf" download="Almaz_Isakov_CV.pdf"><svg class="ct-btn-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 13L12 16L9 13M12 16V8M21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21C16.9706 21 21 16.9706 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Скачать резюме</a>
+      <a class="ct-btn ct-btn--primary" href="/">На главную</a>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
