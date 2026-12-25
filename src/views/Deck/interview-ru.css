@@ -4,7 +4,7 @@
 /* About: three career stops in a row, newest first; the oldest one is outlined, not filled */
 .deck-iv .s-about .vis{align-items:flex-start}
 .deck-iv .ab-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;width:100%}
-.deck-iv .ab-card{box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-height:420px;padding:44px 40px;
+.deck-iv .ab-card{box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-height:480px;padding:44px 40px;
   background:var(--color-surface);border-radius:40px}
 .deck-iv .ab-card--past{background:none;border:1.5px solid var(--line)}
 .deck-iv .ab-card p{margin:0}
@@ -15,8 +15,8 @@
 
 /* DCB PIM: two metric cards (the hook's row card) stacked in the visual column, a note under them */
 .deck-iv .s-pim .vis{align-items:center}
-.deck-iv .pm-col{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
-.deck-iv .pm-col .rc--row{margin-top:0}
+.deck-iv .pm-col{display:flex;flex-direction:column;align-items:stretch;gap:24px;width:600px}
+.deck-iv .pm-col .rc--row{margin-top:0;align-self:stretch}
 .deck-iv .pm-note{margin:16px 0 0;max-width:640px;font-size:24px;line-height:1.32;color:var(--color-ink-light)}
 
 /* Leadership: the Result card grid, text-only cards (no picture), so they hug their content */
