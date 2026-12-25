@@ -92,6 +92,16 @@
       --set-led-on-blue: #48f08b;
       --set-link: #2e5cb0; /* Add / Install in the steps, as the system shows them; Send */
       --set-error: #a3231b;
+
+      /* Desktop page around the converter */
+      --desk-yellow-top: #ffb547;
+      --desk-yellow-bottom: #f59a14;
+      --desk-stage-top: #d6cebe;
+      --desk-stage-bottom: #c4bba9;
+      --desk-black: #0b0b0b;
+      --desk-text: #f1ece2;
+      --desk-text-2: #a8a196;
+      --desk-hot: #ffa629; /* what to press in the drawings */
     }
 
     * { box-sizing: border-box; }
@@ -357,41 +367,6 @@
     }
     .app.is-picking .sheet { transform: translateY(calc(100% + 12px)); }
 
-    /* Sound slide switch: no labels, slot lit green when on */
-    .toggle {
-      position: relative;
-      width: 56px;
-      height: 26px;
-      border-radius: 13px;
-      background: linear-gradient(var(--slot-off-top), var(--slot-off-bottom));
-      box-shadow: inset 0 2px 3px rgb(0 0 0 / 40%), 0 1px 0 rgb(255 255 255 / 50%);
-      transition: background .2s;
-    }
-    .toggle::after { content: ''; position: absolute; inset: -9px -4px; } /* 44 px hit area */
-    /* The switch is either the button itself (settings dialog) or a picture
-       inside a whole-row switch (settings screen): both read aria-checked */
-    .toggle[aria-checked="true"], [aria-checked="true"] > .toggle { background: linear-gradient(#3e9a3a, #5cc24f); }
-    .toggle__knob {
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 30px;
-      height: 22px;
-      border-radius: 11px;
-      background: linear-gradient(#f2f1ed, #c9c8c3);
-      box-shadow: inset 0 1px 0 rgb(255 255 255 / 80%), 0 2px 3px rgb(0 0 0 / 35%);
-      display: grid;
-      place-items: center;
-      color: #3a3a38;
-      transition: transform .22s var(--ease);
-    }
-    .toggle[aria-checked="true"] .toggle__knob, [aria-checked="true"] > .toggle .toggle__knob { transform: translateX(22px); }
-    .toggle__knob svg { width: 14px; height: 12px; }
-    .toggle .ic-off { display: block; }
-    .toggle .ic-on { display: none; }
-    .toggle[aria-checked="true"] .ic-off, [aria-checked="true"] > .toggle .ic-off { display: none; }
-    .toggle[aria-checked="true"] .ic-on, [aria-checked="true"] > .toggle .ic-on { display: block; }
-
     .keypad {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -609,28 +584,6 @@
     }
     .app.is-typing .picker__list { padding-bottom: calc(var(--kb, 0px) + 96px); }
 
-    /* ---------- Settings dialog ---------- */
-    .dialog {
-      width: min(360px, calc(100% - 32px));
-      max-height: calc(var(--app-h) - 32px);
-      padding: 0;
-      border: 0;
-      border-radius: 20px;
-      background: var(--scr-btn);
-      color: var(--scr-text);
-      box-shadow: 0 20px 60px rgb(0 0 0 / 60%);
-    }
-    .dialog::backdrop { background: rgb(0 0 0 / 60%); }
-    .dialog__body { padding: 20px; }
-    .dialog__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .dialog h2 { margin: 0; font-size: 20px; font-weight: 600; }
-    .dialog h3 { margin: 20px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; color: var(--scr-text-2); }
-    .dialog p { margin: 0 0 8px; font-size: 15px; line-height: 1.45; color: var(--scr-amount); }
-    .dialog a { color: var(--scr-caret); }
-    .dialog .round-btn { background: rgb(255 255 255 / 8%); }
-    .setting { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 15px; color: var(--scr-amount); }
-    .dialog__foot { margin-top: 20px; font-size: 13px; color: var(--scr-text-2); }
-
     /* ---------- Small and short screens ---------- */
     @media (max-height: 740px) {
       :root { --key-gap-y: 8px; }
@@ -650,7 +603,9 @@
        separate part that sits above the lens. Sizes are device pixels; the
        script scales the whole device to fit the window (--dz). */
     .screen { display: contents; }
-    .device-hint { display: none; }
+    /* The desktop page around the converter: no boxes on the phone */
+    .desk, .desk__stage { display: contents; }
+    .desk > :not(.desk__stage) { display: none; }
     /* The phone device wrapper and its settings screen (below) are phone-only:
        on the desktop the wrapper adds no box and the extra parts are gone */
     .device { display: contents; }
@@ -793,315 +748,317 @@
       .settings:not(.is-scrollable), .settings:not(.is-scrollable) * { touch-action: pinch-zoom; }
       .settings :focus-visible { outline-color: var(--ink); }
       .app.is-settings .device__back:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+    }
 
-      /* Keys: the same keys as on the numpad, 52 px tall, with a label under
-         each. The whole column is the button (106 × 80 tap area). */
-      .set-keys { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 13px; }
-      /* Already installed: no Install key, the other two share the width */
-      html.is-installed .set-key--install { display: none; }
-      .set-key {
-        --key-h: 52px;
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-        min-width: 0;
-        border-radius: 16px;
-        color: var(--ink);
-        font-size: 13px;
-        font-weight: 500;
-        line-height: 18px;
-        text-align: center;
-        white-space: nowrap;
-        -webkit-touch-callout: none;
-        touch-action: manipulation;
-      }
-      .set-key .key { display: block; }
-      .set-key .key__cap svg { width: 18px; height: 18px; }
-      /* Press without repaints. A numpad key swaps its drop-shadow filter on a
-         press; here that left a stale edge of the larger shadow in iOS Safari
-         when the key popped back up. So the cap keeps a fixed filter (the two
-         tight shadows) and the soft 7 px shadow is a blurred layer of its own:
-         a press only moves the cap and moves and fades that layer. */
-      .set-key .key__cap {
-        filter:
-          drop-shadow(0 2px 2px rgb(43 32 19 / 14%))
-          drop-shadow(0 1px .5px rgb(43 32 19 / 28%));
-        z-index: 2;
-        will-change: transform;
-        transition: transform .06s;
-      }
-      /* Above the well (.key::after), under the cap */
-      .set-key__shadow {
-        position: absolute;
-        z-index: 1;
-        inset: 2.5px;
-        filter: blur(3.5px);
-        transform: translateY(7px);
-        will-change: transform, opacity;
-        transition: transform .06s, opacity .06s;
-        pointer-events: none;
-      }
-      .set-key__shadow > span {
-        --mh: calc(var(--key-h) - 5px);
-        position: absolute;
-        inset: 0;
-        background: rgb(43 32 19 / 16%);
-        -webkit-mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
-        mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
-        -webkit-mask-size: auto 100%, auto 100%, calc(100% - var(--mh) * 1.24 + 2px) 100%;
-        mask-size: auto 100%, auto 100%, calc(100% - var(--mh) * 1.24 + 2px) 100%;
-        -webkit-mask-position: left center, right center, center;
-        mask-position: left center, right center, center;
-        -webkit-mask-repeat: no-repeat;
-        mask-repeat: no-repeat;
-      }
-      /* Down: pressed, or a key latched on (Clicks, Install app) (a latching push button: it
-         stays down with the LED lit; a press pushes it a little further, the
-         release lets it pop back up and the LED goes out) */
-      .set-key .key.is-down .key__cap, .set-key:active .key__cap,
-      .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key__cap { transform: translateY(1.5px); }
-      .set-key .key.is-down .set-key__shadow, .set-key:active .set-key__shadow,
-      .set-key:is([aria-checked="true"], [aria-expanded="true"]) .set-key__shadow { transform: translateY(1.5px); opacity: .35; }
-      .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key.is-down .key__cap,
-      .set-key:is([aria-checked="true"], [aria-expanded="true"]):active .key__cap { transform: translateY(2.5px); }
-      .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key.is-down .set-key__shadow,
-      .set-key:is([aria-checked="true"], [aria-expanded="true"]):active .set-key__shadow { transform: translateY(2.5px); opacity: .2; }
-      /* The cap darkens a little when down, as brightness(.96) does on the
-         numpad, but as an overlay that only fades */
-      .set-key .key__cap::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-        pointer-events: none;
-        background: rgb(43 32 19 / 7%);
-        -webkit-mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
-        mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
-        -webkit-mask-size: auto 100%, auto 100%, calc(100% - (var(--key-h) - 5px) * 1.24 + 2px) 100%;
-        mask-size: auto 100%, auto 100%, calc(100% - (var(--key-h) - 5px) * 1.24 + 2px) 100%;
-        -webkit-mask-position: left center, right center, center;
-        mask-position: left center, right center, center;
-        -webkit-mask-repeat: no-repeat;
-        mask-repeat: no-repeat;
-        opacity: 0;
-        will-change: opacity;
-        transition: opacity .06s;
-      }
-      .set-key .key.is-down .key__cap::before, .set-key:active .key__cap::before,
-      .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key__cap::before { opacity: 1; }
-      /* Key clicks: a green LED next to the speaker, dark when off */
-      .set-key .set-key__led {
-        position: absolute;
-        top: calc(50% - 3px);
-        left: calc(50% + 16px);
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--set-led-off);
-        transition: background .2s, box-shadow .2s;
-      }
-      [aria-checked="true"] .set-key__led { background: var(--set-led); box-shadow: 0 0 5px var(--set-led-glow); }
-      /* Install app: lit while the nameplate shows the instructions */
-      .set-key--install .set-key__led { background: transparent; }
-      .set-key--install[aria-expanded="true"] .set-key__led { background: var(--set-led-on-blue); box-shadow: 0 0 5px var(--set-led-glow); }
-      /* Label: "Clicks on" or "Clicks off" */
-      .set-key__on, [aria-checked="true"] .set-key__off { display: none; }
-      [aria-checked="true"] .set-key__on { display: inline; }
-      .key--blue { --cap-top: #5583d6; --cap-bottom: #2f5baf; --cap-hl: rgb(255 255 255 / 45%); --sheen: 28%; --cap-ink: #fff; }
+    /* ---------- Settings parts: keys, nameplate, the Bug or idea form ----------
+       In the settings on the phone, on the page itself on the desktop. */
+    /* Keys: the same keys as on the numpad, 52 px tall, with a label under
+       each. The whole column is the button (106 × 80 tap area). */
+    .set-keys { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 13px; }
+    /* Already installed: no Install key, the other two share the width */
+    html.is-installed .set-key--install { display: none; }
+    .set-key {
+      --key-h: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      min-width: 0;
+      border-radius: 16px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 18px;
+      text-align: center;
+      white-space: nowrap;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+    .set-key .key { display: block; }
+    .set-key .key__cap svg { width: 18px; height: 18px; }
+    /* Press without repaints. A numpad key swaps its drop-shadow filter on a
+       press; here that left a stale edge of the larger shadow in iOS Safari
+       when the key popped back up. So the cap keeps a fixed filter (the two
+       tight shadows) and the soft 7 px shadow is a blurred layer of its own:
+       a press only moves the cap and moves and fades that layer. */
+    .set-key .key__cap {
+      filter:
+        drop-shadow(0 2px 2px rgb(43 32 19 / 14%))
+        drop-shadow(0 1px .5px rgb(43 32 19 / 28%));
+      z-index: 2;
+      will-change: transform;
+      transition: transform .06s;
+    }
+    /* Above the well (.key::after), under the cap */
+    .set-key__shadow {
+      position: absolute;
+      z-index: 1;
+      inset: 2.5px;
+      filter: blur(3.5px);
+      transform: translateY(7px);
+      will-change: transform, opacity;
+      transition: transform .06s, opacity .06s;
+      pointer-events: none;
+    }
+    .set-key__shadow > span {
+      --mh: calc(var(--key-h) - 5px);
+      position: absolute;
+      inset: 0;
+      background: rgb(43 32 19 / 16%);
+      -webkit-mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
+      mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
+      -webkit-mask-size: auto 100%, auto 100%, calc(100% - var(--mh) * 1.24 + 2px) 100%;
+      mask-size: auto 100%, auto 100%, calc(100% - var(--mh) * 1.24 + 2px) 100%;
+      -webkit-mask-position: left center, right center, center;
+      mask-position: left center, right center, center;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+    }
+    /* Down: pressed, or a key latched on (Clicks, Install app) (a latching push button: it
+       stays down with the LED lit; a press pushes it a little further, the
+       release lets it pop back up and the LED goes out) */
+    .set-key .key.is-down .key__cap, .set-key:active .key__cap,
+    .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key__cap { transform: translateY(1.5px); }
+    .set-key .key.is-down .set-key__shadow, .set-key:active .set-key__shadow,
+    .set-key:is([aria-checked="true"], [aria-expanded="true"]) .set-key__shadow { transform: translateY(1.5px); opacity: .35; }
+    .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key.is-down .key__cap,
+    .set-key:is([aria-checked="true"], [aria-expanded="true"]):active .key__cap { transform: translateY(2.5px); }
+    .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key.is-down .set-key__shadow,
+    .set-key:is([aria-checked="true"], [aria-expanded="true"]):active .set-key__shadow { transform: translateY(2.5px); opacity: .2; }
+    /* The cap darkens a little when down, as brightness(.96) does on the
+       numpad, but as an overlay that only fades */
+    .set-key .key__cap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: rgb(43 32 19 / 7%);
+      -webkit-mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
+      mask-image: var(--sq-l), var(--sq-r), linear-gradient(#000, #000);
+      -webkit-mask-size: auto 100%, auto 100%, calc(100% - (var(--key-h) - 5px) * 1.24 + 2px) 100%;
+      mask-size: auto 100%, auto 100%, calc(100% - (var(--key-h) - 5px) * 1.24 + 2px) 100%;
+      -webkit-mask-position: left center, right center, center;
+      mask-position: left center, right center, center;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      opacity: 0;
+      will-change: opacity;
+      transition: opacity .06s;
+    }
+    .set-key .key.is-down .key__cap::before, .set-key:active .key__cap::before,
+    .set-key:is([aria-checked="true"], [aria-expanded="true"]) .key__cap::before { opacity: 1; }
+    /* Key clicks: a green LED next to the speaker, dark when off */
+    .set-key .set-key__led {
+      position: absolute;
+      top: calc(50% - 3px);
+      left: calc(50% + 16px);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--set-led-off);
+      transition: background .2s, box-shadow .2s;
+    }
+    [aria-checked="true"] .set-key__led { background: var(--set-led); box-shadow: 0 0 5px var(--set-led-glow); }
+    /* Install app: lit while the nameplate shows the instructions */
+    .set-key--install .set-key__led { background: transparent; }
+    .set-key--install[aria-expanded="true"] .set-key__led { background: var(--set-led-on-blue); box-shadow: 0 0 5px var(--set-led-glow); }
+    /* Label: "Clicks on" or "Clicks off" */
+    .set-key__on, [aria-checked="true"] .set-key__off { display: none; }
+    [aria-checked="true"] .set-key__on { display: inline; }
+    .key--blue { --cap-top: #5583d6; --cap-bottom: #2f5baf; --cap-hl: rgb(255 255 255 / 45%); --sheen: 28%; --cap-ink: #fff; }
 
-      /* Between the keys and the nameplate: a divider with Close in the
-         middle. The tap and swipe area is 58 px tall, the full width. */
-      .set-close {
-        --lag: 25px;
-        position: relative;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        width: 100%;
-        height: 18px;
-        padding: 0 17px; /* the lines start and end with the nameplate text */
-        border-radius: 9px;
-        color: var(--set-text-2);
-        font-family: var(--font-num);
-        font-size: 13px;
-        line-height: 18px;
-        white-space: nowrap;
-      }
-      .settings .set-close, .settings .set-close * { touch-action: pinch-zoom; }
-      .set-close::before, .set-close::after { content: ''; flex: 1 1 0; height: 1px; background: var(--set-line); }
-      .set-close__label { display: flex; align-items: center; gap: 8px; }
-      .set-close__label::after { content: ''; position: absolute; inset: -20px 0; }
-      /* Cropped to the cross itself: empty space around it would push the pair
-         off the middle */
-      .set-close svg { width: 9px; height: 9px; }
-      .set-plates { --lag: 45px; display: grid; }
-      .set-plate {
-        grid-area: 1 / 1;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        border: 1px solid var(--set-plate-line);
-        border-radius: 20px;
-        overflow: hidden;
-        transition: opacity .2s, visibility 0s;
-      }
-      /* Install app turns the nameplate over: the specs give way to the steps */
-      .set-plate.is-off { opacity: 0; visibility: hidden; transition-delay: 0s, .2s; }
-      .set-steps { margin: 0; padding: 0; list-style: none; }
-      .set-plate li { position: relative; }
-      /* Dividers stop 16 px short of the plate's edges */
-      .set-plate li + li::before {
-        content: '';
-        position: absolute;
-        top: -1px;
-        left: 16px;
-        right: 16px;
-        height: 1px;
-        background: var(--set-line);
-      }
-      .set-plate li + li { margin-top: 1px; }
-      .set-spec {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        height: 44px;
-        padding: 0 16px;
-        color: var(--ink);
-        font-family: var(--font-num);
-        font-size: 14px;
-        line-height: 19px;
-        text-decoration: none;
-        white-space: nowrap;
-      }
-      .set-spec__k { color: var(--set-text-2); font-size: 13px; line-height: 18px; }
-      .set-spec__v { display: flex; align-items: center; gap: 4px; min-width: 0; }
-      .set-spec__v svg { width: 18px; height: 18px; flex: none; }
-      /* Install steps: three even rows, as tall together as the specs, so the
-         screen does not move (Figma "Instruction plate · r19", 1 Plate) */
-      #installPlate { display: grid; }
-      .set-steps:not([hidden]) { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); }
-      .set-step { display: flex; align-items: center; height: 100%; padding: 0 15px; font-size: 16px; line-height: 22px; white-space: nowrap; }
-      .set-step__n { flex: none; width: 26px; font-family: var(--font-num); font-size: 19px; font-weight: 500; }
-      .set-step__t { flex: 1 1 0; min-width: 0; white-space: normal; }
-      /* What to look for on the phone's own screen */
-      .set-step__look {
-        flex: none;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        height: 36px;
-        padding: 0 10px;
-        border-radius: 18px;
-        background: var(--set-card);
-        color: var(--ink);
-      }
-      .set-step__look b { color: var(--set-link); font-size: 14px; font-weight: 600; }
-      .set-step__look svg { width: 20px; height: 20px; }
-      .set-step__look .set-step__then { width: 14px; height: 14px; opacity: .6; }
-      /* Bug or idea: a bottom sheet of the numpad's material over the settings
-         (Figma "Feedback open state · r25", 3 Compose). The dialog itself is the dimmed screen,
-         as tall as the app: a fixed bottom edge would sit too high in the iOS
-         home-screen app (see --app-h). --kb-form: the phone keyboard's height. */
-      .fb-sheet {
-        position: fixed;
-        z-index: 10;
-        inset: 0 0 auto;
-        width: 100%;
-        height: var(--app-h);
-        max-width: none;
-        max-height: none;
-        margin: 0;
-        padding: 0;
-        border: 0;
-        overflow: hidden;
-        color: var(--ink);
-        background: rgb(0 0 0 / 0%);
-        transition: background .3s;
-        transition: background .3s, display .3s allow-discrete, overlay .3s allow-discrete;
-      }
-      .fb-sheet::backdrop { background: none; }
-      .fb-sheet[open] { display: flex; flex-direction: column; justify-content: flex-end; background: rgb(0 0 0 / 45%); }
-      .fb-sheet__panel {
-        display: flex;
-        flex-direction: column;
-        flex: none;
-        /* --top: clear of the status bar and of the blur iOS draws below it (about
-           half the bar's height more). The sheet goes on behind the keyboard, which is
-           see-through around its corners and its bar with the arrows. */
-        --top: max(10px, calc(env(safe-area-inset-top, 0px) * 1.75));
-        --kb-in: var(--kb-form, 0px);
-        height: min(560px + var(--kb-in), 100% - var(--top));
-        width: 100%;
-        max-width: 440px;
-        margin: 0 auto;
-        padding: 0 23px max(16px, env(safe-area-inset-bottom, 0px));
-        border-radius: 28px 28px 0 0;
-        background: linear-gradient(var(--sheet-top), var(--sheet-bottom));
-        box-shadow: inset 0 2px 1px var(--sheet-rim), 0 -4px 16px rgb(0 0 0 / 25%);
-        transform: translateY(100%);
-        transition: transform .3s var(--ease), height .25s var(--ease), padding .25s var(--ease);
-      }
-      .fb-sheet[open] .fb-sheet__panel { transform: translateY(var(--drag, 0px)); }
-      @starting-style {
-        .fb-sheet[open] { background: rgb(0 0 0 / 0%); }
-        .fb-sheet[open] .fb-sheet__panel { transform: translateY(100%); }
-      }
-      .fb-sheet.is-dragging .fb-sheet__panel { transition: none; }
-      .fb-sheet.is-typing .fb-sheet__panel { padding-bottom: var(--kb-in); }
-      .fb-sheet :focus-visible { outline-color: var(--ink); }
-      /* Cancel, title, Send, as in a new letter. Swipe this part down to close.
-         Send sits 12 px from both edges, so it follows the sheet's corner. */
-      .fb-sheet__top { position: relative; flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 60px; margin: 0 -11px; touch-action: none; user-select: none; -webkit-user-select: none; }
-      .fb-sheet__top::before { content: ''; position: absolute; top: 6px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--set-plate-line); }
-      .fb-sheet h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
-      .fb-sheet__close { justify-self: start; height: 44px; margin-left: -4px; padding: 0 8px; border-radius: 12px; font-size: 16px; }
-      .feedback__send { position: relative; justify-self: end; height: 36px; padding: 0 18px; border-radius: 18px; background: var(--set-link); color: #fff; font-size: 14px; font-weight: 600; }
-      .feedback__send::after { content: ''; position: absolute; inset: -4px 0; }
-      .feedback__send:active { filter: brightness(.92); }
-      .feedback__send[aria-disabled="true"] { opacity: .6; }
-      .feedback__form { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin: 0; }
-      /* One field, no frame: the caret shows that it is on. The text is 16 px or
-         more, iOS zooms the page in on anything smaller. */
-      .fb-sheet textarea {
-        flex: 1 1 0;
-        min-height: 0;
-        display: block;
-        width: 100%;
-        margin: 0;
-        border: 0;
-        border-radius: 0;
-        padding: 8px 0 12px;
-        background: none;
-        color: var(--ink);
-        font: 400 18px/25px var(--font-ui);
-        resize: none;
-        -webkit-appearance: none;
-        appearance: none;
-        user-select: text;
-        -webkit-user-select: text;
-      }
-      .fb-sheet textarea:focus-visible { outline: none; }
-      .fb-sheet ::placeholder { color: var(--set-text-2); opacity: 1; }
-      /* Only while there is something to say: sending, an error */
-      .feedback__note { flex: none; margin: 0; padding: 4px 0 12px; color: var(--set-text-2); font-size: 12px; line-height: 16px; }
-      .feedback__note:empty { padding: 0; }
-      .feedback__note.is-error { color: var(--set-error); }
-      .fb-sheet .feedback__trap { position: absolute; left: -9999px; width: 1px; }
-      .feedback__done { margin: auto; padding-bottom: 72px; font-size: 18px; line-height: 25px; text-align: center; outline: none; }
-      .feedback__done span { display: block; color: var(--set-text-2); font-size: 14px; line-height: 20px; }
-      .fb-sheet [hidden] { display: none; }
-      a.set-spec { outline-offset: -3px; }
-      @media (hover: hover) {
-        a.set-spec:hover { background: var(--set-card); }
-      }
-      a.set-spec:active { background: var(--set-card); }
-      /* No motion: the settings hide at once too (the global rule below only
-         zeroes durations, not this delay) */
-      @media (prefers-reduced-motion: reduce) {
-        .settings { transition-delay: 0s !important; }
-      }
+    /* Between the keys and the nameplate: a divider with Close in the
+       middle. The tap and swipe area is 58 px tall, the full width. */
+    .set-close {
+      --lag: 25px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      height: 18px;
+      padding: 0 17px; /* the lines start and end with the nameplate text */
+      border-radius: 9px;
+      color: var(--set-text-2);
+      font-family: var(--font-num);
+      font-size: 13px;
+      line-height: 18px;
+      white-space: nowrap;
+    }
+    .settings .set-close, .settings .set-close * { touch-action: pinch-zoom; }
+    .set-close::before, .set-close::after { content: ''; flex: 1 1 0; height: 1px; background: var(--set-line); }
+    .set-close__label { display: flex; align-items: center; gap: 8px; }
+    .set-close__label::after { content: ''; position: absolute; inset: -20px 0; }
+    /* Cropped to the cross itself: empty space around it would push the pair
+       off the middle */
+    .set-close svg { width: 9px; height: 9px; }
+    .set-plates { --lag: 45px; display: grid; }
+    .set-plate {
+      grid-area: 1 / 1;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--set-plate-line);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: opacity .2s, visibility 0s;
+    }
+    /* Install app turns the nameplate over: the specs give way to the steps */
+    .set-plate.is-off { opacity: 0; visibility: hidden; transition-delay: 0s, .2s; }
+    .set-steps { margin: 0; padding: 0; list-style: none; }
+    .set-plate li { position: relative; }
+    /* Dividers stop 16 px short of the plate's edges */
+    .set-plate li + li::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 16px;
+      right: 16px;
+      height: 1px;
+      background: var(--set-line);
+    }
+    .set-plate li + li { margin-top: 1px; }
+    .set-spec {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 44px;
+      padding: 0 16px;
+      color: var(--ink);
+      font-family: var(--font-num);
+      font-size: 14px;
+      line-height: 19px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .set-spec__k { color: var(--set-text-2); font-size: 13px; line-height: 18px; }
+    .set-spec__v { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .set-spec__v svg { width: 18px; height: 18px; flex: none; }
+    /* Install steps: three even rows, as tall together as the specs, so the
+       screen does not move (Figma "Instruction plate · r19", 1 Plate) */
+    #installPlate { display: grid; }
+    .set-steps:not([hidden]) { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+    .set-step { display: flex; align-items: center; height: 100%; padding: 0 15px; font-size: 16px; line-height: 22px; white-space: nowrap; }
+    .set-step__n { flex: none; width: 26px; font-family: var(--font-num); font-size: 19px; font-weight: 500; }
+    .set-step__t { flex: 1 1 0; min-width: 0; white-space: normal; }
+    /* What to look for on the phone's own screen */
+    .set-step__look {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 18px;
+      background: var(--set-card);
+      color: var(--ink);
+    }
+    .set-step__look b { color: var(--set-link); font-size: 14px; font-weight: 600; }
+    .set-step__look svg { width: 20px; height: 20px; }
+    .set-step__look .set-step__then { width: 14px; height: 14px; opacity: .6; }
+    /* Bug or idea: a bottom sheet of the numpad's material over the settings
+       (Figma "Feedback open state · r25", 3 Compose). The dialog itself is the dimmed screen,
+       as tall as the app: a fixed bottom edge would sit too high in the iOS
+       home-screen app (see --app-h). --kb-form: the phone keyboard's height. */
+    .fb-sheet {
+      position: fixed;
+      z-index: 10;
+      inset: 0 0 auto;
+      width: 100%;
+      height: var(--app-h);
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      color: var(--ink);
+      background: rgb(0 0 0 / 0%);
+      transition: background .3s;
+      transition: background .3s, display .3s allow-discrete, overlay .3s allow-discrete;
+    }
+    .fb-sheet::backdrop { background: none; }
+    .fb-sheet[open] { display: flex; flex-direction: column; justify-content: flex-end; background: rgb(0 0 0 / 45%); }
+    .fb-sheet__panel {
+      display: flex;
+      flex-direction: column;
+      flex: none;
+      /* --top: clear of the status bar and of the blur iOS draws below it (about
+         half the bar's height more). The sheet goes on behind the keyboard, which is
+         see-through around its corners and its bar with the arrows. */
+      --top: max(10px, calc(env(safe-area-inset-top, 0px) * 1.75));
+      --kb-in: var(--kb-form, 0px);
+      height: min(560px + var(--kb-in), 100% - var(--top));
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 0 23px max(16px, env(safe-area-inset-bottom, 0px));
+      border-radius: 28px 28px 0 0;
+      background: linear-gradient(var(--sheet-top), var(--sheet-bottom));
+      box-shadow: inset 0 2px 1px var(--sheet-rim), 0 -4px 16px rgb(0 0 0 / 25%);
+      transform: translateY(100%);
+      transition: transform .3s var(--ease), height .25s var(--ease), padding .25s var(--ease);
+    }
+    .fb-sheet[open] .fb-sheet__panel { transform: translateY(var(--drag, 0px)); }
+    @starting-style {
+      .fb-sheet[open] { background: rgb(0 0 0 / 0%); }
+      .fb-sheet[open] .fb-sheet__panel { transform: translateY(100%); }
+    }
+    .fb-sheet.is-dragging .fb-sheet__panel { transition: none; }
+    .fb-sheet.is-typing .fb-sheet__panel { padding-bottom: var(--kb-in); }
+    .fb-sheet :focus-visible { outline-color: var(--ink); }
+    /* Cancel, title, Send, as in a new letter. Swipe this part down to close.
+       Send sits 12 px from both edges, so it follows the sheet's corner. */
+    .fb-sheet__top { position: relative; flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 60px; margin: 0 -11px; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .fb-sheet__top::before { content: ''; position: absolute; top: 6px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--set-plate-line); }
+    .fb-sheet h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
+    .fb-sheet__close { justify-self: start; height: 44px; margin-left: -4px; padding: 0 8px; border-radius: 12px; font-size: 16px; }
+    .feedback__send { position: relative; justify-self: end; height: 36px; padding: 0 18px; border-radius: 18px; background: var(--set-link); color: #fff; font-size: 14px; font-weight: 600; }
+    .feedback__send::after { content: ''; position: absolute; inset: -4px 0; }
+    .feedback__send:active { filter: brightness(.92); }
+    .feedback__send[aria-disabled="true"] { opacity: .6; }
+    .feedback__form { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin: 0; }
+    /* One field, no frame: the caret shows that it is on. The text is 16 px or
+       more, iOS zooms the page in on anything smaller. */
+    .fb-sheet textarea {
+      flex: 1 1 0;
+      min-height: 0;
+      display: block;
+      width: 100%;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      padding: 8px 0 12px;
+      background: none;
+      color: var(--ink);
+      font: 400 18px/25px var(--font-ui);
+      resize: none;
+      -webkit-appearance: none;
+      appearance: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .fb-sheet textarea:focus-visible { outline: none; }
+    .fb-sheet ::placeholder { color: var(--set-text-2); opacity: 1; }
+    /* Only while there is something to say: sending, an error */
+    .feedback__note { flex: none; margin: 0; padding: 4px 0 12px; color: var(--set-text-2); font-size: 12px; line-height: 16px; }
+    .feedback__note:empty { padding: 0; }
+    .feedback__note.is-error { color: var(--set-error); }
+    .fb-sheet .feedback__trap { position: absolute; left: -9999px; width: 1px; }
+    .feedback__done { margin: auto; padding-bottom: 72px; font-size: 18px; line-height: 25px; text-align: center; outline: none; }
+    .feedback__done span { display: block; color: var(--set-text-2); font-size: 14px; line-height: 20px; }
+    .fb-sheet [hidden] { display: none; }
+    a.set-spec { outline-offset: -3px; }
+    @media (hover: hover) {
+      a.set-spec:hover { background: var(--set-card); }
+    }
+    a.set-spec:active { background: var(--set-card); }
+    /* No motion: the settings hide at once too (the global rule below only
+       zeroes durations, not this delay) */
+    @media (prefers-reduced-motion: reduce) {
+      .settings { transition-delay: 0s !important; }
     }
 
     @media (min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) {
@@ -1110,24 +1067,20 @@
          body clips it at its own edge (the window bottom) and the page never
          gets taller. html takes the viewport scrolling, so body's overflow is
          not propagated to the viewport. */
-      html { height: auto; overflow-y: auto; background: var(--sheet-bottom); }
+      html { height: auto; overflow-y: auto; overscroll-behavior: auto; background: var(--sheet-bottom); }
       body {
         overflow: clip;
         height: auto;
         min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 20px;
-        padding: 32px 0;
+        color: var(--ink);
         background: radial-gradient(90% 70% at 50% 38%, var(--sheet-top), var(--sheet-bottom));
       }
       .app {
+        color: var(--scr-text);
         /* Scaled to fit the window with a transform, not zoom: after the slab's
            slide, Safari composited the zoomed device without its shadow outsets
            and cut the shadow to a box at the corners. The margins give the
-           layout box the scaled size (centred horizontally by the flex body). */
+           layout box the scaled size (centred by the stage). */
         transform: scale(var(--dz, 1));
         transform-origin: 50% 0;
         margin: 0 calc(201px * (var(--dz, 1) - 1)) calc(874px * (var(--dz, 1) - 1));
@@ -1211,8 +1164,6 @@
       .search input { font-size: 15px; padding: 0; }
       /* The numpad slab slides down, partly out of the device */
       .app.is-picking .sheet { transform: translateY(var(--slab-shift)); }
-      .device-hint { transition: opacity .2s; }
-      body:has(.app.is-picking) .device-hint { opacity: 0; }
 
       /* Numpad slab: a separate part above the lens, same keys as on the phone */
       .sheet {
@@ -1235,11 +1186,115 @@
       /* Fixed sizes: the device does not follow the window height like the phone layout */
       :root { --key-h: 58px; --key-gap-y: 10px; }
       .row__amt { font-size: 32px; }
-      .device-hint {
-        display: block;
-        margin: 0;
-        font-size: 13px;
-        color: var(--sheet-label);
+
+      /* ---------- The page around the device ----------
+         Figma "Almaz FXPAD-89", "Desktop page · FINAL · r35". Three columns in one
+         window height: the yellow tile, the device, the steps with the nameplate.
+         The keys sit in a trapezoid bay the device's tile grows into the yellow one. */
+      .settings-btn { display: none; } /* the settings are on the page */
+      .desk {
+        --col-dev: clamp(380px, 54vh, 540px);
+        --bay: 74px;
+        position: relative;
+        display: grid;
+        grid-template: "about stage how" minmax(0, 1fr) "about stage plate" auto / minmax(0, .92fr) var(--col-dev) minmax(0, 1.04fr);
+        gap: 14px;
+        height: 100vh;
+        min-height: 640px;
+        max-width: 1720px;
+        margin: 0 auto;
+        padding: 18px;
+      }
+      .desk > :not(.desk__stage) { display: block; position: relative; }
+      .desk :focus-visible { outline-color: var(--ink); }
+      .desk .app :focus-visible, .desk__how :focus-visible { outline-color: var(--scr-caret); }
+      .desk .app .key:focus-visible { outline-color: var(--ink); }
+      .desk > .desk__tiles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+      .desk > .desk__about { grid-area: about; display: flex; flex-direction: column; justify-content: space-between; padding: 26px 28px; }
+      .desk__about h1 { margin: 0 0 0 -.04em; font-size: clamp(40px, min(5.6vw, 12vh), 100px); font-weight: 600; line-height: 1; letter-spacing: -.045em; white-space: nowrap; }
+      .desk__about p { margin: 0; max-width: 36ch; font: 400 clamp(15px, 1.2vw, 20px)/1.5 var(--font-num); letter-spacing: -.03em; text-wrap: pretty; }
+
+      .desk__stage { grid-area: stage; position: relative; display: grid; place-items: center; min-width: 0; overflow: clip; border-radius: 32px; }
+
+      /* Upright keys: a narrow column, so the bay is slim and tall */
+      .desk > .desk__keys { grid-area: about; place-self: center end; z-index: 2; width: var(--bay); margin-right: -10px; padding: 14px 0 10px; }
+      .desk__keys .set-keys { grid-auto-flow: row; grid-template-columns: 58px; justify-content: center; row-gap: 18px; }
+      .desk__keys .set-key { --key-h: 78px; align-items: center; gap: 8px; font-size: 12px; line-height: 15px; white-space: normal; }
+      .desk__keys .set-key--install { display: none; } /* the QR code does it */
+      .desk__keys .set-key > .key { width: 46px; }
+      .desk__keys .set-key > :last-child { width: 46px; }
+      /* A plain capsule instead of the squircle masks, which are made for wide keys */
+      .desk__keys :is(.key, .key__cap), .desk__keys :is(.key, .key__cap)::before, .desk__keys :is(.key, .key__cap)::after,
+      .desk__keys .set-key__shadow > span { -webkit-mask: none; mask: none; border-radius: 99px; }
+      .desk__keys .set-key .set-key__led { top: calc(50% + 15px); left: calc(50% - 3px); }
+
+      /* How to use: a drawing and a line of text, a click plays the step */
+      .desk > .desk__how { grid-area: how; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0 24px; list-style: none; border-radius: 32px; background: var(--desk-black); color: var(--desk-text); }
+      .desk__how li { min-height: 0; }
+      .desk__how li + li { border-top: 1px solid rgb(255 255 255 / 14%); }
+      .desk__how button { display: grid; grid-template: 1fr auto auto 1fr / clamp(100px, calc(10.4vw - 24px), 180px) minmax(0, 1fr); column-gap: 24px; width: 100%; height: 100%; border-radius: 12px; text-align: left; }
+      .desk__how svg { grid-area: 1 / 1 / 5 / 2; align-self: center; width: 100%; height: calc(100% - 72px); overflow: visible; }
+      .desk__how text { font-family: var(--font-ui); font-weight: 600; }
+      .desk__how text[font-size="14"] { font-weight: 400; }
+      .desk__how .mono { font-family: var(--font-num); font-weight: 400; letter-spacing: -.04em; }
+      .desk__how b { grid-area: 2 / 2; font-size: 15px; font-weight: 600; line-height: 22px; transition: color .15s; }
+      .desk__how button:hover b { color: var(--desk-hot); }
+      .desk__how span { grid-area: 3 / 2; font-size: 14px; line-height: 20px; color: var(--desk-text-2); }
+
+      /* Nameplate with a QR code for the phone */
+      .desk > .desk__plate { grid-area: plate; display: flex; gap: 18px; padding: 20px 22px 16px 20px; border: 1px solid var(--set-plate-line); border-radius: 32px; background: linear-gradient(var(--sheet-top), var(--sheet-bottom)); }
+      .desk__scan { display: grid; align-content: center; justify-items: center; gap: 8px; }
+      .desk__scan svg { width: clamp(96px, min(13.5vh, 10vw), 160px); fill: var(--ink); }
+      .desk__scan b { font-size: 15px; font-weight: 600; line-height: 20px; white-space: nowrap; }
+      .desk__plate .set-plate { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; margin: 0; padding-left: 18px; border: 0; border-left: 1px solid var(--set-line); border-radius: 0; background: none; overflow: visible; }
+      .desk__plate .set-plate li { flex: 1 1 0; display: grid; min-height: 40px; }
+      .desk__plate .set-plate li + li::before { left: 0; right: 0; }
+      .desk__plate .set-spec { height: 100%; padding: 0; }
+
+      /* The form is a card in the middle of the window */
+      .fb-sheet { height: 100vh; }
+      .fb-sheet[open] { justify-content: center; }
+      .fb-sheet__panel { max-width: 460px; height: 380px; padding-bottom: 20px; border-radius: 28px; transform: translateY(24px); opacity: 0; transition: transform .3s var(--ease), opacity .2s; }
+      .fb-sheet[open] .fb-sheet__panel { transform: none; opacity: 1; }
+      @starting-style {
+        .fb-sheet[open] .fb-sheet__panel { transform: translateY(24px); opacity: 0; }
+      }
+      .fb-sheet__top { touch-action: auto; }
+      .fb-sheet__top::before { display: none; }
+
+      @media (max-width: 1240px) {
+        .desk { --col-dev: 350px; --bay: 68px; grid-template-columns: minmax(0, .8fr) var(--col-dev) minmax(0, 1fr); gap: 10px; padding: 12px; }
+        .desk > .desk__about { padding: 18px 20px; }
+        .desk__about h1 { font-size: 48px; }
+        .desk__about p { font-size: 14px; }
+        .desk > .desk__how { padding: 0 16px; }
+        .desk > .desk__plate { gap: 14px; padding-inline: 16px; }
+        .desk__plate .set-plate { padding-left: 14px; }
+        .desk__plate .set-spec__k { display: none; }
+      }
+      @media (max-width: 1023px) {
+        .desk { --col-dev: 330px; grid-template-columns: minmax(0, .66fr) var(--col-dev) minmax(0, 1fr); }
+        .desk__about h1 { font-size: 36px; }
+        .desk__about p { font-size: 13px; }
+        .desk > .desk__plate { gap: 10px; padding-inline: 12px; }
+        .desk__plate .set-plate { padding-left: 10px; }
+        .desk__scan svg { width: 84px; }
+        .desk__scan b { font-size: 13px; }
+        .desk__plate .set-spec__v { font-size: 13px; }
+      }
+      @media (max-height: 800px) {
+        .desk > .desk__about { padding-block: 20px; }
+        .desk > .desk__keys { padding: 8px 0 4px; }
+        .desk__keys .set-keys { row-gap: 10px; }
+        .desk__keys .set-key { --key-h: 60px; gap: 6px; }
+        .desk__how svg { height: calc(100% - 32px); }
+        .desk > .desk__plate { padding-block: 14px 12px; }
+        .desk__plate .set-plate li { min-height: 32px; }
+      }
+      @media (min-width: 1700px) and (min-height: 960px) {
+        .desk__how b { font-size: 18px; line-height: 26px; }
+        .desk__how span { font-size: 16px; line-height: 23px; }
       }
     }
 
@@ -1250,6 +1305,24 @@
 </head>
 <body>
   <div class="tint" aria-hidden="true"></div>
+  <!-- Desktop: a page around the converter (Figma "Desktop page · FINAL · r35").
+       On the phone only the converter is shown. -->
+  <main class="desk" id="desk">
+    <!-- The yellow tile and the tile of the device, drawn by drawTiles() -->
+    <svg class="desk__tiles" id="deskTiles" aria-hidden="true">
+      <defs>
+        <linearGradient id="deskYellow" x2="0" y2="1"><stop stop-color="var(--desk-yellow-top)"/><stop offset="1" stop-color="var(--desk-yellow-bottom)"/></linearGradient>
+        <linearGradient id="deskStage" x2="0" y2="1"><stop stop-color="var(--desk-stage-top)"/><stop offset="1" stop-color="var(--desk-stage-bottom)"/></linearGradient>
+      </defs>
+      <path fill="url(#deskYellow)"/><path fill="url(#deskStage)"/>
+    </svg>
+    <section class="desk__about" id="deskAbout">
+      <h1>fxPad-89</h1>
+      <p>My own currency converter, made to replace a paid app. It is free, works offline, and has no ads and no tracking.</p>
+    </section>
+    <!-- The settings keys move here, see syncLayout() -->
+    <section class="desk__keys" id="deskKeys" aria-label="Settings"></section>
+    <div class="desk__stage" id="deskStageBox">
   <div class="app" id="app">
     <div class="device" id="device">
     <div class="screen" id="screen">
@@ -1320,7 +1393,7 @@
     <!-- Phone settings: the second state of the screen (see layoutSettings) -->
     <section class="settings" id="settings" aria-label="Settings" tabindex="-1" inert>
       <div class="set-keys settings__block">
-        <button class="set-key" id="soundBtn" type="button" role="switch" aria-checked="true" data-sound>
+        <button class="set-key" id="soundBtn" type="button" role="switch" aria-checked="true">
           <span class="key key--op" aria-hidden="true"><span class="set-key__shadow"><span></span></span><span class="key__cap">
             <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7H5.4L9 4V14L5.4 11H3V7Z"/><path d="M11.5 6.8C11.803 7.081 12.045 7.421 12.21 7.8C12.375 8.178 12.46 8.587 12.46 9C12.46 9.413 12.375 9.822 12.21 10.2C12.045 10.579 11.803 10.919 11.5 11.2M13.4 5C13.932 5.521 14.355 6.144 14.644 6.831C14.932 7.517 15.081 8.255 15.081 9C15.081 9.745 14.932 10.483 14.644 11.169C14.355 11.856 13.932 12.479 13.4 13"/></svg>
             <span class="set-key__led"></span>
@@ -1365,7 +1438,38 @@
       </div>
     </section>
   </div>
-  <p class="device-hint">Your keyboard works too: digits, + − * /, Enter, Backspace, Esc.</p>
+    </div>
+    <!-- Each step plays on the converter -->
+    <ul class="desk__how" id="deskHow" aria-label="How to use">
+      <li><button type="button" data-play="type">
+        <svg viewBox="-2 4 212 164" preserveAspectRatio="xMinYMid meet" fill="none" aria-hidden="true"><text x="188" y="38" class="mono" font-size="34" text-anchor="end" style="fill:var(--desk-hot)">250</text><path d="M193 17v26" style="stroke:var(--desk-hot)" stroke-width="1.8"/><path d="M8 58h184" stroke="currentColor" opacity=".25"/><rect x="8" y="72" width="56" height="40" rx="20" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="36.0" y="98" font-size="18" text-anchor="middle" fill="currentColor">4</text><rect x="72" y="72" width="56" height="40" rx="20" style="fill:var(--desk-hot);stroke:var(--desk-hot)" stroke-width="1.8"/><text x="100.0" y="98" font-size="18" text-anchor="middle" style="fill:var(--ink)">5</text><rect x="136" y="72" width="56" height="40" rx="20" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="164.0" y="98" font-size="18" text-anchor="middle" fill="currentColor">6</text><rect x="8" y="120" width="56" height="40" rx="20" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="36.0" y="146" font-size="18" text-anchor="middle" fill="currentColor">1</text><rect x="72" y="120" width="56" height="40" rx="20" style="fill:var(--desk-hot);stroke:var(--desk-hot)" stroke-width="1.8"/><text x="100.0" y="146" font-size="18" text-anchor="middle" style="fill:var(--ink)">2</text><rect x="136" y="120" width="56" height="40" rx="20" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="164.0" y="146" font-size="18" text-anchor="middle" fill="currentColor">3</text></svg>
+        <b>Type an amount</b>
+        <span>0 to 9 here or on your keyboard</span>
+      </button></li>
+      <li><button type="button" data-play="use">
+        <svg viewBox="-2 63 212 164" preserveAspectRatio="xMinYMid meet" fill="none" aria-hidden="true"><g opacity="0.55"><circle cx="24" cy="90" r="11" stroke="currentColor" stroke-width="1.6"/><text x="43" y="95.5" font-size="16" text-anchor="start" fill="currentColor">RUB</text><text x="188" y="97" class="mono" font-size="21" text-anchor="end" fill="currentColor">8 205</text></g><g opacity="0.55"><circle cx="24" cy="200" r="11" stroke="currentColor" stroke-width="1.6"/><text x="43" y="205.5" font-size="16" text-anchor="start" fill="currentColor">USD</text><text x="188" y="207" class="mono" font-size="21" text-anchor="end" fill="currentColor">100</text></g><rect x="1" y="122" width="198" height="46" rx="23" style="stroke:var(--desk-hot)" stroke-width="1.8"/><g><circle cx="24" cy="145" r="11" stroke="currentColor" stroke-width="1.6"/><text x="43" y="150.5" font-size="16" text-anchor="start" fill="currentColor">KZT</text><text x="188" y="152" class="mono" font-size="21" text-anchor="end" style="fill:var(--desk-hot)">45 788</text></g></svg>
+        <b>Type in any currency</b>
+        <span>Click its amount</span>
+      </button></li>
+      <li><button type="button" data-play="pick">
+        <svg viewBox="-2 9 212 164" preserveAspectRatio="xMinYMid meet" fill="none" aria-hidden="true"><rect x="1" y="13" width="98" height="46" rx="23" style="stroke:var(--desk-hot)" stroke-width="1.8"/><g><circle cx="24" cy="36" r="11" style="stroke:var(--desk-hot)" stroke-width="1.6"/><text x="43" y="41.5" font-size="16" text-anchor="start" style="fill:var(--desk-hot)">KZT</text><text x="188" y="43" class="mono" font-size="21" text-anchor="end" fill="currentColor">45 788</text></g><path d="M80 31l5 5-5 5" style="stroke:var(--desk-hot)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 60v20" style="stroke:var(--desk-hot)" stroke-width="1.8" stroke-dasharray="3 4"/><rect x="1" y="82" width="198" height="90" rx="22" stroke="currentColor" stroke-width="1.6"/><circle cx="24" cy="106" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M28.500 110.500l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><text x="43" y="111.5" font-size="16" text-anchor="start" fill="currentColor">ge</text><path d="M62 97v18" style="stroke:var(--desk-hot)" stroke-width="1.8"/><path d="M1 128h198" stroke="currentColor" opacity=".25"/><g opacity=".8"><circle cx="24" cy="151" r="11" stroke="currentColor" stroke-width="1.6"/><text x="43" y="156.5" font-size="16" text-anchor="start" fill="currentColor">GEL</text><text x="186" y="156" font-size="14" text-anchor="end" fill="currentColor">Georgia</text></g></svg>
+        <b>Change a currency</b>
+        <span>Click its code, then search</span>
+      </button></li>
+      <li><button type="button" data-play="drag">
+        <svg viewBox="-2 20 212 164" preserveAspectRatio="xMinYMid meet" fill="none" aria-hidden="true"><g opacity="0.55"><circle cx="24" cy="36" r="11" stroke="currentColor" stroke-width="1.6"/><text x="43" y="41.5" font-size="16" text-anchor="start" fill="currentColor">EUR</text><text x="188" y="43" class="mono" font-size="21" text-anchor="end" fill="currentColor">93,43</text></g><rect x="1" y="67" width="198" height="46" rx="23" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 5" opacity=".5"/><g transform="translate(6 34) rotate(-4 100 110)"><rect x="1" y="87" width="198" height="46" rx="23" fill="#0b0b0b" style="stroke:var(--desk-hot)" stroke-width="1.8"/><g><circle cx="24" cy="110" r="11" stroke="currentColor" stroke-width="1.6"/><text x="43" y="115.5" font-size="16" text-anchor="start" fill="currentColor">KZT</text><text x="188" y="117" class="mono" font-size="21" text-anchor="end" fill="currentColor">45 788</text></g></g><path d="M100 78v26M94 84l6-7 6 7" style="stroke:var(--desk-hot)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <b>Change the order</b>
+        <span>Drag a row up or down</span>
+      </button></li>
+    </ul>
+    <!-- The nameplate moves here, see syncLayout() -->
+    <section class="desk__plate" id="deskPlate" aria-label="About">
+      <div class="desk__scan">
+        <svg viewBox="0 0 25 25" role="img" aria-label="QR code: almaz.design/fxpad-89" shape-rendering="crispEdges"><path d="M0 0h7v1h-7zM8 0h1v1h-1zM10 0h1v1h-1zM12 0h1v1h-1zM14 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h2v1h-2zM13 1h2v1h-2zM16 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM12 2h3v1h-3zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM10 3h2v1h-2zM13 3h1v1h-1zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h5v1h-5zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h1v1h-1zM12 7h2v1h-2zM16 7h1v1h-1zM0 8h2v1h-2zM3 8h2v1h-2zM6 8h1v1h-1zM9 8h3v1h-3zM14 8h3v1h-3zM18 8h1v1h-1zM24 8h1v1h-1zM1 9h2v1h-2zM4 9h2v1h-2zM8 9h8v1h-8zM19 9h5v1h-5zM1 10h1v1h-1zM3 10h1v1h-1zM6 10h2v1h-2zM10 10h2v1h-2zM13 10h1v1h-1zM15 10h1v1h-1zM19 10h3v1h-3zM24 10h1v1h-1zM4 11h1v1h-1zM8 11h4v1h-4zM17 11h2v1h-2zM21 11h4v1h-4zM0 12h1v1h-1zM2 12h2v1h-2zM6 12h1v1h-1zM9 12h1v1h-1zM12 12h1v1h-1zM14 12h3v1h-3zM18 12h2v1h-2zM24 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM11 13h2v1h-2zM14 13h3v1h-3zM20 13h1v1h-1zM23 13h1v1h-1zM0 14h7v1h-7zM8 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h4v1h-4zM20 14h5v1h-5zM0 15h1v1h-1zM2 15h1v1h-1zM5 15h1v1h-1zM7 15h2v1h-2zM10 15h1v1h-1zM15 15h1v1h-1zM17 15h3v1h-3zM21 15h2v1h-2zM24 15h1v1h-1zM0 16h1v1h-1zM2 16h5v1h-5zM9 16h5v1h-5zM16 16h5v1h-5zM22 16h2v1h-2zM8 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM22 17h2v1h-2zM0 18h7v1h-7zM9 18h1v1h-1zM11 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h2v1h-2zM12 19h3v1h-3zM16 19h1v1h-1zM20 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM8 20h2v1h-2zM12 20h1v1h-1zM14 20h7v1h-7zM23 20h1v1h-1zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM17 21h2v1h-2zM23 21h2v1h-2zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM11 22h2v1h-2zM14 22h4v1h-4zM20 22h5v1h-5zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h3v1h-3zM15 23h1v1h-1zM17 23h4v1h-4zM22 23h3v1h-3zM0 24h7v1h-7zM8 24h1v1h-1zM10 24h2v1h-2zM16 24h1v1h-1zM18 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1z"/></svg>
+        <b>Scan to install</b>
+      </div>
+    </section>
+  </main>
 
   <!-- Phone: Bug or idea, a bottom sheet over the settings -->
   <dialog class="fb-sheet" id="feedbackSheet" aria-labelledby="feedbackTitle">
@@ -1382,33 +1486,6 @@
         <input class="feedback__trap" id="feedbackTrap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
       </form>
       <p class="feedback__done" id="feedbackDone" tabindex="-1" hidden>Sent, thank you.<span>I read every message.</span></p>
-    </div>
-  </dialog>
-
-  <!-- Desktop settings, until the desktop settings block replaces it -->
-  <dialog class="dialog" id="settingsDialog" aria-labelledby="settingsTitle">
-    <div class="dialog__body">
-      <div class="dialog__top">
-        <h2 id="settingsTitle">Settings</h2>
-        <button class="round-btn" type="button" id="settingsClose" aria-label="Close">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </div>
-      <h3>SOUND</h3>
-      <div class="setting">
-        <span id="soundLabel">Key clicks</span>
-        <button class="toggle" id="soundBtnDialog" type="button" role="switch" aria-checked="true" aria-labelledby="soundLabel" data-sound>
-          <span class="toggle__knob">
-            <svg class="ic-on" viewBox="0 0 14 12" fill="currentColor" aria-hidden="true"><path d="M0 4h2.6L6 1v10L2.6 8H0z"/><path d="M8.2 3.4a3.6 3.6 0 0 1 0 5.2M10 1.6a6.2 6.2 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-            <svg class="ic-off" viewBox="0 0 14 12" fill="currentColor" aria-hidden="true"><path d="M0 4h2.6L6 1v10L2.6 8H0z"/><path d="M8.5 4l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-          </span>
-        </button>
-      </div>
-      <h3>RATES</h3>
-      <p id="rateInfo">Mid-market rates, refreshed once a day. The last rates stay on this device, so the converter works offline. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>.</p>
-      <h3>INSTALL</h3>
-      <p>iPhone: Share, then Add to Home Screen. Android: browser menu, then Install app.</p>
-      <p class="dialog__foot">Free, no ads, no tracking. A disposable-software project by <a href="https://almaz.design" target="_blank" rel="noopener">Almaz Isakov</a>. Flags: circle-flags (MIT).</p>
     </div>
   </dialog>
 
@@ -1709,11 +1786,12 @@
     const els = {
       app: $('app'), rows: $('rows'), status: $('status'), refreshBtn: $('refreshBtn'),
       soundBtn: $('soundBtn'), keypad: $('keypad'), picker: $('picker'), pickerList: $('pickerList'),
-      search: $('search'), searchStatus: $('searchStatus'), dialog: $('settingsDialog'), settings: $('settings'),
+      search: $('search'), searchStatus: $('searchStatus'), settings: $('settings'),
       settingsBtn: $('settingsBtn'), settingsBack: $('settingsBack'), installBtn: $('installBtn'), device: $('device'),
       screen: $('screen'), sheet: $('sheet'),
       feedbackBtn: $('feedbackBtn'), form: $('feedbackForm'), formText: $('feedbackText'), formNote: $('feedbackNote'),
       fb: $('feedbackSheet'),
+      keys: document.querySelector('.set-keys'), plates: document.querySelector('.set-plates'),
     }
 
     function flagEl(code) {
@@ -2192,22 +2270,19 @@
       for (const n of ['about', 'install']) $(n + 'Plate').classList.toggle('is-off', n !== name)
     }
     const isOn = (btn) => btn.getAttribute('aria-expanded') === 'true'
-    // The gear in the header: the settings screen on the phone, the dialog on
-    // the desktop (until the desktop gets its own settings block)
-    function syncSettingsBtn() {
-      const b = els.settingsBtn
-      if (deviceMode.matches) {
+    // The settings keys and the nameplate live in the settings on the phone and
+    // on the page itself on the desktop, where there is no settings screen
+    function syncLayout() {
+      const desk = deviceMode.matches
+      if (desk) {
         closeFeedback()
         closeSettings()
-        b.setAttribute('aria-haspopup', 'dialog')
-        b.removeAttribute('aria-expanded')
-        b.removeAttribute('aria-controls')
-      } else {
-        if (els.dialog.open) els.dialog.close()
-        b.removeAttribute('aria-haspopup')
-        b.setAttribute('aria-expanded', String(state.settings))
-        b.setAttribute('aria-controls', 'settings')
+        showPlate('about')
       }
+      ;(desk ? $('deskKeys') : els.settings).prepend(els.keys)
+      if (desk) $('deskPlate').append($('aboutPlate'))
+      else els.plates.prepend($('aboutPlate'))
+      drawTiles()
     }
 
     // ---------- Sound and haptics ----------
@@ -2305,18 +2380,18 @@
     ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => els.keypad.addEventListener(t, up))
     // Settings keys press like the numpad's. The click is heard on the way
     // down; turning the clicks on plays one more after the switch (below).
-    els.settings.addEventListener('pointerdown', (e) => {
+    els.keys.addEventListener('pointerdown', (e) => {
       const btn = e.target.closest('.set-key')
       if (!btn) return
       btn.querySelector('.key').classList.add('is-down')
       click()
     })
     const setUp = () => {
-      const down = els.settings.querySelectorAll('.is-down')
+      const down = els.keys.querySelectorAll('.is-down')
       if (down.length) release()
       down.forEach((k) => k.classList.remove('is-down'))
     }
-    ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => els.settings.addEventListener(t, setUp))
+    ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => els.keys.addEventListener(t, setUp))
     els.keypad.addEventListener('click', (e) => {
       const key = e.target.closest('.key')
       if (key) press(key.dataset.k)
@@ -2362,22 +2437,17 @@
       else closePicker(true)
     })
 
-    // Sound switches: the settings row on the phone, the dialog on the desktop
-    const soundBtns = document.querySelectorAll('[data-sound]')
-    const showSound = () => soundBtns.forEach((b) => b.setAttribute('aria-checked', String(state.sound)))
-    soundBtns.forEach((b) => b.addEventListener('click', () => {
+    const showSound = () => els.soundBtn.setAttribute('aria-checked', String(state.sound))
+    els.soundBtn.addEventListener('click', () => {
       state.sound = !state.sound
       save('sound', state.sound)
       showSound()
       if (state.sound) click()
-    }))
+    })
 
     els.refreshBtn.addEventListener('click', refresh)
 
-    els.settingsBtn.addEventListener('click', () => {
-      if (deviceMode.matches) els.dialog.showModal()
-      else openSettings()
-    })
+    els.settingsBtn.addEventListener('click', openSettings)
     // Short screens: bring the plate into view
     const toPlate = () => els.settings.scrollTo({ top: els.settings.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     els.installBtn.addEventListener('click', () => {
@@ -2535,13 +2605,95 @@
       e.preventDefault()
       e.stopPropagation()
     }, true)
-    $('settingsClose').addEventListener('click', () => els.dialog.close())
-    els.dialog.addEventListener('click', (e) => { if (e.target === els.dialog) els.dialog.close() })
+
+    // ---------- Desktop page ----------
+    // The yellow tile and the tile of the device. The device's tile grows a
+    // trapezoid tab around the settings keys, the yellow one gets the same
+    // outline moved out by the gap: corners share their centres, so the gap
+    // is even all the way.
+    function drawTiles() {
+      if (!deviceMode.matches) return
+      const svg = $('deskTiles')
+      const o = svg.getBoundingClientRect()
+      const box = (el) => {
+        const r = el.getBoundingClientRect()
+        return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top }
+      }
+      const Y = box($('deskAbout')), S = box($('deskStageBox')), K = box($('deskKeys'))
+      const R = 32 // corners of the tiles
+      const MOUTH = 34, TIP = 34 // corners of the tab
+      const SLOPE = 36 // height of a slanted side
+      const gap = S.l - Y.r
+      const n = (v) => v.toFixed(2)
+      const L = (x, y) => `L${n(x)} ${n(y)}`
+      const A = (r, x, y, sweep) => `A${r} ${r} 0 0 ${sweep} ${n(x)} ${n(y)}`
+      const w = S.l - K.l, len = Math.hypot(w, SLOPE)
+      const ux = w / len, uy = SLOPE / len
+      // The tab, from its top corner on the edge of the tile down to the bottom one
+      const tab = (edge, tip, out, r1, r2) => {
+        const y1 = K.t - 24 - out, y2 = y1 + SLOPE, y4 = K.b + 24 + out, y3 = y4 - SLOPE
+        const t1 = r1 * Math.tan(Math.atan2(w, SLOPE) / 2), t2 = r2 * Math.tan(Math.atan2(w, SLOPE) / 2)
+        return L(edge, y1 - t1) + A(r1, edge - ux * t1, y1 + uy * t1, 1)
+          + L(tip + ux * t2, y2 - uy * t2) + A(r2, tip, y2 + t2, 0)
+          + L(tip, y3 - t2) + A(r2, tip + ux * t2, y3 + uy * t2, 0)
+          + L(edge - ux * t1, y4 - uy * t1) + A(r1, edge, y4 + t1, 1)
+      }
+      const out = gap * (len - SLOPE) / w
+      const yellow = `M${n(Y.l + R)} ${n(Y.t)}` + L(Y.r - R, Y.t) + A(R, Y.r, Y.t + R, 1)
+        + tab(Y.r, K.l - gap, out, MOUTH - gap, TIP + gap)
+        + L(Y.r, Y.b - R) + A(R, Y.r - R, Y.b, 1) + L(Y.l + R, Y.b) + A(R, Y.l, Y.b - R, 1) + L(Y.l, Y.t + R) + A(R, Y.l + R, Y.t, 1) + 'Z'
+      const stage = `M${n(S.r - R)} ${n(S.t)}` + L(S.l + R, S.t) + A(R, S.l, S.t + R, 0)
+        + tab(S.l, K.l, 0, MOUTH, TIP)
+        + L(S.l, S.b - R) + A(R, S.l + R, S.b, 0) + L(S.r - R, S.b) + A(R, S.r, S.b - R, 0) + L(S.r, S.t + R) + A(R, S.r - R, S.t, 0) + 'Z'
+      const paths = svg.querySelectorAll('path')
+      paths[0].setAttribute('d', yellow)
+      paths[1].setAttribute('d', stage)
+    }
+
+    // The steps play on the converter. Any press of a key or the mouse stops them.
+    let playing = 0
+    let tabbed = false // the focus was moved with Tab
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+    addEventListener('pointerdown', () => { playing++; tabbed = false }, true)
+    addEventListener('keydown', (e) => { playing++; if (e.key === 'Tab') tabbed = true }, true)
+    async function playStep(step) {
+      const run = ++playing
+      if (step === 'pick') {
+        if (state.picking < 0) openPicker(state.active === 0 ? 1 : 0)
+        return
+      }
+      closePicker()
+      if (step === 'use') useRow((state.active + 4) % 5)
+      if (step === 'drag') {
+        const li = els.rows.children[1]
+        const drop = () => { els.rows.classList.remove('is-sorting'); li.classList.remove('is-lifted') }
+        els.rows.classList.add('is-sorting')
+        li.classList.add('is-lifted')
+        await wait(reducedMotion.matches ? 0 : 350)
+        if (run === playing) moveRow(1, 2)
+        else drop()
+      }
+      if (step === 'type') {
+        for (const k of ['C', '2', '5', '0']) {
+          if (run !== playing) return
+          const btn = els.keypad.querySelector(`[data-k="${k}"]`)
+          btn.classList.add('is-down')
+          setTimeout(() => { btn.classList.remove('is-down'); release() }, 110)
+          click()
+          press(k)
+          await wait(230)
+        }
+      }
+    }
+    $('deskHow').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-play]')
+      if (btn) playStep(btn.dataset.play)
+    })
 
     // Hardware keyboard on desktop
     const KEYMAP = { Enter: '=', '=': '=', Backspace: 'back', Delete: 'C', Escape: 'C', ',': '.', '.': '.', '+': '+', '-': '-', '*': '*', x: '*', '/': '/', '%': '%' }
     document.addEventListener('keydown', (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || els.dialog.open || els.fb.open) return
+      if (e.metaKey || e.ctrlKey || e.altKey || els.fb.open) return
       if (drag && e.key === 'Escape') {
         e.preventDefault()
         const { moved } = drag
@@ -2559,6 +2711,8 @@
         if (e.key === 'Escape') closePicker()
         return
       }
+      // Enter is "=", but a control of the page reached with Tab keeps its own Enter
+      if (e.key === 'Enter' && tabbed && e.target.closest('.desk__keys, .desk__how, .desk__plate')) return
       const k = /^\d$/.test(e.key) ? e.key : KEYMAP[e.key]
       if (!k) return
       e.preventDefault()
@@ -2660,24 +2814,24 @@
       setTimeout(fitKeyboard, 700)
     })
     els.search.addEventListener('blur', () => setTimeout(fitKeyboard, 0))
-    // Desktop device: scale it to fit the window (402 × 874 device px + the hint below)
+    // Desktop device: scale it to fit its tile (402 × 874 device px)
     function fitDevice() {
-      const dz = deviceMode.matches ? Math.min((innerHeight - 110) / 874, (innerWidth - 64) / 402, 1.2) : 1
+      const dz = deviceMode.matches ? Math.min((Math.max(innerHeight, 640) - 84) / 874, ($('deskStageBox').clientWidth - 32) / 402, 1.25) : 1
       document.documentElement.style.setProperty('--dz', dz.toFixed(3))
     }
     fitDevice()
     if (location.pathname === '/fxpad-89') history.replaceState(null, '', '/fxpad-89/' + location.search)
     els.picker.inert = true
     showSound()
-    syncSettingsBtn()
-    deviceMode.addEventListener('change', syncSettingsBtn)
+    syncLayout()
+    deviceMode.addEventListener('change', () => { fitDevice(); syncLayout() })
     buildRows()
     render()
     layoutSettings()
     refresh()
-    addEventListener('resize', () => { fitHeight(); fitDevice(); render(); layoutSettings() })
+    addEventListener('resize', () => { fitHeight(); fitDevice(); drawTiles(); render(); layoutSettings() })
     // Mono digits are wider: refit the amounts once the web font is in
-    if (document.fonts) document.fonts.ready.then(render)
+    if (document.fonts) document.fonts.ready.then(() => { render(); drawTiles() })
 
     if ('serviceWorker' in navigator) {
       addEventListener('load', () => navigator.serviceWorker.register('/fxpad-89/sw.js', { scope: '/fxpad-89/' }).catch(() => {}))
