@@ -14,6 +14,7 @@
 .deck-iv .ab-text{margin-top:auto!important;font-size:22px;line-height:30px;color:var(--color-ink-light)}
 
 /* Teams: the About card with a big number in place of the company name */
+.deck-iv .s-teams .vis{align-items:flex-start}
 .deck-iv .ab-num{margin-top:8px!important;font-weight:600;font-size:64px;line-height:72px;letter-spacing:-1.8px;color:var(--color-ink)}
 
 /* Product + graphic: two equal columns, each a list of "key fact + one line" rows */
