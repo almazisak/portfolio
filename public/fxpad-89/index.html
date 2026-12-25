@@ -1213,7 +1213,7 @@
 
       .desk > .desk__about { grid-area: about; display: flex; flex-direction: column; justify-content: space-between; padding: 26px 28px; }
       .desk__about h1 { margin: 0 0 0 -.04em; font-size: clamp(40px, min(5.6vw, 12vh), 100px); font-weight: 600; line-height: 1; letter-spacing: -.045em; white-space: nowrap; }
-      .desk__about p { margin: 0; max-width: 36ch; font: 400 clamp(15px, 1.2vw, 20px)/1.5 var(--font-num); letter-spacing: -.03em; text-wrap: pretty; }
+      .desk__about p { margin: 0; max-width: 32ch; font-size: clamp(16px, 1.3vw, 22px); line-height: 1.4; letter-spacing: -.01em; text-wrap: pretty; }
 
       .desk__stage { grid-area: stage; position: relative; display: grid; place-items: center; min-width: 0; overflow: clip; border-radius: 32px; }
 
@@ -1246,7 +1246,7 @@
       .desk > .desk__plate { grid-area: plate; display: flex; gap: 18px; padding: 20px 22px 16px 20px; border: 1px solid var(--set-plate-line); border-radius: 32px; background: linear-gradient(var(--sheet-top), var(--sheet-bottom)); }
       .desk__scan { display: grid; align-content: center; justify-items: center; gap: 8px; }
       .desk__scan svg { width: clamp(96px, min(13.5vh, 10vw), 160px); fill: var(--ink); }
-      .desk__scan b { font-size: 15px; font-weight: 600; line-height: 20px; white-space: nowrap; }
+      .desk__scan b { font: 400 13px/20px var(--font-num); letter-spacing: -.03em; white-space: nowrap; }
       .desk__plate .set-plate { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; margin: 0; padding-left: 18px; border: 0; border-left: 1px solid var(--set-line); border-radius: 0; background: none; overflow: visible; }
       .desk__plate .set-plate li { flex: 1 1 0; display: grid; min-height: 40px; }
       .desk__plate .set-plate li + li::before { left: 0; right: 0; }
@@ -1267,7 +1267,8 @@
         .desk { --col-dev: 350px; --bay: 68px; grid-template-columns: minmax(0, .8fr) var(--col-dev) minmax(0, 1fr); gap: 10px; padding: 12px; }
         .desk > .desk__about { padding: 18px 20px; }
         .desk__about h1 { font-size: 48px; }
-        .desk__about p { font-size: 14px; }
+        .desk__about p { font-size: 15px; }
+        .desk__scan b { font-size: 12px; }
         .desk > .desk__how { padding: 0 16px; }
         .desk > .desk__plate { gap: 14px; padding-inline: 16px; }
         .desk__plate .set-plate { padding-left: 14px; }
@@ -1276,11 +1277,11 @@
       @media (max-width: 1023px) {
         .desk { --col-dev: 330px; grid-template-columns: minmax(0, .66fr) var(--col-dev) minmax(0, 1fr); }
         .desk__about h1 { font-size: 36px; }
-        .desk__about p { font-size: 13px; }
+        .desk__about p { font-size: 14px; }
         .desk > .desk__plate { gap: 10px; padding-inline: 12px; }
         .desk__plate .set-plate { padding-left: 10px; }
         .desk__scan svg { width: 84px; }
-        .desk__scan b { font-size: 13px; }
+        .desk__scan b { font-size: 11px; }
         .desk__plate .set-spec__v { font-size: 13px; }
       }
       @media (max-height: 800px) {
@@ -1318,7 +1319,7 @@
     </svg>
     <section class="desk__about" id="deskAbout">
       <h1>fxPad-89</h1>
-      <p>My own currency converter, made to replace a paid app. It is free, works offline, and has no ads and no tracking.</p>
+      <p>A currency converter I built for myself to replace a paid app. Now I’m sharing it with anyone who needs one, for free.</p>
     </section>
     <!-- The settings keys move here, see syncLayout() -->
     <section class="desk__keys" id="deskKeys" aria-label="Settings"></section>
