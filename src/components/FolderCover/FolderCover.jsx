@@ -72,7 +72,13 @@ export default function FolderCover() {
         open={open}
         onClose={() => setOpen(false)}
         title="Still in the works"
-        description="I'm still putting this portfolio together. If you are hiring, write me and I'll walk you through my work in a presentation"
+        description={
+          <>
+            {`I'm still putting this portfolio together.`}
+            <br />
+            {`If you're hiring, write me and I'll walk you through my work in a presentation`}
+          </>
+        }
       />
     </>
   )
