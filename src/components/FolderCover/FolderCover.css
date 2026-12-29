@@ -2,7 +2,8 @@
    Positions follow Figma (node 1038:4615) minus the frame's 20px canvas
    padding. The folder is 28px taller than in Figma, so its proportions are
    closer to the intro card: the art is 320×254, the front flap 320×222 at top
-   32px. The extra height sits between the compass and the title.
+   32px. The extra height sits above the title. The
+   compass drawing from Figma is left out on request, a lock is added.
    White lines and labels use --color-surface with Figma's opacities. */
 .folder-cover {
   /* PROPOSED token: Figma variable N800, the base of the back shade (22%)
@@ -28,8 +29,19 @@
   --u: 1.25px;
 
   position: relative;
+  display: block;
   width: calc(320 * var(--u));
   height: calc(254 * var(--u));
+  border-radius: calc(18 * var(--u));
+  text-align: left;
+  /* Depth for the front flap tilt; the origin is the flap's hinge */
+  perspective: calc(2200 * var(--u));
+  perspective-origin: 50% 100%;
+}
+
+.folder-cover__art:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 @supports (width: 1cqw) {
@@ -80,6 +92,32 @@
   border-radius: calc(18 * var(--u));
   background: var(--color-primary-alt);
   box-shadow: 0 calc(-2 * var(--u)) calc(12 * var(--u)) color-mix(in srgb, var(--color-shade) 12%, transparent);
+  transform-origin: 50% 100%;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The folder opens a little: the flap tilts towards the viewer around its
+   bottom edge. Hover with a mouse, keyboard focus, while pressed (touch) and
+   while the dialog is open.
+   The button itself does not move, so the hover area stays stable. */
+@media (hover: hover) {
+  .folder-cover__art:hover .folder-cover__front {
+    transform: rotateX(-32deg);
+  }
+}
+
+.folder-cover__art:focus-visible .folder-cover__front,
+.folder-cover__art:active .folder-cover__front,
+.folder-cover__art--open .folder-cover__front {
+  transform: rotateX(-32deg);
+}
+
+/* Reduced motion: the folder stays closed */
+@media (prefers-reduced-motion: reduce) {
+  .folder-cover__art .folder-cover__front {
+    transform: none !important;
+    transition: none;
+  }
 }
 
 .folder-cover__blueprint {
@@ -101,45 +139,13 @@
   stroke-opacity: 0.18;
 }
 
-.folder-cover__compass {
-  stroke: var(--color-surface);
-  stroke-width: 1;
-}
-
-.folder-cover__compass-ring {
-  stroke-opacity: 0.6;
-  stroke-dasharray: 3 3;
-}
-
-.folder-cover__compass-inner {
-  stroke-opacity: 0.45;
-}
-
-.folder-cover__compass-axis {
-  stroke-opacity: 0.6;
-}
-
-.folder-cover__compass-hand {
-  stroke-width: 1.5;
-  stroke-opacity: 0.9;
-}
-
-.folder-cover__compass-pin {
-  fill: var(--color-surface);
-  stroke: none;
-}
-
-.folder-cover__mark {
+.folder-cover__lock {
   position: absolute;
-  top: calc(48 * var(--u));
-  left: calc(282 * var(--u));
-  font-family: var(--font-sans);
-  font-size: calc(8 * var(--u));
-  font-weight: 500;
-  line-height: calc(10 * var(--u));
-  white-space: nowrap;
+  top: calc(16 * var(--u));
+  right: calc(16 * var(--u));
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
   color: var(--color-surface);
-  opacity: 0.8;
 }
 
 /* Playfair Display SemiBold Italic 28/28 */
