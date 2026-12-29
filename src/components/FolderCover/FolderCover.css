@@ -1,0 +1,172 @@
+/* ── Folder cover, variant D "Blueprint" (home grid) ─────────
+   Positions follow Figma (node 1038:4615) minus the frame's 20px canvas
+   padding: the folder art is 320×226, the front flap 320×194 at top 32px,
+   then scaled to the intro card width.
+   White lines and labels use --color-surface with Figma's opacities. */
+.folder-cover {
+  /* PROPOSED token: Figma variable N800, the base of the back shade (22%)
+     and the front flap shadow (12%). Same base as --color-overlay.
+     Local until confirmed, see docs/color-tokens.md. */
+  --color-shade: #080708;
+
+  /* Same width as the intro card (420px, 352px on phones, never wider than
+     the screen); the height keeps Figma's 320:226 proportion. */
+  width: 420px;
+  max-width: 100%;
+  aspect-ratio: 320 / 226;
+  flex-shrink: 0;
+  container-type: inline-size;
+}
+
+/* The art keeps Figma's 320×226 layout. Every size is a multiple of --u,
+   one Figma pixel at the current box width, so text, strokes and the shadow
+   keep their proportions. The fixed --u values are the fallback for browsers
+   without container units. (An earlier transform: scale(tan(atan2(…)))
+   rendered the art flipped in WebKit browsers, so no CSS trig here.) */
+.folder-cover__art {
+  --u: 1.3125px;
+
+  position: relative;
+  width: calc(320 * var(--u));
+  height: calc(226 * var(--u));
+}
+
+@supports (width: 1cqw) {
+  .folder-cover__art {
+    --u: calc(100cqw / 320);
+  }
+}
+
+.folder-cover__back {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.folder-cover__back-fill {
+  fill: var(--color-primary-alt);
+}
+
+.folder-cover__back-shade {
+  fill: var(--color-shade);
+  opacity: 0.22;
+}
+
+/* Tab label: Geist Medium 10px, +12% tracking */
+.folder-cover__edition {
+  position: absolute;
+  top: calc(7 * var(--u));
+  left: calc(18 * var(--u));
+  font-family: var(--font-sans);
+  font-size: calc(10 * var(--u));
+  font-weight: 500;
+  line-height: calc(13 * var(--u));
+  letter-spacing: calc(1.2 * var(--u));
+  white-space: nowrap;
+  color: var(--color-surface);
+  opacity: 0.9;
+}
+
+.folder-cover__front {
+  position: absolute;
+  top: calc(32 * var(--u));
+  left: 0;
+  width: calc(320 * var(--u));
+  height: calc(194 * var(--u));
+  overflow: hidden;
+  border-radius: calc(18 * var(--u));
+  background: var(--color-primary-alt);
+  box-shadow: 0 calc(-2 * var(--u)) calc(12 * var(--u)) color-mix(in srgb, var(--color-shade) 12%, transparent);
+}
+
+.folder-cover__blueprint {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+.folder-cover__grid {
+  stroke: var(--color-surface);
+  stroke-width: 1;
+  stroke-opacity: 0.07;
+}
+
+.folder-cover__grid--major {
+  stroke-opacity: 0.18;
+}
+
+.folder-cover__compass {
+  stroke: var(--color-surface);
+  stroke-width: 1;
+}
+
+.folder-cover__compass-ring {
+  stroke-opacity: 0.6;
+  stroke-dasharray: 3 3;
+}
+
+.folder-cover__compass-inner {
+  stroke-opacity: 0.45;
+}
+
+.folder-cover__compass-axis {
+  stroke-opacity: 0.6;
+}
+
+.folder-cover__compass-hand {
+  stroke-width: 1.5;
+  stroke-opacity: 0.9;
+}
+
+.folder-cover__compass-pin {
+  fill: var(--color-surface);
+  stroke: none;
+}
+
+.folder-cover__mark {
+  position: absolute;
+  top: calc(48 * var(--u));
+  left: calc(282 * var(--u));
+  font-family: var(--font-sans);
+  font-size: calc(8 * var(--u));
+  font-weight: 500;
+  line-height: calc(10 * var(--u));
+  white-space: nowrap;
+  color: var(--color-surface);
+  opacity: 0.8;
+}
+
+/* Playfair Display SemiBold Italic 28/28 */
+.folder-cover__title {
+  position: absolute;
+  top: calc(118 * var(--u));
+  left: calc(20 * var(--u));
+  font-family: var(--font-serif);
+  font-size: calc(28 * var(--u));
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-surface);
+}
+
+@media (max-width: 600px) {
+  .folder-cover {
+    width: 352px;
+  }
+
+  .folder-cover__art {
+    --u: 1.1px;
+  }
+
+  @supports (width: 1cqw) {
+    .folder-cover__art {
+      --u: calc(100cqw / 320);
+    }
+  }
+}
