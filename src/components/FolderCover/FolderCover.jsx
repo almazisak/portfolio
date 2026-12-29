@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { IconLock } from '@tabler/icons-react'
+import { IconLockFilled } from '@tabler/icons-react'
 import ContactDialog from '../ContactDialog/ContactDialog'
 import './FolderCover.css'
 
@@ -58,7 +58,7 @@ export default function FolderCover() {
               </g>
             </svg>
 
-            <IconLock className="folder-cover__lock" aria-hidden="true" />
+            <IconLockFilled className="folder-cover__lock" aria-hidden="true" />
             <span className="folder-cover__title">
               Product design
               <br />
@@ -72,7 +72,7 @@ export default function FolderCover() {
         open={open}
         onClose={() => setOpen(false)}
         title="Still in the works"
-        description="I'm still putting this portfolio together. Interested? Write me, and I'll prepare a presentation for you"
+        description="I'm still putting this portfolio together. If you are hiring, write me and I'll walk you through my work in a presentation"
       />
     </>
   )
