@@ -1,7 +1,8 @@
 /* ── Folder cover, variant D "Blueprint" (home grid) ─────────
    Positions follow Figma (node 1038:4615) minus the frame's 20px canvas
-   padding: the folder art is 320×226, the front flap 320×194 at top 32px,
-   then scaled to the intro card width.
+   padding. The folder is 28px taller than in Figma, so its proportions are
+   closer to the intro card: the art is 320×254, the front flap 320×222 at top
+   32px. The extra height sits between the compass and the title.
    White lines and labels use --color-surface with Figma's opacities. */
 .folder-cover {
   /* PROPOSED token: Figma variable N800, the base of the back shade (22%)
@@ -9,26 +10,26 @@
      Local until confirmed, see docs/color-tokens.md. */
   --color-shade: #080708;
 
-  /* Same width as the intro card (420px, 352px on phones, never wider than
-     the screen); the height keeps Figma's 320:226 proportion. */
-  width: 420px;
+  /* On desktop a little narrower than the intro card (400×318 next to
+     420×368); on phones the same 352px width. Never wider than the screen. */
+  width: 400px;
   max-width: 100%;
-  aspect-ratio: 320 / 226;
+  aspect-ratio: 320 / 254;
   flex-shrink: 0;
   container-type: inline-size;
 }
 
-/* The art keeps Figma's 320×226 layout. Every size is a multiple of --u,
+/* The art is laid out at 320×254. Every size is a multiple of --u,
    one Figma pixel at the current box width, so text, strokes and the shadow
    keep their proportions. The fixed --u values are the fallback for browsers
    without container units. (An earlier transform: scale(tan(atan2(…)))
    rendered the art flipped in WebKit browsers, so no CSS trig here.) */
 .folder-cover__art {
-  --u: 1.3125px;
+  --u: 1.25px;
 
   position: relative;
   width: calc(320 * var(--u));
-  height: calc(226 * var(--u));
+  height: calc(254 * var(--u));
 }
 
 @supports (width: 1cqw) {
@@ -74,7 +75,7 @@
   top: calc(32 * var(--u));
   left: 0;
   width: calc(320 * var(--u));
-  height: calc(194 * var(--u));
+  height: calc(222 * var(--u));
   overflow: hidden;
   border-radius: calc(18 * var(--u));
   background: var(--color-primary-alt);
@@ -144,7 +145,7 @@
 /* Playfair Display SemiBold Italic 28/28 */
 .folder-cover__title {
   position: absolute;
-  top: calc(118 * var(--u));
+  top: calc(146 * var(--u));
   left: calc(20 * var(--u));
   font-family: var(--font-serif);
   font-size: calc(28 * var(--u));
