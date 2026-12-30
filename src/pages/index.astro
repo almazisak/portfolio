@@ -3,6 +3,7 @@ import { Image } from 'astro:assets'
 import Base from '../layouts/Base.astro'
 import ContactButton from '../components/ContactButton/ContactButton.jsx'
 import BalatyCard from '../components/BalatyCard/BalatyCard.jsx'
+import FxpadCard from '../components/FxpadCard/FxpadCard.jsx'
 import QaryzCard from '../components/QaryzCard/QaryzCard.jsx'
 import FolderCover from '../components/FolderCover/FolderCover.jsx'
 import { IconCircleArrowDown } from '@tabler/icons-react'
@@ -65,6 +66,7 @@ const personJsonLd = {
           <FolderCover client:load />
         </div>
         <div class="home-grid__right">
+          <FxpadCard />
           <BalatyCard />
         </div>
         <div class="home-grid__center">

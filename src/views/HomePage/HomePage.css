@@ -19,7 +19,7 @@ body:has(.home-page) {
 /* ── Card grid ──────────────────────────────────────────────
    Three columns with the intro card fixed in the middle one, so it stays
    centered as cards are added on either side (folder cover on the left,
-   Balaty on the right). Columns stack below 1240px.
+   fxPad-89 and Balaty on the right). Columns stack below 1240px.
    Every card except the intro sits in .home-grid__rest: on desktop it is
    display: contents (its columns are grid items), when stacked it is the
    single row under the intro card.
@@ -126,8 +126,9 @@ body:has(.home-page) {
     grid-row: 2;
   }
 
-  /* One stack of cards: the folder cover (left column) right under the
-     intro card, then ready cases (right column), then the rest */
+  /* One stack of cards under the intro card: folder cover, fxPad-89, Qaryz,
+     Balaty. Balaty shares the right column with fxPad-89 on desktop, so it is
+     moved to the end here with order (see below) */
   .home-grid__rest {
     grid-column: 1;
     grid-row: 3;
@@ -143,6 +144,10 @@ body:has(.home-page) {
   .home-grid__right,
   .home-grid__center {
     display: contents;
+  }
+
+  .home-grid__right .balaty-card {
+    order: 1;
   }
 }
 
