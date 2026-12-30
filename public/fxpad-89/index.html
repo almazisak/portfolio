@@ -1050,6 +1050,10 @@
     .feedback__done { margin: auto; padding-bottom: 72px; font-size: 18px; line-height: 25px; text-align: center; outline: none; }
     .feedback__done span { display: block; color: var(--set-text-2); font-size: 14px; line-height: 20px; }
     .fb-sheet [hidden] { display: none; }
+    /* Install app on the desktop: the same card with the steps for this browser */
+    .install-sheet p { margin: 4px 0 16px; font-size: 16px; line-height: 23px; text-wrap: pretty; }
+    .install-sheet .install-sheet__note { margin: 14px 0 4px; color: var(--set-text-2); font-size: 14px; line-height: 20px; }
+    .install-sheet .set-step { min-height: 60px; }
     a.set-spec { outline-offset: -3px; }
     @media (hover: hover) {
       a.set-spec:hover { background: var(--set-card); }
@@ -1219,9 +1223,12 @@
 
       /* Upright keys: a narrow column, so the bay is slim and tall */
       .desk > .desk__keys { grid-area: about; place-self: center end; z-index: 2; width: var(--bay); margin-right: -10px; padding: 14px 0 10px; }
+      /* Install app has a bay of its own on the other side, in the black tile */
+      .desk > .desk__keys--install { grid-area: 1 / 3 / 3 / 4; justify-self: start; margin: 0 0 0 -10px; }
       .desk__keys .set-keys { grid-auto-flow: row; grid-template-columns: 58px; justify-content: center; row-gap: 18px; }
       .desk__keys .set-key { --key-h: 78px; align-items: center; gap: 8px; font-size: 12px; line-height: 15px; white-space: normal; }
-      .desk__keys .set-key--install { display: none; } /* the QR code does it */
+      /* Always there, or its bay would come and go */
+      .desk .desk__keys .set-key--install { display: flex; }
       .desk__keys .set-key > .key { width: 46px; }
       .desk__keys .set-key > :last-child { width: 46px; }
       /* A plain capsule instead of the squircle masks, which are made for wide keys */
@@ -1230,7 +1237,7 @@
       .desk__keys .set-key .set-key__led { top: calc(50% + 15px); left: calc(50% - 3px); }
 
       /* How to use: a drawing and a line of text, a click plays the step */
-      .desk > .desk__how { grid-area: how; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0 24px; list-style: none; border-radius: 32px; background: var(--desk-black); color: var(--desk-text); }
+      .desk > .desk__how { grid-area: how; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0 24px 0 calc(var(--bay) + 20px); list-style: none; color: var(--desk-text); }
       .desk__how li { min-height: 0; }
       .desk__how li + li { border-top: 1px solid rgb(255 255 255 / 14%); }
       .desk__how button { display: grid; grid-template: 1fr auto auto 1fr / clamp(100px, calc(10.4vw - 24px), 180px) minmax(0, 1fr); column-gap: 24px; width: 100%; height: 100%; border-radius: 12px; text-align: left; }
@@ -1260,6 +1267,8 @@
       @starting-style {
         .fb-sheet[open] .fb-sheet__panel { transform: translateY(24px); opacity: 0; }
       }
+      /* Install app: as tall as the steps are */
+      .install-sheet .fb-sheet__panel { height: auto; }
       .fb-sheet__top { touch-action: auto; }
       .fb-sheet__top::before { display: none; }
 
@@ -1269,7 +1278,8 @@
         .desk__about h1 { font-size: 48px; }
         .desk__about p { font-size: 15px; }
         .desk__scan b { font-size: 12px; }
-        .desk > .desk__how { padding: 0 16px; }
+        .desk > .desk__how { padding: 0 16px 0 calc(var(--bay) + 8px); }
+        .desk__how button { grid-template-columns: 84px minmax(0, 1fr); column-gap: 16px; }
         .desk > .desk__plate { gap: 14px; padding-inline: 16px; }
         .desk__plate .set-plate { padding-left: 14px; }
         .desk__plate .set-spec__k { display: none; }
@@ -1309,13 +1319,13 @@
   <!-- Desktop: a page around the converter (Figma "Desktop page · FINAL · r35").
        On the phone only the converter is shown. -->
   <main class="desk" id="desk">
-    <!-- The yellow tile and the tile of the device, drawn by drawTiles() -->
+    <!-- The yellow tile, the tile of the device and the black one, drawn by drawTiles() -->
     <svg class="desk__tiles" id="deskTiles" aria-hidden="true">
       <defs>
         <linearGradient id="deskYellow" x2="0" y2="1"><stop stop-color="var(--desk-yellow-top)"/><stop offset="1" stop-color="var(--desk-yellow-bottom)"/></linearGradient>
         <linearGradient id="deskStage" x2="0" y2="1"><stop stop-color="var(--desk-stage-top)"/><stop offset="1" stop-color="var(--desk-stage-bottom)"/></linearGradient>
       </defs>
-      <path fill="url(#deskYellow)"/><path fill="url(#deskStage)"/>
+      <path fill="url(#deskYellow)"/><path fill="url(#deskStage)"/><path style="fill:var(--desk-black)"/>
     </svg>
     <section class="desk__about" id="deskAbout">
       <h1>fxPad-89</h1>
@@ -1323,6 +1333,8 @@
     </section>
     <!-- The settings keys move here, see syncLayout() -->
     <section class="desk__keys" id="deskKeys" aria-label="Settings"></section>
+    <!-- Install app moves here from the settings keys -->
+    <section class="desk__keys desk__keys--install" aria-label="Install"><div class="set-keys" id="deskInstall"></div></section>
     <div class="desk__stage" id="deskStageBox">
   <div class="app" id="app">
     <div class="device" id="device">
@@ -1487,6 +1499,47 @@
         <input class="feedback__trap" id="feedbackTrap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
       </form>
       <p class="feedback__done" id="feedbackDone" tabindex="-1" hidden>Sent, thank you.<span>I read every message.</span></p>
+    </div>
+  </dialog>
+
+  <!-- Desktop: how to install on a computer, the steps for this browser -->
+  <dialog class="fb-sheet install-sheet" id="installSheet" aria-labelledby="installTitle">
+    <div class="fb-sheet__panel">
+      <div class="fb-sheet__top">
+        <button class="fb-sheet__close" id="installClose" type="button">Close</button>
+        <h2 id="installTitle">Install app</h2>
+      </div>
+      <p>Keep fxPad-89 on your computer. It opens in its own small window and works offline.</p>
+      <div data-browser="chrome" hidden>
+        <ol class="set-plate">
+          <li><div class="set-step"><span class="set-step__n" aria-hidden="true">1</span><span class="set-step__t">Click Install in the address bar</span><span class="set-step__look" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 16h-9.5a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v7.5M7 20h5M9 16v4M19 16v6M22 19l-3 3l-3 -3"/></svg></span></div></li>
+          <li><div class="set-step"><span class="set-step__n" aria-hidden="true">2</span><span class="set-step__t">Confirm with Install</span><span class="set-step__look" aria-hidden="true"><b>Install</b></span></div></li>
+          <li><div class="set-step"><span class="set-step__n" aria-hidden="true">3</span><span class="set-step__t">Open fxPad-89 like any other app</span></div></li>
+        </ol>
+        <p class="install-sheet__note">No button there? Open the ⋮ menu, then Cast, save, and share, then Install page as app.</p>
+      </div>
+      <div data-browser="edge" hidden>
+        <ol class="set-plate">
+          <li><div class="set-step"><span class="set-step__n" aria-hidden="true">1</span><span class="set-step__t">Open the … menu, then More tools</span><span class="set-step__look" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></g></svg></span></div></li>
+          <li><div class="set-step"><span class="set-step__n" aria-hidden="true">2</span><span class="set-step__t">Choose Apps, then Install this site as an app</span><span class="set-step__look" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 16h-9.5a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v7.5M7 20h5M9 16v4M19 16v6M22 19l-3 3l-3 -3"/></svg></span></div></li>
+          <li><div class="set-step"><span class="set-step__n" aria-hidden="true">3</span><span class="set-step__t">Confirm with Install</span><span class="set-step__look" aria-hidden="true"><b>Install</b></span></div></li>
+        </ol>
+      </div>
+      <div data-browser="safari" hidden>
+        <ol class="set-plate">
+          <li><div class="set-step"><span class="set-step__n" aria-hidden="true">1</span><span class="set-step__t">Open File in the menu bar</span><span class="set-step__look" aria-hidden="true"><b>File</b></span></div></li>
+          <li><div class="set-step"><span class="set-step__n" aria-hidden="true">2</span><span class="set-step__t">Choose Add to Dock</span><span class="set-step__look" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 16h10"/></svg></span></div></li>
+          <li><div class="set-step"><span class="set-step__n" aria-hidden="true">3</span><span class="set-step__t">Click Add</span><span class="set-step__look" aria-hidden="true"><b>Add</b></span></div></li>
+        </ol>
+        <p class="install-sheet__note">Needs macOS Sonoma or later.</p>
+      </div>
+      <div data-browser="other" hidden>
+        <ol class="set-plate">
+          <li><div class="set-step"><span class="set-step__n" aria-hidden="true">1</span><span class="set-step__t">Open this page in Chrome, Edge or Safari</span></div></li>
+          <li><div class="set-step"><span class="set-step__n" aria-hidden="true">2</span><span class="set-step__t">Click Install app there</span></div></li>
+        </ol>
+        <p class="install-sheet__note">This browser cannot install the app.</p>
+      </div>
     </div>
   </dialog>
 
@@ -1792,7 +1845,8 @@
       screen: $('screen'), sheet: $('sheet'),
       feedbackBtn: $('feedbackBtn'), form: $('feedbackForm'), formText: $('feedbackText'), formNote: $('feedbackNote'),
       fb: $('feedbackSheet'),
-      keys: document.querySelector('.set-keys'), plates: document.querySelector('.set-plates'),
+      installSheet: $('installSheet'),
+      keys: document.querySelector('#settings .set-keys'), plates: document.querySelector('.set-plates'),
     }
 
     function flagEl(code) {
@@ -2280,8 +2334,12 @@
       if (desk) {
         closeFeedback()
         closeSettings()
-        showPlate('about')
-      }
+      } else els.installSheet.close()
+      showPlate('about')
+      // On the phone Install app stands between Clicks and Bug or idea
+      if (desk) $('deskInstall').append(els.installBtn)
+      else els.soundBtn.after(els.installBtn)
+      els.installBtn.setAttribute('aria-controls', desk ? 'installSheet' : 'installPlate')
       ;(desk ? $('deskKeys') : els.settings).prepend(els.keys)
       if (desk) $('deskPlate').append($('aboutPlate'))
       else els.plates.prepend($('aboutPlate'))
@@ -2383,18 +2441,19 @@
     ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => els.keypad.addEventListener(t, up))
     // Settings keys press like the numpad's. The click is heard on the way
     // down; turning the clicks on plays one more after the switch (below).
-    els.keys.addEventListener('pointerdown', (e) => {
+    const keyBoxes = [els.keys, $('deskInstall')]
+    keyBoxes.forEach((box) => box.addEventListener('pointerdown', (e) => {
       const btn = e.target.closest('.set-key')
       if (!btn) return
       btn.querySelector('.key').classList.add('is-down')
       click()
-    })
+    }))
     const setUp = () => {
-      const down = els.keys.querySelectorAll('.is-down')
+      const down = document.querySelectorAll('.set-key .is-down')
       if (down.length) release()
       down.forEach((k) => k.classList.remove('is-down'))
     }
-    ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => els.keys.addEventListener(t, setUp))
+    ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => keyBoxes.forEach((box) => box.addEventListener(t, setUp)))
     els.keypad.addEventListener('click', (e) => {
       const key = e.target.closest('.key')
       if (key) press(key.dataset.k)
@@ -2454,10 +2513,25 @@
     // Short screens: bring the plate into view
     const toPlate = () => els.settings.scrollTo({ top: els.settings.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     els.installBtn.addEventListener('click', () => {
+      if (deviceMode.matches) {
+        els.installBtn.setAttribute('aria-expanded', 'true') // stays down while the card is open
+        els.installSheet.showModal()
+        return
+      }
       const on = !isOn(els.installBtn)
       showPlate(on ? 'install' : 'about')
       if (on) toPlate()
     })
+
+    // Install app on the desktop: a card with the steps for this browser. Chrome
+    // is the default: Brave, Vivaldi and others say they are Chrome.
+    const browser = /Edg\//.test(navigator.userAgent) ? 'edge'
+      : /Chrome\//.test(navigator.userAgent) ? 'chrome'
+      : /Macintosh.*Safari\//.test(navigator.userAgent) ? 'safari' : 'other'
+    document.querySelectorAll('[data-browser]').forEach((l) => { l.hidden = l.dataset.browser !== browser })
+    els.installSheet.addEventListener('close', () => els.installBtn.setAttribute('aria-expanded', 'false'))
+    els.installSheet.addEventListener('click', (e) => { if (e.target === els.installSheet) els.installSheet.close() })
+    $('installClose').addEventListener('click', () => els.installSheet.close())
 
     // ---------- Bug or idea ----------
     // One free-form message, sent to api/fxpad-89/feedback.js with nothing else. A draft stays on
@@ -2610,10 +2684,11 @@
     }, true)
 
     // ---------- Desktop page ----------
-    // The yellow tile and the tile of the device. The device's tile grows a
-    // trapezoid tab around the settings keys, the yellow one gets the same
-    // outline moved out by the gap: corners share their centres, so the gap
-    // is even all the way.
+    // The yellow tile, the tile of the device and the black one. The device's
+    // tile grows a trapezoid tab around the keys on each side, its neighbour
+    // gets the same outline moved out by the gap: corners share their centres,
+    // so the gap is even all the way. The right side is the left one turned by
+    // 180°: the same outline with negated coordinates.
     function drawTiles() {
       if (!deviceMode.matches) return
       const svg = $('deskTiles')
@@ -2622,35 +2697,43 @@
         const r = el.getBoundingClientRect()
         return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top }
       }
-      const Y = box($('deskAbout')), S = box($('deskStageBox')), K = box($('deskKeys'))
+      const turned = (b) => ({ l: -b.r, r: -b.l, t: -b.b, b: -b.t })
+      const S = box($('deskStageBox'))
       const R = 32 // corners of the tiles
       const MOUTH = 34, TIP = 34 // corners of the tab
       const SLOPE = 36 // height of a slanted side
-      const gap = S.l - Y.r
       const n = (v) => v.toFixed(2)
-      const L = (x, y) => `L${n(x)} ${n(y)}`
-      const A = (r, x, y, sweep) => `A${r} ${r} 0 0 ${sweep} ${n(x)} ${n(y)}`
-      const w = S.l - K.l, len = Math.hypot(w, SLOPE)
-      const ux = w / len, uy = SLOPE / len
-      // The tab, from its top corner on the edge of the tile down to the bottom one
-      const tab = (edge, tip, out, r1, r2) => {
-        const y1 = K.t - 24 - out, y2 = y1 + SLOPE, y4 = K.b + 24 + out, y3 = y4 - SLOPE
-        const t1 = r1 * Math.tan(Math.atan2(w, SLOPE) / 2), t2 = r2 * Math.tan(Math.atan2(w, SLOPE) / 2)
-        return L(edge, y1 - t1) + A(r1, edge - ux * t1, y1 + uy * t1, 1)
-          + L(tip + ux * t2, y2 - uy * t2) + A(r2, tip, y2 + t2, 0)
-          + L(tip, y3 - t2) + A(r2, tip + ux * t2, y3 + uy * t2, 0)
-          + L(edge - ux * t1, y4 - uy * t1) + A(r1, edge, y4 + t1, 1)
+      // One side: S the device's tile, Y its neighbour on the left, K the keys
+      const side = (S, Y, K, dir) => {
+        const L = (x, y) => `L${n(dir * x)} ${n(dir * y)}`
+        const A = (r, x, y, sweep) => `A${r} ${r} 0 0 ${sweep} ${n(dir * x)} ${n(dir * y)}`
+        const gap = S.l - Y.r
+        const w = S.l - K.l, len = Math.hypot(w, SLOPE)
+        const ux = w / len, uy = SLOPE / len
+        // The tab, from its top corner on the edge of the tile down to the bottom one
+        const tab = (edge, tip, out, r1, r2) => {
+          const y1 = K.t - 24 - out, y2 = y1 + SLOPE, y4 = K.b + 24 + out, y3 = y4 - SLOPE
+          const t1 = r1 * Math.tan(Math.atan2(w, SLOPE) / 2), t2 = r2 * Math.tan(Math.atan2(w, SLOPE) / 2)
+          return L(edge, y1 - t1) + A(r1, edge - ux * t1, y1 + uy * t1, 1)
+            + L(tip + ux * t2, y2 - uy * t2) + A(r2, tip, y2 + t2, 0)
+            + L(tip, y3 - t2) + A(r2, tip + ux * t2, y3 + uy * t2, 0)
+            + L(edge - ux * t1, y4 - uy * t1) + A(r1, edge, y4 + t1, 1)
+        }
+        const out = gap * (len - SLOPE) / w
+        return {
+          // The left edge of the device's tile, from its top corner to the bottom one
+          edge: L(S.l + R, S.t) + A(R, S.l, S.t + R, 0) + tab(S.l, K.l, 0, MOUTH, TIP) + L(S.l, S.b - R) + A(R, S.l + R, S.b, 0),
+          neighbour: `M${n(dir * (Y.l + R))} ${n(dir * Y.t)}` + L(Y.r - R, Y.t) + A(R, Y.r, Y.t + R, 1)
+            + tab(Y.r, K.l - gap, out, MOUTH - gap, TIP + gap)
+            + L(Y.r, Y.b - R) + A(R, Y.r - R, Y.b, 1) + L(Y.l + R, Y.b) + A(R, Y.l, Y.b - R, 1) + L(Y.l, Y.t + R) + A(R, Y.l + R, Y.t, 1) + 'Z',
+        }
       }
-      const out = gap * (len - SLOPE) / w
-      const yellow = `M${n(Y.l + R)} ${n(Y.t)}` + L(Y.r - R, Y.t) + A(R, Y.r, Y.t + R, 1)
-        + tab(Y.r, K.l - gap, out, MOUTH - gap, TIP + gap)
-        + L(Y.r, Y.b - R) + A(R, Y.r - R, Y.b, 1) + L(Y.l + R, Y.b) + A(R, Y.l, Y.b - R, 1) + L(Y.l, Y.t + R) + A(R, Y.l + R, Y.t, 1) + 'Z'
-      const stage = `M${n(S.r - R)} ${n(S.t)}` + L(S.l + R, S.t) + A(R, S.l, S.t + R, 0)
-        + tab(S.l, K.l, 0, MOUTH, TIP)
-        + L(S.l, S.b - R) + A(R, S.l + R, S.b, 0) + L(S.r - R, S.b) + A(R, S.r, S.b - R, 0) + L(S.r, S.t + R) + A(R, S.r - R, S.t, 0) + 'Z'
+      const left = side(S, box($('deskAbout')), box($('deskKeys')), 1)
+      const right = side(turned(S), turned(box($('deskHow'))), turned(box($('deskInstall').parentElement)), -1)
       const paths = svg.querySelectorAll('path')
-      paths[0].setAttribute('d', yellow)
-      paths[1].setAttribute('d', stage)
+      paths[0].setAttribute('d', left.neighbour)
+      paths[1].setAttribute('d', 'M' + (left.edge + right.edge).slice(1) + 'Z')
+      paths[2].setAttribute('d', right.neighbour)
     }
 
     // The steps play on the converter. Any press of a key or the mouse stops them.
@@ -2696,7 +2779,7 @@
     // Hardware keyboard on desktop
     const KEYMAP = { Enter: '=', '=': '=', Backspace: 'back', Delete: 'C', Escape: 'C', ',': '.', '.': '.', '+': '+', '-': '-', '*': '*', x: '*', '/': '/', '%': '%' }
     document.addEventListener('keydown', (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || els.fb.open) return
+      if (e.metaKey || e.ctrlKey || e.altKey || els.fb.open || els.installSheet.open) return
       if (drag && e.key === 'Escape') {
         e.preventDefault()
         const { moved } = drag
@@ -2748,7 +2831,7 @@
     }
     showInstalled()
     appMode.addEventListener('change', showInstalled)
-    addEventListener('appinstalled', () => { root.classList.add('is-installed'); if (isOn(els.installBtn)) showPlate('about') })
+    addEventListener('appinstalled', () => { root.classList.add('is-installed'); els.installSheet.close(); if (isOn(els.installBtn)) showPlate('about') })
     // Chrome on Android can tell in a tab too (needs related_applications in the manifest)
     if (navigator.getInstalledRelatedApps) {
       navigator.getInstalledRelatedApps()
