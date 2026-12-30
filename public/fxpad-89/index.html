@@ -1315,10 +1315,28 @@
       }
     }
 
+    /* Installed on a computer: Chrome makes no window narrower than 500 px, so
+       the app is wider than on a phone and has no black margins there */
+    @media (display-mode: standalone) and (hover: hover) and (pointer: fine) {
+      .app, .fb-sheet__panel { max-width: 560px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
     }
   </style>
+  <script>
+    // A Mac web app that Safari made without the manifest (it did not load, or
+    // the app is older than it) may not report display-mode: standalone, only
+    // navigator.standalone. Then answer those media queries here.
+    if (navigator.standalone && !matchMedia('(display-mode: standalone)').matches) {
+      document.documentElement.classList.add('is-app')
+      for (const { media } of document.currentScript.previousElementSibling.sheet.cssRules) {
+        if (media && media.mediaText.includes('display-mode')) media.mediaText = media.mediaText.startsWith('(min-width') ? 'not all' : 'all'
+      }
+      document.querySelector('meta[name="theme-color"][media]').remove()
+    }
+  </script>
 </head>
 <body>
   <div class="tint" aria-hidden="true"></div>
@@ -2261,7 +2279,8 @@
     // ---------- Settings (phone): the second state of the screen ----------
     // The desktop page is for browser tabs only: the installed app is the phone
     // layout on a computer too, in a compact window (see fitAppWindow)
-    const deviceMode = matchMedia('(min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone))')
+    const forcedApp = document.documentElement.classList.contains('is-app') // see the script in the head
+    const deviceMode = matchMedia(forcedApp ? 'not all' : '(min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone))')
 
     // Geometry from Figma (390 × 844): the device (the window) scales to (W − 46) / W,
     // so the margins are 23 at any width. Its slab top lands on y 134, which
@@ -2815,7 +2834,7 @@
     // display mode. An iPhone browser tab cannot know that the app is installed
     // (Safari has no such check), so there the Install key stays.
     const root = document.documentElement
-    const appMode = matchMedia('(display-mode: standalone)')
+    const appMode = matchMedia(forcedApp ? 'all' : '(display-mode: standalone)')
     function showInstalled() {
       if (navigator.standalone || appMode.matches) root.classList.add('is-installed')
     }
@@ -2851,10 +2870,10 @@
     fitHeight()
     // Installed on a computer: the manifest cannot set a window size and the
     // browser opens a large one, so shrink it to a phone (402 × 874, less on a
-    // low screen). Only on launch and right after installing, and only if the
+    // low screen; Chrome stops at 500 px wide). Only on launch and right after installing, and only if the
     // window is wider than the app can use: a size the user picks later stays.
     function fitAppWindow() {
-      if (!appMode.matches || innerWidth <= 440 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
+      if (!appMode.matches || innerWidth <= 560 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
       const frameW = Math.max(0, outerWidth - innerWidth), frameH = Math.max(0, outerHeight - innerHeight)
       const w = 402 + frameW, h = Math.min(874 + frameH, screen.availHeight)
       try {
