@@ -2886,6 +2886,19 @@
     }
     fitAppWindow()
     appMode.addEventListener('change', fitAppWindow)
+    // Safari's Dock app ignored the call above (seen on a Mac), so ask twice more:
+    // when the page has settled and on the first click. Not on press: WebKit
+    // refuses while the mouse button is down. A size the user picked ends it.
+    if (appMode.matches && innerWidth > 560) {
+      const retry = new AbortController()
+      let launched = false
+      addEventListener('resize', () => { if (launched || innerWidth <= 560) retry.abort() }, { signal: retry.signal })
+      addEventListener('click', () => { retry.abort(); fitAppWindow() }, { signal: retry.signal })
+      addEventListener('load', () => setTimeout(() => {
+        if (!retry.signal.aborted) fitAppWindow()
+        setTimeout(() => { launched = true }, 500)
+      }, 500), { once: true })
+    }
     // Safety net: if the page ever scrolls in the home-screen app (e.g. on focus), put it back
     if (iosApp) {
       addEventListener('scroll', () => { if (scrollY) scrollTo(0, 0) }, { passive: true })
