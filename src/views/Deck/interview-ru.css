@@ -63,3 +63,8 @@
 .deck-iv .s-metrics .ab-card{padding:44px 32px}
 .deck-iv .sy-row--plain{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
 .deck-iv .sy-row--plain .sy-card{padding:36px 28px}
+/* Task: what was broken at the start, as a crossed list in one card */
+.deck-iv .s-task .vis{align-items:center}
+.deck-iv .tk-col{width:100%}
+.deck-iv .tk-list{gap:20px;padding-top:8px}
+.deck-iv .s-task .hk-ctx{max-width:540px}
