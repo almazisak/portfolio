@@ -49,3 +49,7 @@
 
 /* Outro: the heading gets the Playfair accent like every other slide */
 .deck-iv .ct-title .serif{font-weight:600}
+
+/* Draft-based version (Dec 30): scope cards without arrows, a text-only list in the product slide */
+.deck-iv .sy-row--plain .sy-card+.sy-card::before{content:none}
+.deck-iv .sk-list--text li{grid-template-columns:1fr}
