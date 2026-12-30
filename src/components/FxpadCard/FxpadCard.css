@@ -70,27 +70,32 @@
 }
 
 /* The export includes the device's shadow, so the image is wider than the
-   240px device in it. It is cropped by the bottom edge of the card; the image
-   runs ~38px past it, which leaves room for the hover lift. */
+   240px device in it. It is cropped by the bottom edge of the card right in
+   the gap between the first and second key rows (~60px of the image run past
+   it): the C ← % ÷ row shows in full, the 7 8 9 × row stays hidden. */
 .fxpad-card__device {
   position: absolute;
-  top: calc(134.5 * var(--u));
+  top: calc(154.5 * var(--u));
   left: calc(38.3 * var(--u));
   width: calc(283.2 * var(--u));
   max-width: none;
   height: auto;
+  /* The card's bottom edge, measured from the image top (512 - 154.5) */
+  transform-origin: 50% calc(357.5 * var(--u));
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* The device slides up a little; the card itself stays still */
+/* The device grows up a little; the card itself stays still. It scales from
+   the card's bottom edge instead of sliding: that line stays in the gap
+   between the key rows, so the second row never peeks in. */
 @media (hover: hover) {
   .fxpad-card:hover .fxpad-card__device {
-    transform: translateY(calc(-8 * var(--u)));
+    transform: scale(1.03);
   }
 }
 
 .fxpad-card:focus-visible .fxpad-card__device {
-  transform: translateY(calc(-8 * var(--u)));
+  transform: scale(1.03);
 }
 
 @media (prefers-reduced-motion: reduce) {
