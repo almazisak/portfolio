@@ -1205,17 +1205,11 @@
          The keys sit in a trapezoid bay the device's tile grows into the yellow one. */
       .settings-btn { display: none; } /* the settings are on the page */
       .desk {
-        --col-dev: clamp(380px, min(54vh, 34vw), 540px);
+        --col-dev: clamp(380px, 54vh, 540px);
         --bay: 74px;
-        /* The right column: the drawings and the QR code clear the bay, all the text starts on one line */
-        --draw: clamp(84px, calc(10.4vw - 44px), 160px);
-        --draw-x: calc(var(--bay) + 20px);
-        --draw-gap: 24px;
-        --text-x: calc(var(--draw-x) + var(--draw) + var(--draw-gap));
-        --pad: 24px;
         position: relative;
         display: grid;
-        grid-template: "about stage how" minmax(0, 1fr) "about stage plate" minmax(0, 1fr) / minmax(0, .92fr) var(--col-dev) minmax(0, 1.04fr);
+        grid-template: "about stage how" minmax(0, 1fr) "about stage plate" auto / minmax(0, .92fr) var(--col-dev) minmax(0, 1.04fr);
         gap: 14px;
         height: 100vh;
         min-height: 640px;
@@ -1237,11 +1231,9 @@
 
       /* Upright keys: a narrow column, so the bay is slim and tall */
       .desk > .desk__keys { grid-area: about; place-self: center end; z-index: 2; width: var(--bay); margin-right: -10px; padding: 14px 0 10px; }
-      /* Install app has a bay of its own on the other side, between the steps and the nameplate */
-      .desk > .desk__keys--install { grid-area: 1 / 3 / 3 / 4; justify-self: start; margin: 0 0 0 -10px; }
       .desk__keys .set-keys { grid-auto-flow: row; grid-template-columns: 58px; justify-content: center; row-gap: 18px; }
       .desk__keys .set-key { --key-h: 78px; align-items: center; gap: 8px; font-size: 12px; line-height: 15px; white-space: normal; }
-      /* Always there, or its bay would come and go */
+      /* Always there: the bay keeps its size */
       .desk .desk__keys .set-key--install { display: flex; }
       .desk__keys .set-key > .key { width: 46px; }
       .desk__keys .set-key > :last-child { width: 46px; }
@@ -1251,11 +1243,11 @@
       .desk__keys .set-key .set-key__led { top: calc(50% + 15px); left: calc(50% - 3px); }
 
       /* How to use: a drawing and a line of text, a click plays the step */
-      .desk > .desk__how { grid-area: how; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); margin: 0; padding: 6px var(--pad) 6px var(--draw-x); list-style: none; color: var(--desk-text); }
+      .desk > .desk__how { grid-area: how; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0 24px; list-style: none; border-radius: 32px; background: var(--desk-black); color: var(--desk-text); }
       .desk__how li { min-height: 0; }
       .desk__how li + li { border-top: 1px solid rgb(255 255 255 / 14%); }
-      .desk__how button { display: grid; grid-template: 1fr auto auto 1fr / var(--draw) minmax(0, 1fr); column-gap: var(--draw-gap); width: 100%; height: 100%; border-radius: 12px; text-align: left; }
-      .desk__how svg { grid-area: 1 / 1 / 5 / 2; align-self: center; width: 100%; height: calc(100% - 28px); overflow: visible; }
+      .desk__how button { display: grid; grid-template: 1fr auto auto 1fr / clamp(100px, calc(10.4vw - 24px), 180px) minmax(0, 1fr); column-gap: 24px; width: 100%; height: 100%; border-radius: 12px; text-align: left; }
+      .desk__how svg { grid-area: 1 / 1 / 5 / 2; align-self: center; width: 100%; height: calc(100% - 72px); overflow: visible; }
       .desk__how text { font-family: var(--font-ui); font-weight: 600; }
       .desk__how text[font-size="14"] { font-weight: 400; }
       .desk__how .mono { font-family: var(--font-num); font-weight: 400; letter-spacing: -.04em; }
@@ -1264,15 +1256,14 @@
       .desk__how span { grid-area: 3 / 2; font-size: 14px; line-height: 20px; color: var(--desk-text-2); }
 
       /* Nameplate with a QR code for the phone */
-      .desk > .desk__plate { grid-area: plate; display: flex; padding: 0 var(--pad); }
-      /* The code stands in the corner, below the bay */
-      .desk__scan { flex: none; align-self: end; display: grid; justify-items: center; gap: 8px; width: calc(var(--text-x) - var(--pad)); padding: 0 var(--draw-gap) 20px 0; }
-      .desk__scan svg { width: min(100%, 21vh); fill: var(--ink); }
+      .desk > .desk__plate { grid-area: plate; display: flex; gap: 18px; padding: 20px 22px 16px 20px; border: 1px solid var(--set-plate-line); border-radius: 32px; background: linear-gradient(var(--sheet-top), var(--sheet-bottom)); }
+      .desk__scan { display: grid; align-content: center; justify-items: center; gap: 8px; }
+      .desk__scan svg { width: clamp(96px, min(13.5vh, 10vw), 160px); fill: var(--ink); }
       .desk__scan b { font: 400 13px/20px var(--font-num); letter-spacing: -.03em; white-space: nowrap; }
-      .desk__plate .set-plate { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; margin: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
-      .desk__plate .set-plate li { flex: 1 1 0; display: grid; min-height: 0; }
+      .desk__plate .set-plate { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; margin: 0; padding-left: 18px; border: 0; border-left: 1px solid var(--set-line); border-radius: 0; background: none; overflow: visible; }
+      .desk__plate .set-plate li { flex: 1 1 0; display: grid; min-height: 40px; }
       .desk__plate .set-plate li + li::before { left: 0; right: 0; }
-      .desk__plate .set-spec { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; height: 100%; padding: 0; }
+      .desk__plate .set-spec { height: 100%; padding: 0; }
 
       /* The form is a card in the middle of the window */
       .fb-sheet { height: 100vh; }
@@ -1288,30 +1279,34 @@
       .fb-sheet__top::before { display: none; }
 
       @media (max-width: 1240px) {
-        .desk { --col-dev: 350px; --bay: 68px; --draw: 84px; --draw-x: calc(var(--bay) + 8px); --draw-gap: 16px; --pad: 16px; grid-template-columns: minmax(0, .8fr) var(--col-dev) minmax(0, 1fr); gap: 10px; padding: 12px; }
+        .desk { --col-dev: 350px; --bay: 68px; grid-template-columns: minmax(0, .8fr) var(--col-dev) minmax(0, 1fr); gap: 10px; padding: 12px; }
         .desk > .desk__about { padding: 18px 20px; }
         .desk__about h1 { font-size: 48px; }
         .desk__about p { font-size: 15px; }
         .desk__scan b { font-size: 12px; }
-        .desk__plate .set-spec__v { font-size: 13px; }
+        .desk > .desk__how { padding: 0 16px; }
+        .desk > .desk__plate { gap: 14px; padding-inline: 16px; }
+        .desk__plate .set-plate { padding-left: 14px; }
+        .desk__plate .set-spec__k { display: none; }
       }
       @media (max-width: 1023px) {
         .desk { --col-dev: 330px; grid-template-columns: minmax(0, .66fr) var(--col-dev) minmax(0, 1fr); }
         .desk__about h1 { font-size: 36px; }
         .desk__about p { font-size: 14px; }
-        .desk { --draw: 64px; --draw-gap: 12px; --pad: 12px; }
-        .desk__how b { font-size: 14px; line-height: 18px; }
-        .desk__how span { font-size: 13px; line-height: 17px; }
+        .desk > .desk__plate { gap: 10px; padding-inline: 12px; }
+        .desk__plate .set-plate { padding-left: 10px; }
+        .desk__scan svg { width: 84px; }
         .desk__scan b { font-size: 11px; }
-        .desk__plate .set-spec__v { font-size: 12px; }
+        .desk__plate .set-spec__v { font-size: 13px; }
       }
       @media (max-height: 800px) {
         .desk > .desk__about { padding-block: 20px; }
         .desk > .desk__keys { padding: 8px 0 4px; }
         .desk__keys .set-keys { row-gap: 10px; }
         .desk__keys .set-key { --key-h: 60px; gap: 6px; }
-        .desk__how svg { height: calc(100% - 16px); }
-        .desk__scan { padding-bottom: 14px; }
+        .desk__how svg { height: calc(100% - 32px); }
+        .desk > .desk__plate { padding-block: 14px 12px; }
+        .desk__plate .set-plate li { min-height: 32px; }
       }
       @media (min-width: 1700px) and (min-height: 960px) {
         .desk__how b { font-size: 18px; line-height: 26px; }
@@ -1329,14 +1324,13 @@
   <!-- Desktop: a page around the converter (Figma "Desktop page · FINAL · r35").
        On the phone only the converter is shown. -->
   <main class="desk" id="desk">
-    <!-- All four tiles, drawn by drawTiles() -->
+    <!-- The yellow tile and the tile of the device, drawn by drawTiles() -->
     <svg class="desk__tiles" id="deskTiles" aria-hidden="true">
       <defs>
         <linearGradient id="deskYellow" x2="0" y2="1"><stop stop-color="var(--desk-yellow-top)"/><stop offset="1" stop-color="var(--desk-yellow-bottom)"/></linearGradient>
         <linearGradient id="deskStage" x2="0" y2="1"><stop stop-color="var(--desk-stage-top)"/><stop offset="1" stop-color="var(--desk-stage-bottom)"/></linearGradient>
-        <linearGradient id="deskPlateFill" x2="0" y2="1"><stop stop-color="var(--sheet-top)"/><stop offset="1" stop-color="var(--sheet-bottom)"/></linearGradient>
       </defs>
-      <path fill="url(#deskYellow)"/><path fill="url(#deskStage)"/><path style="fill:var(--desk-black)"/><path fill="url(#deskPlateFill)" style="stroke:var(--set-plate-line)"/>
+      <path fill="url(#deskYellow)"/><path fill="url(#deskStage)"/>
     </svg>
     <section class="desk__about" id="deskAbout">
       <h1>fxPad-89</h1>
@@ -1344,8 +1338,6 @@
     </section>
     <!-- The settings keys move here, see syncLayout() -->
     <section class="desk__keys" id="deskKeys" aria-label="Settings"></section>
-    <!-- Install app moves here from the settings keys -->
-    <section class="desk__keys desk__keys--install" aria-label="Install"><div class="set-keys" id="deskInstall"></div></section>
     <div class="desk__stage" id="deskStageBox">
   <div class="app" id="app">
     <div class="device" id="device">
@@ -1855,7 +1847,7 @@
       feedbackBtn: $('feedbackBtn'), form: $('feedbackForm'), formText: $('feedbackText'), formNote: $('feedbackNote'),
       fb: $('feedbackSheet'),
       installSheet: $('installSheet'),
-      keys: document.querySelector('#settings .set-keys'), plates: document.querySelector('.set-plates'),
+      keys: document.querySelector('.set-keys'), plates: document.querySelector('.set-plates'),
     }
 
     function flagEl(code) {
@@ -2345,9 +2337,6 @@
         closeSettings()
       } else els.installSheet.close()
       showPlate('about')
-      // On the phone Install app stands between Clicks and Bug or idea
-      if (desk) $('deskInstall').append(els.installBtn)
-      else els.soundBtn.after(els.installBtn)
       els.installBtn.setAttribute('aria-controls', desk ? 'installSheet' : 'installPlate')
       ;(desk ? $('deskKeys') : els.settings).prepend(els.keys)
       if (desk) $('deskPlate').append($('aboutPlate'))
@@ -2450,19 +2439,18 @@
     ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => els.keypad.addEventListener(t, up))
     // Settings keys press like the numpad's. The click is heard on the way
     // down; turning the clicks on plays one more after the switch (below).
-    const keyBoxes = [els.keys, $('deskInstall')]
-    keyBoxes.forEach((box) => box.addEventListener('pointerdown', (e) => {
+    els.keys.addEventListener('pointerdown', (e) => {
       const btn = e.target.closest('.set-key')
       if (!btn) return
       btn.querySelector('.key').classList.add('is-down')
       click()
-    }))
+    })
     const setUp = () => {
-      const down = document.querySelectorAll('.set-key .is-down')
+      const down = els.keys.querySelectorAll('.is-down')
       if (down.length) release()
       down.forEach((k) => k.classList.remove('is-down'))
     }
-    ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => keyBoxes.forEach((box) => box.addEventListener(t, setUp)))
+    ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => els.keys.addEventListener(t, setUp))
     els.keypad.addEventListener('click', (e) => {
       const key = e.target.closest('.key')
       if (key) press(key.dataset.k)
@@ -2694,11 +2682,10 @@
     }, true)
 
     // ---------- Desktop page ----------
-    // The device's tile grows a trapezoid tab around the keys on each side. Its
-    // neighbours get the same outline moved out by the gap: corners share their
-    // centres, so the gap is even all the way. On the left the neighbour is the
-    // yellow tile, on the right two equal ones, the steps and the nameplate,
-    // which meet at the middle of the tab.
+    // The yellow tile and the tile of the device. The device's tile grows a
+    // trapezoid tab around the settings keys, the yellow one gets the same
+    // outline moved out by the gap: corners share their centres, so the gap
+    // is even all the way.
     function drawTiles() {
       if (!deviceMode.matches) return
       const svg = $('deskTiles')
@@ -2707,64 +2694,35 @@
         const r = el.getBoundingClientRect()
         return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top }
       }
-      const S = box($('deskStageBox')), Y = box($('deskAbout')), H = box($('deskHow')), P = box($('deskPlate'))
+      const Y = box($('deskAbout')), S = box($('deskStageBox')), K = box($('deskKeys'))
       const R = 32 // corners of the tiles
       const MOUTH = 34, TIP = 34 // corners of the tab
       const SLOPE = 36 // height of a slanted side
       const gap = S.l - Y.r
-      // Everything is drawn for the left side or for the top right tile; mx and my mirror it
-      const pen = (mx, my) => {
-        const at = (x, y) => `${(mx * x).toFixed(2)} ${(my * y).toFixed(2)}`
-        return {
-          M: (x, y) => 'M' + at(x, y),
-          L: (x, y) => 'L' + at(x, y),
-          A: (r, x, y, sweep) => `A${r} ${r} 0 0 ${mx * my > 0 ? sweep : 1 - sweep} ${at(x, y)}`,
-        }
-      }
-      const flip = (b, mx, my) => ({
-        l: mx > 0 ? b.l : -b.r, r: mx > 0 ? b.r : -b.l, t: my > 0 ? b.t : -b.b, b: my > 0 ? b.b : -b.t,
-      })
-      // Points of a tab: w is how far it sticks out, out how far the outline is moved out
-      const slant = (w, r1, r2) => {
-        const len = Math.hypot(w, SLOPE), half = Math.tan(Math.atan2(w, SLOPE) / 2)
-        return { ux: w / len, uy: SLOPE / len, t1: r1 * half, t2: r2 * half, out: gap * (len - SLOPE) / w }
-      }
-      // The whole tab on a left edge, from its top corner down to the bottom one
-      const tab = ({ L, A }, K, w, edge, tip, moved, r1, r2) => {
-        const { ux, uy, t1, t2, out } = slant(w, r1, r2)
-        const y1 = K.t - 24 - (moved ? out : 0), y2 = y1 + SLOPE, y4 = K.b + 24 + (moved ? out : 0), y3 = y4 - SLOPE
+      const n = (v) => v.toFixed(2)
+      const L = (x, y) => `L${n(x)} ${n(y)}`
+      const A = (r, x, y, sweep) => `A${r} ${r} 0 0 ${sweep} ${n(x)} ${n(y)}`
+      const w = S.l - K.l, len = Math.hypot(w, SLOPE)
+      const ux = w / len, uy = SLOPE / len
+      // The tab, from its top corner on the edge of the tile down to the bottom one
+      const tab = (edge, tip, out, r1, r2) => {
+        const y1 = K.t - 24 - out, y2 = y1 + SLOPE, y4 = K.b + 24 + out, y3 = y4 - SLOPE
+        const t1 = r1 * Math.tan(Math.atan2(w, SLOPE) / 2), t2 = r2 * Math.tan(Math.atan2(w, SLOPE) / 2)
         return L(edge, y1 - t1) + A(r1, edge - ux * t1, y1 + uy * t1, 1)
           + L(tip + ux * t2, y2 - uy * t2) + A(r2, tip, y2 + t2, 0)
           + L(tip, y3 - t2) + A(r2, tip + ux * t2, y3 + uy * t2, 0)
           + L(edge - ux * t1, y4 - uy * t1) + A(r1, edge, y4 + t1, 1)
       }
-      const KL = box($('deskKeys')), KR = box($('deskInstall').parentElement)
-      // The left edge of the device's tile, from its top corner to the bottom
-      // one; the right edge is the same one turned by 180°
-      const edge = (S, K, p) => p.L(S.l + R, S.t) + p.A(R, S.l, S.t + R, 0)
-        + tab(p, K, S.l - K.l, S.l, K.l, false, MOUTH, TIP)
-        + p.L(S.l, S.b - R) + p.A(R, S.l + R, S.b, 0)
-      const stage = 'M' + (edge(S, KL, pen(1, 1)) + edge(flip(S, -1, -1), flip(KR, -1, -1), pen(-1, -1))).slice(1) + 'Z'
-      const p = pen(1, 1)
-      const yellow = p.M(Y.l + R, Y.t) + p.L(Y.r - R, Y.t) + p.A(R, Y.r, Y.t + R, 1)
-        + tab(p, KL, S.l - KL.l, Y.r, KL.l - gap, true, MOUTH - gap, TIP + gap)
-        + p.L(Y.r, Y.b - R) + p.A(R, Y.r - R, Y.b, 1) + p.L(Y.l + R, Y.b) + p.A(R, Y.l, Y.b - R, 1) + p.L(Y.l, Y.t + R) + p.A(R, Y.l + R, Y.t, 1) + 'Z'
-      // A tile on the right whose bottom left corner gives way to the tab; the
-      // nameplate is the same one upside down
-      const corner = (T, K, { M, L, A }) => {
-        const w = K.r - S.r, r1 = MOUTH - gap, r2 = TIP + gap
-        const { ux, uy, t1, t2, out } = slant(w, r1, r2)
-        const y1 = K.t - 24 - out, y2 = y1 + SLOPE, tip = K.r + gap
-        const q = Math.max(0, Math.min(20, T.b - y2 - t2)) // the corner at the tip of the tab
-        return M(T.l + R, T.t) + L(T.r - R, T.t) + A(R, T.r, T.t + R, 1) + L(T.r, T.b - R) + A(R, T.r - R, T.b, 1)
-          + L(tip + q, T.b) + A(q, tip, T.b - q, 1)
-          + L(tip, y2 + t2) + A(r2, tip - ux * t2, y2 - uy * t2, 0)
-          + L(T.l + ux * t1, y1 + uy * t1) + A(r1, T.l, y1 - t1, 1)
-          + L(T.l, T.t + R) + A(R, T.l + R, T.t, 1) + 'Z'
-      }
+      const out = gap * (len - SLOPE) / w
+      const yellow = `M${n(Y.l + R)} ${n(Y.t)}` + L(Y.r - R, Y.t) + A(R, Y.r, Y.t + R, 1)
+        + tab(Y.r, K.l - gap, out, MOUTH - gap, TIP + gap)
+        + L(Y.r, Y.b - R) + A(R, Y.r - R, Y.b, 1) + L(Y.l + R, Y.b) + A(R, Y.l, Y.b - R, 1) + L(Y.l, Y.t + R) + A(R, Y.l + R, Y.t, 1) + 'Z'
+      const stage = `M${n(S.r - R)} ${n(S.t)}` + L(S.l + R, S.t) + A(R, S.l, S.t + R, 0)
+        + tab(S.l, K.l, 0, MOUTH, TIP)
+        + L(S.l, S.b - R) + A(R, S.l + R, S.b, 0) + L(S.r - R, S.b) + A(R, S.r, S.b - R, 0) + L(S.r, S.t + R) + A(R, S.r - R, S.t, 0) + 'Z'
       const paths = svg.querySelectorAll('path')
-      const outlines = [yellow, stage, corner(H, KR, pen(1, 1)), corner(flip(P, 1, -1), flip(KR, 1, -1), pen(1, -1))]
-      outlines.forEach((d, i) => paths[i].setAttribute('d', d))
+      paths[0].setAttribute('d', yellow)
+      paths[1].setAttribute('d', stage)
     }
 
     // The steps play on the converter. Any press of a key or the mouse stops them.
