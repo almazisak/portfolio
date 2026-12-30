@@ -6,9 +6,10 @@ function doPost(e) {
   lock.waitLock(8000)
   try {
     const d = JSON.parse(e.postData.contents)
-    // The apostrophe keeps "=..." as text, so a message never runs as a formula
+    // Columns: date, message, device. The apostrophe keeps "=..." as text, so a
+    // message never runs as a formula.
     SpreadsheetApp.getActiveSpreadsheet().getSheets()[0]
-      .appendRow([new Date(), "'" + String(d.text).slice(0, 2000)])
+      .appendRow([new Date(), "'" + String(d.text).slice(0, 2000), d.device === 'phone' ? 'phone' : 'desktop'])
     return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON)
   } finally {
     lock.releaseLock()

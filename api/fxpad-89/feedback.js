@@ -3,8 +3,8 @@
 // Takes one free-form message from the converter's "Bug or idea" form and adds
 // it as a row to a private Google Sheet. The sheet has its own small Apps
 // Script web app (source: feedback-sheet.gs.txt next to this file) that
-// appends the row, so no Google keys live here. Only the text is passed on:
-// nothing about the sender's device goes along without the form saying so.
+// appends the row, so no Google keys live here. Passed on: the text and one
+// word about the device, phone or desktop. No browser, model or screen size.
 //
 // Needs one environment variable in Vercel:
 //   FXPAD_FEEDBACK_SHEET_URL  the web app's address, https://script.google.com/macros/s/…/exec
@@ -35,6 +35,10 @@ const reply = (status, body) => new Response(JSON.stringify(body), {
 })
 
 const clean = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '')
+
+// From the browser's own name, not the layout: the app installed on a computer
+// has the phone layout. An iPad calls itself a Mac, so it counts as a desktop.
+const deviceOf = (ua) => (/iPhone|iPod|Android|Mobi/i.test(ua || '') ? 'phone' : 'desktop')
 
 function sameOrigin(request) {
   try {
@@ -77,7 +81,7 @@ export async function POST(request) {
     const res = await fetch(sheet, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, device: deviceOf(request.headers.get('user-agent')) }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     // A script that fails answers 200 with an HTML page, so ask for its own "ok"
