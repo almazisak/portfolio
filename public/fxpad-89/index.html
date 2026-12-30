@@ -1050,9 +1050,17 @@
     .feedback__done { margin: auto; padding-bottom: 72px; font-size: 18px; line-height: 25px; text-align: center; outline: none; }
     .feedback__done span { display: block; color: var(--set-text-2); font-size: 14px; line-height: 20px; }
     .fb-sheet [hidden] { display: none; }
-    /* Install app on the desktop: the same card with the steps for this browser */
-    .install-sheet p { margin: 4px 0 16px; font-size: 16px; line-height: 23px; text-wrap: pretty; }
-    .install-sheet .install-sheet__note { margin: 14px 0 4px; color: var(--set-text-2); font-size: 14px; line-height: 20px; }
+    /* Install app on the desktop: the steps for this browser. Laid out as the
+       dialogs of almaz.design (ContactDialog): title and text on the left, a
+       solid round cross in the corner. */
+    .install-sheet:focus-visible { outline: none; }
+    .install-sheet h2 { padding-right: 32px; font-size: 24px; line-height: 1.4; letter-spacing: -.02em; }
+    .install-sheet p { margin: 4px 0 24px; font-size: 16px; line-height: 1.48; }
+    .install-sheet__close { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%; transition: opacity .15s; }
+    .install-sheet__close::after { content: ''; position: absolute; inset: -10px; }
+    .install-sheet__close svg { display: block; width: 100%; height: 100%; }
+    .install-sheet__close:hover { opacity: .8; }
+    .install-sheet__close:active { opacity: .64; }
     .install-sheet .set-step { min-height: 60px; }
     a.set-spec { outline-offset: -3px; }
     @media (hover: hover) {
@@ -1197,11 +1205,17 @@
          The keys sit in a trapezoid bay the device's tile grows into the yellow one. */
       .settings-btn { display: none; } /* the settings are on the page */
       .desk {
-        --col-dev: clamp(380px, 54vh, 540px);
+        --col-dev: clamp(380px, min(54vh, 34vw), 540px);
         --bay: 74px;
+        /* The right column: the drawings and the QR code clear the bay, all the text starts on one line */
+        --draw: clamp(84px, calc(10.4vw - 44px), 160px);
+        --draw-x: calc(var(--bay) + 20px);
+        --draw-gap: 24px;
+        --text-x: calc(var(--draw-x) + var(--draw) + var(--draw-gap));
+        --pad: 24px;
         position: relative;
         display: grid;
-        grid-template: "about stage how" minmax(0, 1fr) "about stage plate" auto / minmax(0, .92fr) var(--col-dev) minmax(0, 1.04fr);
+        grid-template: "about stage how" minmax(0, 1fr) "about stage plate" minmax(0, 1fr) / minmax(0, .92fr) var(--col-dev) minmax(0, 1.04fr);
         gap: 14px;
         height: 100vh;
         min-height: 640px;
@@ -1223,7 +1237,7 @@
 
       /* Upright keys: a narrow column, so the bay is slim and tall */
       .desk > .desk__keys { grid-area: about; place-self: center end; z-index: 2; width: var(--bay); margin-right: -10px; padding: 14px 0 10px; }
-      /* Install app has a bay of its own on the other side, in the black tile */
+      /* Install app has a bay of its own on the other side, between the steps and the nameplate */
       .desk > .desk__keys--install { grid-area: 1 / 3 / 3 / 4; justify-self: start; margin: 0 0 0 -10px; }
       .desk__keys .set-keys { grid-auto-flow: row; grid-template-columns: 58px; justify-content: center; row-gap: 18px; }
       .desk__keys .set-key { --key-h: 78px; align-items: center; gap: 8px; font-size: 12px; line-height: 15px; white-space: normal; }
@@ -1237,11 +1251,11 @@
       .desk__keys .set-key .set-key__led { top: calc(50% + 15px); left: calc(50% - 3px); }
 
       /* How to use: a drawing and a line of text, a click plays the step */
-      .desk > .desk__how { grid-area: how; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0 24px 0 calc(var(--bay) + 20px); list-style: none; color: var(--desk-text); }
+      .desk > .desk__how { grid-area: how; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); margin: 0; padding: 6px var(--pad) 6px var(--draw-x); list-style: none; color: var(--desk-text); }
       .desk__how li { min-height: 0; }
       .desk__how li + li { border-top: 1px solid rgb(255 255 255 / 14%); }
-      .desk__how button { display: grid; grid-template: 1fr auto auto 1fr / clamp(100px, calc(10.4vw - 24px), 180px) minmax(0, 1fr); column-gap: 24px; width: 100%; height: 100%; border-radius: 12px; text-align: left; }
-      .desk__how svg { grid-area: 1 / 1 / 5 / 2; align-self: center; width: 100%; height: calc(100% - 72px); overflow: visible; }
+      .desk__how button { display: grid; grid-template: 1fr auto auto 1fr / var(--draw) minmax(0, 1fr); column-gap: var(--draw-gap); width: 100%; height: 100%; border-radius: 12px; text-align: left; }
+      .desk__how svg { grid-area: 1 / 1 / 5 / 2; align-self: center; width: 100%; height: calc(100% - 28px); overflow: visible; }
       .desk__how text { font-family: var(--font-ui); font-weight: 600; }
       .desk__how text[font-size="14"] { font-weight: 400; }
       .desk__how .mono { font-family: var(--font-num); font-weight: 400; letter-spacing: -.04em; }
@@ -1250,14 +1264,15 @@
       .desk__how span { grid-area: 3 / 2; font-size: 14px; line-height: 20px; color: var(--desk-text-2); }
 
       /* Nameplate with a QR code for the phone */
-      .desk > .desk__plate { grid-area: plate; display: flex; gap: 18px; padding: 20px 22px 16px 20px; border: 1px solid var(--set-plate-line); border-radius: 32px; background: linear-gradient(var(--sheet-top), var(--sheet-bottom)); }
-      .desk__scan { display: grid; align-content: center; justify-items: center; gap: 8px; }
-      .desk__scan svg { width: clamp(96px, min(13.5vh, 10vw), 160px); fill: var(--ink); }
+      .desk > .desk__plate { grid-area: plate; display: flex; padding: 0 var(--pad); }
+      /* The code stands in the corner, below the bay */
+      .desk__scan { flex: none; align-self: end; display: grid; justify-items: center; gap: 8px; width: calc(var(--text-x) - var(--pad)); padding: 0 var(--draw-gap) 20px 0; }
+      .desk__scan svg { width: min(100%, 21vh); fill: var(--ink); }
       .desk__scan b { font: 400 13px/20px var(--font-num); letter-spacing: -.03em; white-space: nowrap; }
-      .desk__plate .set-plate { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; margin: 0; padding-left: 18px; border: 0; border-left: 1px solid var(--set-line); border-radius: 0; background: none; overflow: visible; }
-      .desk__plate .set-plate li { flex: 1 1 0; display: grid; min-height: 40px; }
+      .desk__plate .set-plate { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; margin: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+      .desk__plate .set-plate li { flex: 1 1 0; display: grid; min-height: 0; }
       .desk__plate .set-plate li + li::before { left: 0; right: 0; }
-      .desk__plate .set-spec { height: 100%; padding: 0; }
+      .desk__plate .set-spec { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; height: 100%; padding: 0; }
 
       /* The form is a card in the middle of the window */
       .fb-sheet { height: 100vh; }
@@ -1267,41 +1282,36 @@
       @starting-style {
         .fb-sheet[open] .fb-sheet__panel { transform: translateY(24px); opacity: 0; }
       }
-      /* Install app: as tall as the steps are */
-      .install-sheet .fb-sheet__panel { height: auto; }
+      /* Install app: as tall as the steps are, the frame of the site's dialogs */
+      .install-sheet .fb-sheet__panel { position: relative; max-width: 420px; height: auto; padding: 20px; border-radius: 20px; box-shadow: 0 24px 64px rgb(8 7 8 / 28%); }
       .fb-sheet__top { touch-action: auto; }
       .fb-sheet__top::before { display: none; }
 
       @media (max-width: 1240px) {
-        .desk { --col-dev: 350px; --bay: 68px; grid-template-columns: minmax(0, .8fr) var(--col-dev) minmax(0, 1fr); gap: 10px; padding: 12px; }
+        .desk { --col-dev: 350px; --bay: 68px; --draw: 84px; --draw-x: calc(var(--bay) + 8px); --draw-gap: 16px; --pad: 16px; grid-template-columns: minmax(0, .8fr) var(--col-dev) minmax(0, 1fr); gap: 10px; padding: 12px; }
         .desk > .desk__about { padding: 18px 20px; }
         .desk__about h1 { font-size: 48px; }
         .desk__about p { font-size: 15px; }
         .desk__scan b { font-size: 12px; }
-        .desk > .desk__how { padding: 0 16px 0 calc(var(--bay) + 8px); }
-        .desk__how button { grid-template-columns: 84px minmax(0, 1fr); column-gap: 16px; }
-        .desk > .desk__plate { gap: 14px; padding-inline: 16px; }
-        .desk__plate .set-plate { padding-left: 14px; }
-        .desk__plate .set-spec__k { display: none; }
+        .desk__plate .set-spec__v { font-size: 13px; }
       }
       @media (max-width: 1023px) {
         .desk { --col-dev: 330px; grid-template-columns: minmax(0, .66fr) var(--col-dev) minmax(0, 1fr); }
         .desk__about h1 { font-size: 36px; }
         .desk__about p { font-size: 14px; }
-        .desk > .desk__plate { gap: 10px; padding-inline: 12px; }
-        .desk__plate .set-plate { padding-left: 10px; }
-        .desk__scan svg { width: 84px; }
+        .desk { --draw: 64px; --draw-gap: 12px; --pad: 12px; }
+        .desk__how b { font-size: 14px; line-height: 18px; }
+        .desk__how span { font-size: 13px; line-height: 17px; }
         .desk__scan b { font-size: 11px; }
-        .desk__plate .set-spec__v { font-size: 13px; }
+        .desk__plate .set-spec__v { font-size: 12px; }
       }
       @media (max-height: 800px) {
         .desk > .desk__about { padding-block: 20px; }
         .desk > .desk__keys { padding: 8px 0 4px; }
         .desk__keys .set-keys { row-gap: 10px; }
         .desk__keys .set-key { --key-h: 60px; gap: 6px; }
-        .desk__how svg { height: calc(100% - 32px); }
-        .desk > .desk__plate { padding-block: 14px 12px; }
-        .desk__plate .set-plate li { min-height: 32px; }
+        .desk__how svg { height: calc(100% - 16px); }
+        .desk__scan { padding-bottom: 14px; }
       }
       @media (min-width: 1700px) and (min-height: 960px) {
         .desk__how b { font-size: 18px; line-height: 26px; }
@@ -1319,13 +1329,14 @@
   <!-- Desktop: a page around the converter (Figma "Desktop page · FINAL · r35").
        On the phone only the converter is shown. -->
   <main class="desk" id="desk">
-    <!-- The yellow tile, the tile of the device and the black one, drawn by drawTiles() -->
+    <!-- All four tiles, drawn by drawTiles() -->
     <svg class="desk__tiles" id="deskTiles" aria-hidden="true">
       <defs>
         <linearGradient id="deskYellow" x2="0" y2="1"><stop stop-color="var(--desk-yellow-top)"/><stop offset="1" stop-color="var(--desk-yellow-bottom)"/></linearGradient>
         <linearGradient id="deskStage" x2="0" y2="1"><stop stop-color="var(--desk-stage-top)"/><stop offset="1" stop-color="var(--desk-stage-bottom)"/></linearGradient>
+        <linearGradient id="deskPlateFill" x2="0" y2="1"><stop stop-color="var(--sheet-top)"/><stop offset="1" stop-color="var(--sheet-bottom)"/></linearGradient>
       </defs>
-      <path fill="url(#deskYellow)"/><path fill="url(#deskStage)"/><path style="fill:var(--desk-black)"/>
+      <path fill="url(#deskYellow)"/><path fill="url(#deskStage)"/><path style="fill:var(--desk-black)"/><path fill="url(#deskPlateFill)" style="stroke:var(--set-plate-line)"/>
     </svg>
     <section class="desk__about" id="deskAbout">
       <h1>fxPad-89</h1>
@@ -1503,20 +1514,20 @@
   </dialog>
 
   <!-- Desktop: how to install on a computer, the steps for this browser -->
-  <dialog class="fb-sheet install-sheet" id="installSheet" aria-labelledby="installTitle">
+  <dialog class="fb-sheet install-sheet" id="installSheet" tabindex="-1" aria-labelledby="installTitle">
     <div class="fb-sheet__panel">
-      <div class="fb-sheet__top">
-        <button class="fb-sheet__close" id="installClose" type="button">Close</button>
-        <h2 id="installTitle">Install app</h2>
-      </div>
-      <p>Keep fxPad-89 on your computer. It opens in its own small window and works offline.</p>
+      <h2 id="installTitle">Install app</h2>
+      <p>Keep fxPad-89 on your computer.</p>
+      <button class="install-sheet__close" id="installClose" type="button" aria-label="Close">
+        <!-- Tabler "circle-x" filled (MIT) -->
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-6.489 5.8a1 1 0 0 0 -1.218 1.567l1.292 1.293l-1.292 1.293l-.083 .094a1 1 0 0 0 1.497 1.32l1.293 -1.292l1.293 1.292l.094 .083a1 1 0 0 0 1.32 -1.497l-1.292 -1.293l1.292 -1.293l.083 -.094a1 1 0 0 0 -1.497 -1.32l-1.293 1.292l-1.293 -1.292l-.094 -.083z"/></svg>
+      </button>
       <div data-browser="chrome" hidden>
         <ol class="set-plate">
           <li><div class="set-step"><span class="set-step__n" aria-hidden="true">1</span><span class="set-step__t">Click Install in the address bar</span><span class="set-step__look" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 16h-9.5a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v7.5M7 20h5M9 16v4M19 16v6M22 19l-3 3l-3 -3"/></svg></span></div></li>
           <li><div class="set-step"><span class="set-step__n" aria-hidden="true">2</span><span class="set-step__t">Confirm with Install</span><span class="set-step__look" aria-hidden="true"><b>Install</b></span></div></li>
           <li><div class="set-step"><span class="set-step__n" aria-hidden="true">3</span><span class="set-step__t">Open fxPad-89 like any other app</span></div></li>
         </ol>
-        <p class="install-sheet__note">No button there? Open the ⋮ menu, then Cast, save, and share, then Install page as app.</p>
       </div>
       <div data-browser="edge" hidden>
         <ol class="set-plate">
@@ -1531,14 +1542,12 @@
           <li><div class="set-step"><span class="set-step__n" aria-hidden="true">2</span><span class="set-step__t">Choose Add to Dock</span><span class="set-step__look" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 16h10"/></svg></span></div></li>
           <li><div class="set-step"><span class="set-step__n" aria-hidden="true">3</span><span class="set-step__t">Click Add</span><span class="set-step__look" aria-hidden="true"><b>Add</b></span></div></li>
         </ol>
-        <p class="install-sheet__note">Needs macOS Sonoma or later.</p>
       </div>
       <div data-browser="other" hidden>
         <ol class="set-plate">
           <li><div class="set-step"><span class="set-step__n" aria-hidden="true">1</span><span class="set-step__t">Open this page in Chrome, Edge or Safari</span></div></li>
           <li><div class="set-step"><span class="set-step__n" aria-hidden="true">2</span><span class="set-step__t">Click Install app there</span></div></li>
         </ol>
-        <p class="install-sheet__note">This browser cannot install the app.</p>
       </div>
     </div>
   </dialog>
@@ -2516,6 +2525,7 @@
       if (deviceMode.matches) {
         els.installBtn.setAttribute('aria-expanded', 'true') // stays down while the card is open
         els.installSheet.showModal()
+        els.installSheet.focus()
         return
       }
       const on = !isOn(els.installBtn)
@@ -2684,11 +2694,11 @@
     }, true)
 
     // ---------- Desktop page ----------
-    // The yellow tile, the tile of the device and the black one. The device's
-    // tile grows a trapezoid tab around the keys on each side, its neighbour
-    // gets the same outline moved out by the gap: corners share their centres,
-    // so the gap is even all the way. The right side is the left one turned by
-    // 180°: the same outline with negated coordinates.
+    // The device's tile grows a trapezoid tab around the keys on each side. Its
+    // neighbours get the same outline moved out by the gap: corners share their
+    // centres, so the gap is even all the way. On the left the neighbour is the
+    // yellow tile, on the right two equal ones, the steps and the nameplate,
+    // which meet at the middle of the tab.
     function drawTiles() {
       if (!deviceMode.matches) return
       const svg = $('deskTiles')
@@ -2697,43 +2707,64 @@
         const r = el.getBoundingClientRect()
         return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top }
       }
-      const turned = (b) => ({ l: -b.r, r: -b.l, t: -b.b, b: -b.t })
-      const S = box($('deskStageBox'))
+      const S = box($('deskStageBox')), Y = box($('deskAbout')), H = box($('deskHow')), P = box($('deskPlate'))
       const R = 32 // corners of the tiles
       const MOUTH = 34, TIP = 34 // corners of the tab
       const SLOPE = 36 // height of a slanted side
-      const n = (v) => v.toFixed(2)
-      // One side: S the device's tile, Y its neighbour on the left, K the keys
-      const side = (S, Y, K, dir) => {
-        const L = (x, y) => `L${n(dir * x)} ${n(dir * y)}`
-        const A = (r, x, y, sweep) => `A${r} ${r} 0 0 ${sweep} ${n(dir * x)} ${n(dir * y)}`
-        const gap = S.l - Y.r
-        const w = S.l - K.l, len = Math.hypot(w, SLOPE)
-        const ux = w / len, uy = SLOPE / len
-        // The tab, from its top corner on the edge of the tile down to the bottom one
-        const tab = (edge, tip, out, r1, r2) => {
-          const y1 = K.t - 24 - out, y2 = y1 + SLOPE, y4 = K.b + 24 + out, y3 = y4 - SLOPE
-          const t1 = r1 * Math.tan(Math.atan2(w, SLOPE) / 2), t2 = r2 * Math.tan(Math.atan2(w, SLOPE) / 2)
-          return L(edge, y1 - t1) + A(r1, edge - ux * t1, y1 + uy * t1, 1)
-            + L(tip + ux * t2, y2 - uy * t2) + A(r2, tip, y2 + t2, 0)
-            + L(tip, y3 - t2) + A(r2, tip + ux * t2, y3 + uy * t2, 0)
-            + L(edge - ux * t1, y4 - uy * t1) + A(r1, edge, y4 + t1, 1)
-        }
-        const out = gap * (len - SLOPE) / w
+      const gap = S.l - Y.r
+      // Everything is drawn for the left side or for the top right tile; mx and my mirror it
+      const pen = (mx, my) => {
+        const at = (x, y) => `${(mx * x).toFixed(2)} ${(my * y).toFixed(2)}`
         return {
-          // The left edge of the device's tile, from its top corner to the bottom one
-          edge: L(S.l + R, S.t) + A(R, S.l, S.t + R, 0) + tab(S.l, K.l, 0, MOUTH, TIP) + L(S.l, S.b - R) + A(R, S.l + R, S.b, 0),
-          neighbour: `M${n(dir * (Y.l + R))} ${n(dir * Y.t)}` + L(Y.r - R, Y.t) + A(R, Y.r, Y.t + R, 1)
-            + tab(Y.r, K.l - gap, out, MOUTH - gap, TIP + gap)
-            + L(Y.r, Y.b - R) + A(R, Y.r - R, Y.b, 1) + L(Y.l + R, Y.b) + A(R, Y.l, Y.b - R, 1) + L(Y.l, Y.t + R) + A(R, Y.l + R, Y.t, 1) + 'Z',
+          M: (x, y) => 'M' + at(x, y),
+          L: (x, y) => 'L' + at(x, y),
+          A: (r, x, y, sweep) => `A${r} ${r} 0 0 ${mx * my > 0 ? sweep : 1 - sweep} ${at(x, y)}`,
         }
       }
-      const left = side(S, box($('deskAbout')), box($('deskKeys')), 1)
-      const right = side(turned(S), turned(box($('deskHow'))), turned(box($('deskInstall').parentElement)), -1)
+      const flip = (b, mx, my) => ({
+        l: mx > 0 ? b.l : -b.r, r: mx > 0 ? b.r : -b.l, t: my > 0 ? b.t : -b.b, b: my > 0 ? b.b : -b.t,
+      })
+      // Points of a tab: w is how far it sticks out, out how far the outline is moved out
+      const slant = (w, r1, r2) => {
+        const len = Math.hypot(w, SLOPE), half = Math.tan(Math.atan2(w, SLOPE) / 2)
+        return { ux: w / len, uy: SLOPE / len, t1: r1 * half, t2: r2 * half, out: gap * (len - SLOPE) / w }
+      }
+      // The whole tab on a left edge, from its top corner down to the bottom one
+      const tab = ({ L, A }, K, w, edge, tip, moved, r1, r2) => {
+        const { ux, uy, t1, t2, out } = slant(w, r1, r2)
+        const y1 = K.t - 24 - (moved ? out : 0), y2 = y1 + SLOPE, y4 = K.b + 24 + (moved ? out : 0), y3 = y4 - SLOPE
+        return L(edge, y1 - t1) + A(r1, edge - ux * t1, y1 + uy * t1, 1)
+          + L(tip + ux * t2, y2 - uy * t2) + A(r2, tip, y2 + t2, 0)
+          + L(tip, y3 - t2) + A(r2, tip + ux * t2, y3 + uy * t2, 0)
+          + L(edge - ux * t1, y4 - uy * t1) + A(r1, edge, y4 + t1, 1)
+      }
+      const KL = box($('deskKeys')), KR = box($('deskInstall').parentElement)
+      // The left edge of the device's tile, from its top corner to the bottom
+      // one; the right edge is the same one turned by 180°
+      const edge = (S, K, p) => p.L(S.l + R, S.t) + p.A(R, S.l, S.t + R, 0)
+        + tab(p, K, S.l - K.l, S.l, K.l, false, MOUTH, TIP)
+        + p.L(S.l, S.b - R) + p.A(R, S.l + R, S.b, 0)
+      const stage = 'M' + (edge(S, KL, pen(1, 1)) + edge(flip(S, -1, -1), flip(KR, -1, -1), pen(-1, -1))).slice(1) + 'Z'
+      const p = pen(1, 1)
+      const yellow = p.M(Y.l + R, Y.t) + p.L(Y.r - R, Y.t) + p.A(R, Y.r, Y.t + R, 1)
+        + tab(p, KL, S.l - KL.l, Y.r, KL.l - gap, true, MOUTH - gap, TIP + gap)
+        + p.L(Y.r, Y.b - R) + p.A(R, Y.r - R, Y.b, 1) + p.L(Y.l + R, Y.b) + p.A(R, Y.l, Y.b - R, 1) + p.L(Y.l, Y.t + R) + p.A(R, Y.l + R, Y.t, 1) + 'Z'
+      // A tile on the right whose bottom left corner gives way to the tab; the
+      // nameplate is the same one upside down
+      const corner = (T, K, { M, L, A }) => {
+        const w = K.r - S.r, r1 = MOUTH - gap, r2 = TIP + gap
+        const { ux, uy, t1, t2, out } = slant(w, r1, r2)
+        const y1 = K.t - 24 - out, y2 = y1 + SLOPE, tip = K.r + gap
+        const q = Math.max(0, Math.min(20, T.b - y2 - t2)) // the corner at the tip of the tab
+        return M(T.l + R, T.t) + L(T.r - R, T.t) + A(R, T.r, T.t + R, 1) + L(T.r, T.b - R) + A(R, T.r - R, T.b, 1)
+          + L(tip + q, T.b) + A(q, tip, T.b - q, 1)
+          + L(tip, y2 + t2) + A(r2, tip - ux * t2, y2 - uy * t2, 0)
+          + L(T.l + ux * t1, y1 + uy * t1) + A(r1, T.l, y1 - t1, 1)
+          + L(T.l, T.t + R) + A(R, T.l + R, T.t, 1) + 'Z'
+      }
       const paths = svg.querySelectorAll('path')
-      paths[0].setAttribute('d', left.neighbour)
-      paths[1].setAttribute('d', 'M' + (left.edge + right.edge).slice(1) + 'Z')
-      paths[2].setAttribute('d', right.neighbour)
+      const outlines = [yellow, stage, corner(H, KR, pen(1, 1)), corner(flip(P, 1, -1), flip(KR, 1, -1), pen(1, -1))]
+      outlines.forEach((d, i) => paths[i].setAttribute('d', d))
     }
 
     // The steps play on the converter. Any press of a key or the mouse stops them.
