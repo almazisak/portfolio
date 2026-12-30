@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>FXPAD-89 · Currency converter</title>
   <meta name="description" content="A free, offline-first currency converter with a physical-feeling keypad. No ads, no tracking.">
-  <meta name="theme-color" content="#e2dbcd" media="(min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine)">
+  <meta name="theme-color" content="#e2dbcd" media="(min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone))">
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -620,7 +620,7 @@
        up and shows its rounded corners; nothing on it moves or changes size.
        The settings ride in from below. Positions come from layoutSettings().
        Settings blocks: "Settings layout · 4 Keys + 5 Nameplate". */
-    @media not all and (min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) {
+    @media not all and (min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone)) {
       /* overflow: clip, not hidden: a hidden box can still be scrolled by
          focus, which would shift the whole screen */
       .app {
@@ -1061,7 +1061,7 @@
       .settings { transition-delay: 0s !important; }
     }
 
-    @media (min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) {
+    @media (min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone)) {
       /* The numpad slab slides below the device while the currency picker is
          open. A transformed element still counts as scrollable overflow, so
          body clips it at its own edge (the window bottom) and the page never
@@ -2203,7 +2203,9 @@
     function goBack() { ownPops++; history.back() }
 
     // ---------- Settings (phone): the second state of the screen ----------
-    const deviceMode = matchMedia('(min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine)')
+    // The desktop page is for browser tabs only: the installed app is the phone
+    // layout on a computer too, in a compact window (see fitAppWindow)
+    const deviceMode = matchMedia('(min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone))')
 
     // Geometry from Figma (390 × 844): the device (the window) scales to (W − 46) / W,
     // so the margins are 23 at any width. Its slab top lands on y 134, which
@@ -2764,16 +2766,35 @@
     // ---------- Start ----------
     // iOS home-screen app: the window is the whole screen, but 100dvh comes out
     // short by the status bar. Use the screen height there; elsewhere keep 100dvh.
+    // Touch only: a Mac web app window is not the whole screen.
+    const iosApp = navigator.standalone && navigator.maxTouchPoints > 0
     function fitHeight() {
-      if (!navigator.standalone) return
+      if (!iosApp) return
       document.documentElement.classList.add('is-standalone')
       const portrait = innerHeight >= innerWidth
       const full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height)
       document.documentElement.style.setProperty('--app-h', Math.max(innerHeight, full) + 'px')
     }
     fitHeight()
+    // Installed on a computer: the manifest cannot set a window size and the
+    // browser opens a large one, so shrink it to a phone (402 × 874, less on a
+    // low screen). Only on launch and right after installing, and only if the
+    // window is wider than the app can use: a size the user picks later stays.
+    function fitAppWindow() {
+      if (!appMode.matches || innerWidth <= 440 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
+      const frameW = Math.max(0, outerWidth - innerWidth), frameH = Math.max(0, outerHeight - innerHeight)
+      const w = 402 + frameW, h = Math.min(874 + frameH, screen.availHeight)
+      try {
+        // Keep the whole window on the screen if it stood low
+        const top = screen.availTop || 0
+        if (screenY + h > top + screen.availHeight) moveTo(screenX, top)
+        resizeTo(w, h)
+      } catch {}
+    }
+    fitAppWindow()
+    appMode.addEventListener('change', fitAppWindow)
     // Safety net: if the page ever scrolls in the home-screen app (e.g. on focus), put it back
-    if (navigator.standalone) {
+    if (iosApp) {
       addEventListener('scroll', () => { if (scrollY) scrollTo(0, 0) }, { passive: true })
     }
     // Keyboard: lift the search field above it. The app is as tall as the screen
