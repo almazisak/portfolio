@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <!-- Zoom stays enabled (site rule). Keys use touch-action: manipulation instead. -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>FXPAD-89 · Currency converter</title>
+  <title>fxPad-89 · Currency converter</title>
   <meta name="description" content="A free, offline-first currency converter with a physical-feeling keypad. No ads, no tracking.">
   <meta name="theme-color" content="#e2dbcd" media="(min-width: 900px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone))">
   <meta name="theme-color" content="#000000">
@@ -12,8 +12,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="FXPAD-89">
-  <meta property="og:title" content="FXPAD-89 · Currency converter">
+  <meta name="apple-mobile-web-app-title" content="fxPad-89">
+  <meta property="og:title" content="fxPad-89 · Currency converter">
   <meta property="og:description" content="A free, offline-first currency converter with a physical-feeling keypad.">
   <meta property="og:image" content="https://almaz.design/fxpad-89/icons/og.png?v=2">
   <!-- With cookies: previews on Vercel are behind a sign-in and would refuse the manifest -->
@@ -2873,6 +2873,7 @@
     // browser opens a large one, so shrink it to a phone (402 × 874, less on a
     // low screen; Chrome stops at 500 px wide). Only on launch and right after installing, and only if the
     // window is wider than the app can use: a size the user picks later stays.
+    // Safari's Dock app ignores this, but it remembers a size set by hand.
     function fitAppWindow() {
       if (!appMode.matches || innerWidth <= 560 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
       const frameW = Math.max(0, outerWidth - innerWidth), frameH = Math.max(0, outerHeight - innerHeight)
@@ -2886,19 +2887,6 @@
     }
     fitAppWindow()
     appMode.addEventListener('change', fitAppWindow)
-    // Safari's Dock app ignored the call above (seen on a Mac), so ask twice more:
-    // when the page has settled and on the first click. Not on press: WebKit
-    // refuses while the mouse button is down. A size the user picked ends it.
-    if (appMode.matches && innerWidth > 560) {
-      const retry = new AbortController()
-      let launched = false
-      addEventListener('resize', () => { if (launched || innerWidth <= 560) retry.abort() }, { signal: retry.signal })
-      addEventListener('click', () => { retry.abort(); fitAppWindow() }, { signal: retry.signal })
-      addEventListener('load', () => setTimeout(() => {
-        if (!retry.signal.aborted) fitAppWindow()
-        setTimeout(() => { launched = true }, 500)
-      }, 500), { once: true })
-    }
     // Safety net: if the page ever scrolls in the home-screen app (e.g. on focus), put it back
     if (iosApp) {
       addEventListener('scroll', () => { if (scrollY) scrollTo(0, 0) }, { passive: true })
