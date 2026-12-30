@@ -88,6 +88,14 @@ Used only by `src/components/FolderCover/FolderCover.css`, defined there locally
 |---|---|---|---|---|---|
 | `--color-shade` | `#080708` | Base for shades and shadows: folder back shade (22%), front flap shadow (12%). Same base as `--color-overlay` and `--color-shadow-dialog` | FolderCover | — | `N800` (Colors) |
 
+### Proposed (home fxPad-89 card)
+Used only by `src/components/FxpadCard/FxpadCard.css`, defined there locally until confirmed. Same values as the yellow tile on the `/fxpad-89/` desktop page.
+
+| Token | Value | Role | Uses / where | Today's name | Figma |
+|---|---|---|---|---|---|
+| `--color-fxpad` | `#FFB547` | Top of the poster gradient | FxpadCard | `--desk-yellow-top` | — |
+| `--color-fxpad-deep` | `#F59A14` | Bottom of the poster gradient | FxpadCard | `--desk-yellow-bottom` | — |
+
 The folder's white lines and labels are `--color-surface` with opacity, and its blue is `--color-primary-alt`, so they add no new values.
 
 Derived in the deck without new hex values: `--color-accent-border` = `--color-accent` at 30%, `--color-on-primary` = `--color-bg`.
