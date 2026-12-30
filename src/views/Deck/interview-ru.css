@@ -53,3 +53,9 @@
 /* Draft-based version (Dec 30): scope cards without arrows, a text-only list in the product slide */
 .deck-iv .sy-row--plain .sy-card+.sy-card::before{content:none}
 .deck-iv .sk-list--text li{grid-template-columns:1fr}
+
+/* Metrics: three team-style cards with a short list at the bottom, the joint number under them */
+.deck-iv .mt-wrap{display:flex;flex-direction:column;gap:40px;width:100%}
+.deck-iv .s-metrics .ab-card{min-height:460px}
+.deck-iv .mt-list{list-style:none;margin:auto 0 0;padding:0}
+.deck-iv .mt-list li{padding:12px 0;border-top:1.5px solid var(--line);font-size:22px;line-height:30px;color:var(--color-ink-light)}
