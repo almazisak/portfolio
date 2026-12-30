@@ -59,3 +59,5 @@
 .deck-iv .s-metrics .ab-card{min-height:460px}
 .deck-iv .mt-list{list-style:none;margin:auto 0 0;padding:0}
 .deck-iv .mt-list li{padding:12px 0;border-top:1.5px solid var(--line);font-size:22px;line-height:30px;color:var(--color-ink-light)}
+.deck-iv .s-metrics .ab-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.deck-iv .s-metrics .ab-card{padding:44px 32px}
