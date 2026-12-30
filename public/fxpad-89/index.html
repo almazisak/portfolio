@@ -2887,6 +2887,11 @@
     }
     fitAppWindow()
     appMode.addEventListener('change', fitAppWindow)
+    // The full name is for the browser tab and the install dialog; the installed app is just fxPad-89
+    const tabTitle = document.title
+    const nameWindow = () => { document.title = appMode.matches ? 'fxPad-89' : tabTitle }
+    nameWindow()
+    appMode.addEventListener('change', nameWindow)
     // Safety net: if the page ever scrolls in the home-screen app (e.g. on focus), put it back
     if (iosApp) {
       addEventListener('scroll', () => { if (scrollY) scrollTo(0, 0) }, { passive: true })
